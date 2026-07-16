@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+.rcw-widget-container {
+  z-index: 9999 !important;
+}
+.react-chat-widget {
+  z-index: 9999 !important;
+}
+
+.rcw-widget-container {
+  z-index: 9999 !important;
+}

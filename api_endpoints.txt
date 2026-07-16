@@ -1,0 +1,2011 @@
+HOSPITAL MANAGEMENT SYSTEM - API ENDPOINTS DOCUMENTATION
+================================================================
+
+This document provides comprehensive API endpoint documentation with request/response JSON examples
+for all modules in the Hospital Management System.
+
+Base URL: http://localhost:8080/api
+Authentication: Bearer Token (JWT from Keycloak)
+
+================================================================
+1. PATIENTS MODULE
+================================================================
+
+1.1 GET ALL PATIENTS
+--------------------
+Endpoint: GET /api/patients
+Query Parameters:
+- page (optional): Page number (default: 0)
+- size (optional): Page size (default: 10)
+- sortBy (optional): Sort field (default: lastName)
+- sortDir (optional): Sort direction (asc/desc, default: asc)
+- search (optional): Search term
+
+Request Headers:
+{
+  "Authorization": "Bearer <jwt_token>",
+  "Content-Type": "application/json"
+}
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "patientId": "PAT20240001",
+      "firstName": "John",
+      "lastName": "Smith",
+      "email": "john.smith@email.com",
+      "phone": "+91 98765 43210",
+      "dateOfBirth": "1985-03-15",
+      "gender": "male",
+      "address": "123 Main Street, City, State 12345",
+      "emergencyContact": "Jane Smith",
+      "emergencyPhone": "+91 98765 43211",
+      "bloodType": "O+",
+      "allergies": ["Penicillin", "Shellfish"],
+      "medicalHistory": "Hypertension, Diabetes Type 2",
+      "documents": [
+        {
+          "id": "doc-001",
+          "type": "aadhar",
+          "number": "1234 5678 9012",
+          "isVerified": true
+        },
+        {
+          "id": "doc-002",
+          "type": "pan",
+          "number": "ABCDE1234F",
+          "isVerified": true
+        }
+      ],
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-15T10:00:00Z"
+    }
+  ],
+  "pageable": {
+    "sort": {
+      "sorted": true,
+      "unsorted": false
+    },
+    "pageNumber": 0,
+    "pageSize": 10
+  },
+  "totalElements": 1,
+  "totalPages": 1,
+  "first": true,
+  "last": true
+}
+
+1.2 GET PATIENT BY ID
+---------------------
+Endpoint: GET /api/patients/{id}
+
+Response (200 OK):
+{
+  "id": "550e8400-e29b-41d4-a716-446655440001",
+  "patientId": "PAT20240001",
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "john.smith@email.com",
+  "phone": "+91 98765 43210",
+  "dateOfBirth": "1985-03-15",
+  "gender": "male",
+  "address": "123 Main Street, City, State 12345",
+  "emergencyContact": "Jane Smith",
+  "emergencyPhone": "+91 98765 43211",
+  "bloodType": "O+",
+  "allergies": ["Penicillin", "Shellfish"],
+  "medicalHistory": "Hypertension, Diabetes Type 2",
+  "documents": [
+    {
+      "id": "doc-001",
+      "type": "aadhar",
+      "number": "1234 5678 9012",
+      "isVerified": true
+    }
+  ],
+  "createdAt": "2024-01-15T10:00:00Z",
+  "updatedAt": "2024-01-15T10:00:00Z"
+}
+
+1.3 CREATE PATIENT
+------------------
+Endpoint: POST /api/patients
+
+Request Body:
+{
+  "firstName": "Maria",
+  "lastName": "Garcia",
+  "email": "maria.garcia@email.com",
+  "phone": "+91 98765 43212",
+  "dateOfBirth": "1992-07-22",
+  "gender": "female",
+  "address": "456 Oak Avenue, City, State 12345",
+  "emergencyContact": "Carlos Garcia",
+  "emergencyPhone": "+91 98765 43213",
+  "bloodType": "A-",
+  "allergies": ["Latex"],
+  "medicalHistory": "Asthma",
+  "documents": [
+    {
+      "type": "aadhar",
+      "number": "9876 5432 1098",
+      "isVerified": false
+    },
+    {
+      "type": "voter",
+      "number": "ABC1234567",
+      "isVerified": false
+    }
+  ]
+}
+
+Response (201 Created):
+{
+  "id": "550e8400-e29b-41d4-a716-446655440002",
+  "patientId": "PAT20240002",
+  "firstName": "Maria",
+  "lastName": "Garcia",
+  "email": "maria.garcia@email.com",
+  "phone": "+91 98765 43212",
+  "dateOfBirth": "1992-07-22",
+  "gender": "female",
+  "address": "456 Oak Avenue, City, State 12345",
+  "emergencyContact": "Carlos Garcia",
+  "emergencyPhone": "+91 98765 43213",
+  "bloodType": "A-",
+  "allergies": ["Latex"],
+  "medicalHistory": "Asthma",
+  "documents": [
+    {
+      "id": "doc-003",
+      "type": "aadhar",
+      "number": "9876 5432 1098",
+      "isVerified": true
+    },
+    {
+      "id": "doc-004",
+      "type": "voter",
+      "number": "ABC1234567",
+      "isVerified": true
+    }
+  ],
+  "createdAt": "2024-01-16T14:30:00Z",
+  "updatedAt": "2024-01-16T14:30:00Z"
+}
+
+1.4 UPDATE PATIENT
+------------------
+Endpoint: PUT /api/patients/{id}
+
+Request Body: (Same as CREATE PATIENT)
+
+Response (200 OK): (Same as CREATE PATIENT response)
+
+1.5 DELETE PATIENT
+------------------
+Endpoint: DELETE /api/patients/{id}
+
+Response (204 No Content)
+
+1.6 SEARCH PATIENTS
+-------------------
+Endpoint: GET /api/patients/search?q={searchTerm}
+
+Response (200 OK): (Same structure as GET ALL PATIENTS)
+
+================================================================
+2. DOCTORS MODULE
+================================================================
+
+2.1 GET ALL DOCTORS
+-------------------
+Endpoint: GET /api/doctors
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "doctor-001",
+      "firstName": "Emily",
+      "lastName": "Davis",
+      "email": "emily.davis@gourabshospital.com",
+      "phone": "+91 98765 43212",
+      "specialization": "Cardiology",
+      "licenseNumber": "MD12345",
+      "department": "Cardiology",
+      "experience": 8,
+      "consultationCharge": 800.00,
+      "isActive": true,
+      "availability": [
+        {
+          "dayOfWeek": 1,
+          "startTime": "09:00",
+          "endTime": "17:00"
+        },
+        {
+          "dayOfWeek": 2,
+          "startTime": "09:00",
+          "endTime": "17:00"
+        }
+      ],
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-15T10:00:00Z"
+    }
+  ],
+  "totalElements": 1,
+  "totalPages": 1
+}
+
+2.2 CREATE DOCTOR
+-----------------
+Endpoint: POST /api/doctors
+
+Request Body:
+{
+  "firstName": "Michael",
+  "lastName": "Brown",
+  "email": "michael.brown@gourabshospital.com",
+  "phone": "+91 98765 43213",
+  "specialization": "Pulmonology",
+  "licenseNumber": "MD23456",
+  "department": "Pulmonology",
+  "experience": 12,
+  "consultationCharge": 700.00,
+  "availability": [
+    {
+      "dayOfWeek": 1,
+      "startTime": "10:00",
+      "endTime": "18:00"
+    }
+  ]
+}
+
+Response (201 Created): (Same structure as GET response)
+
+2.3 GET DOCTORS BY SPECIALIZATION
+----------------------------------
+Endpoint: GET /api/doctors/specialization/{specialization}
+
+Response (200 OK): (Array of doctors with matching specialization)
+
+2.4 GET DOCTORS BY DEPARTMENT
+-----------------------------
+Endpoint: GET /api/doctors/department/{department}
+
+Response (200 OK): (Array of doctors in the department)
+
+================================================================
+3. APPOINTMENTS MODULE
+================================================================
+
+3.1 GET ALL APPOINTMENTS
+------------------------
+Endpoint: GET /api/appointments
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "appt-001",
+      "patientId": "550e8400-e29b-41d4-a716-446655440001",
+      "doctorId": "doctor-001",
+      "appointmentDate": "2024-01-25",
+      "appointmentTime": "10:00",
+      "status": "scheduled",
+      "reason": "Regular checkup",
+      "notes": "Patient reports feeling well",
+      "patient": {
+        "id": "550e8400-e29b-41d4-a716-446655440001",
+        "firstName": "John",
+        "lastName": "Smith",
+        "phone": "+91 98765 43210"
+      },
+      "doctor": {
+        "id": "doctor-001",
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "createdAt": "2024-01-20T10:00:00Z",
+      "updatedAt": "2024-01-20T10:00:00Z"
+    }
+  ]
+}
+
+3.2 CREATE APPOINTMENT
+----------------------
+Endpoint: POST /api/appointments
+
+Request Body:
+{
+  "patientId": "550e8400-e29b-41d4-a716-446655440001",
+  "doctorId": "doctor-001",
+  "appointmentDate": "2024-01-25",
+  "appointmentTime": "10:00",
+  "reason": "Regular checkup",
+  "notes": "Patient reports feeling well"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+3.3 UPDATE APPOINTMENT STATUS
+-----------------------------
+Endpoint: PATCH /api/appointments/{id}/status
+
+Request Body:
+{
+  "status": "completed",
+  "notes": "Appointment completed successfully"
+}
+
+Response (200 OK): (Updated appointment object)
+
+3.4 CANCEL APPOINTMENT
+----------------------
+Endpoint: PATCH /api/appointments/{id}/cancel
+
+Request Body:
+{
+  "reason": "Patient requested cancellation"
+}
+
+Response (200 OK): (Updated appointment with cancelled status)
+
+================================================================
+4. MEDICAL RECORDS MODULE
+================================================================
+
+4.1 GET MEDICAL RECORDS
+-----------------------
+Endpoint: GET /api/medical-records
+Query Parameters:
+- patientId (optional): Filter by patient
+- doctorId (optional): Filter by doctor
+- fromDate (optional): Date range start
+- toDate (optional): Date range end
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "record-001",
+      "patientId": "550e8400-e29b-41d4-a716-446655440001",
+      "doctorId": "doctor-001",
+      "appointmentId": "appt-001",
+      "recordType": "opd",
+      "diagnosis": "Hypertension Stage 1",
+      "treatment": "Lifestyle modifications, ACE inhibitor prescribed",
+      "prescription": "Lisinopril 10mg once daily, follow-up in 4 weeks",
+      "notes": "Patient advised on diet and exercise. Blood pressure monitoring recommended.",
+      "recordDate": "2024-01-20",
+      "patient": {
+        "firstName": "John",
+        "lastName": "Smith",
+        "patientId": "PAT20240001"
+      },
+      "doctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "createdAt": "2024-01-20T10:00:00Z",
+      "updatedAt": "2024-01-20T10:00:00Z"
+    }
+  ]
+}
+
+4.2 CREATE MEDICAL RECORD
+--------------------------
+Endpoint: POST /api/medical-records
+
+Request Body:
+{
+  "patientId": "550e8400-e29b-41d4-a716-446655440001",
+  "doctorId": "doctor-001",
+  "appointmentId": "appt-001",
+  "recordType": "opd",
+  "diagnosis": "Hypertension Stage 1",
+  "treatment": "Lifestyle modifications, ACE inhibitor prescribed",
+  "prescription": "Lisinopril 10mg once daily",
+  "notes": "Patient advised on diet and exercise",
+  "recordDate": "2024-01-20"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+================================================================
+5. MEDICINES MODULE
+================================================================
+
+5.1 GET ALL MEDICINES
+---------------------
+Endpoint: GET /api/medicines
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "med-001",
+      "name": "Paracetamol",
+      "genericName": "Acetaminophen",
+      "manufacturer": "PharmaCorp",
+      "category": "Analgesic",
+      "dosage": "500mg",
+      "unit": "Tablet",
+      "price": 15.00,
+      "stock": 500,
+      "minStock": 50,
+      "expiryDate": "2025-12-31",
+      "batchNumber": "PC2024001",
+      "sgstRate": 9.00,
+      "cgstRate": 9.00,
+      "igstRate": 18.00,
+      "serviceTaxRate": 0.00,
+      "description": "Pain reliever and fever reducer",
+      "dispensedCount": 150,
+      "isActive": true,
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-15T10:00:00Z"
+    }
+  ]
+}
+
+5.2 CREATE MEDICINE
+-------------------
+Endpoint: POST /api/medicines
+
+Request Body:
+{
+  "name": "Amoxicillin",
+  "genericName": "Amoxicillin",
+  "manufacturer": "MediLab",
+  "category": "Antibiotic",
+  "dosage": "250mg",
+  "unit": "Capsule",
+  "price": 35.00,
+  "stock": 100,
+  "minStock": 30,
+  "expiryDate": "2025-06-30",
+  "batchNumber": "ML2024002",
+  "sgstRate": 9.00,
+  "cgstRate": 9.00,
+  "igstRate": 18.00,
+  "serviceTaxRate": 0.00,
+  "description": "Broad-spectrum antibiotic"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+5.3 UPDATE MEDICINE STOCK
+-------------------------
+Endpoint: PATCH /api/medicines/{id}/stock
+
+Request Body:
+{
+  "quantity": 50,
+  "operation": "add", // or "subtract"
+  "reason": "New stock received",
+  "batchNumber": "ML2024003"
+}
+
+Response (200 OK): (Updated medicine object)
+
+5.4 GET LOW STOCK MEDICINES
+---------------------------
+Endpoint: GET /api/medicines/low-stock
+
+Response (200 OK): (Array of medicines where stock <= minStock)
+
+================================================================
+6. MEDICINE BATCHES MODULE
+================================================================
+
+6.1 GET MEDICINE BATCHES
+------------------------
+Endpoint: GET /api/medicine-batches
+Query Parameters:
+- medicineId (optional): Filter by medicine
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "batch-001",
+      "medicineId": "med-001",
+      "batchNumber": "PC2024001",
+      "manufacturingDate": "2024-01-01",
+      "expiryDate": "2025-12-31",
+      "quantity": 1000,
+      "costPrice": 10.00,
+      "sellingPrice": 15.00,
+      "sgstRate": 9.00,
+      "cgstRate": 9.00,
+      "igstRate": 18.00,
+      "serviceTaxRate": 0.00,
+      "isExpired": false,
+      "medicine": {
+        "name": "Paracetamol",
+        "genericName": "Acetaminophen"
+      },
+      "createdAt": "2024-01-01T10:00:00Z",
+      "updatedAt": "2024-01-01T10:00:00Z"
+    }
+  ]
+}
+
+6.2 CREATE MEDICINE BATCH
+--------------------------
+Endpoint: POST /api/medicine-batches
+
+Request Body:
+{
+  "medicineId": "med-001",
+  "batchNumber": "PC2024002",
+  "manufacturingDate": "2024-02-01",
+  "expiryDate": "2026-01-31",
+  "quantity": 500,
+  "costPrice": 12.00,
+  "sellingPrice": 18.00,
+  "sgstRate": 9.00,
+  "cgstRate": 9.00,
+  "igstRate": 18.00,
+  "serviceTaxRate": 0.00
+}
+
+Response (201 Created): (Same structure as GET response)
+
+================================================================
+7. MEDICAL TESTS MODULE
+================================================================
+
+7.1 GET ALL MEDICAL TESTS
+-------------------------
+Endpoint: GET /api/medical-tests
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "test-001",
+      "name": "Complete Blood Count (CBC)",
+      "category": "blood",
+      "description": "Comprehensive blood analysis including RBC, WBC, platelets",
+      "price": 1200.00,
+      "duration": 30,
+      "preparation": "No special preparation required",
+      "department": "Laboratory",
+      "sgstRate": 9.00,
+      "cgstRate": 9.00,
+      "igstRate": 18.00,
+      "serviceTaxRate": 0.00,
+      "isActive": true,
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-15T10:00:00Z"
+    }
+  ]
+}
+
+7.2 CREATE MEDICAL TEST
+-----------------------
+Endpoint: POST /api/medical-tests
+
+Request Body:
+{
+  "name": "Chest X-Ray",
+  "category": "imaging",
+  "description": "Radiographic examination of chest and lungs",
+  "price": 1500.00,
+  "duration": 15,
+  "preparation": "Remove jewelry and metal objects",
+  "department": "Radiology",
+  "sgstRate": 9.00,
+  "cgstRate": 9.00,
+  "igstRate": 18.00,
+  "serviceTaxRate": 0.00
+}
+
+Response (201 Created): (Same structure as GET response)
+
+================================================================
+8. TEST ORDERS MODULE
+================================================================
+
+8.1 GET TEST ORDERS
+-------------------
+Endpoint: GET /api/test-orders
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "order-001",
+      "patientId": "550e8400-e29b-41d4-a716-446655440001",
+      "doctorId": "doctor-001",
+      "testId": "test-001",
+      "status": "completed",
+      "orderDate": "2024-01-20",
+      "scheduledDate": "2024-01-21",
+      "completedDate": "2024-01-21",
+      "results": "Normal values within reference range",
+      "notes": "All parameters normal",
+      "patient": {
+        "firstName": "John",
+        "lastName": "Smith",
+        "patientId": "PAT20240001"
+      },
+      "doctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "test": {
+        "name": "Complete Blood Count (CBC)",
+        "price": 1200.00
+      },
+      "createdAt": "2024-01-20T10:00:00Z",
+      "updatedAt": "2024-01-21T15:30:00Z"
+    }
+  ]
+}
+
+8.2 CREATE TEST ORDER
+---------------------
+Endpoint: POST /api/test-orders
+
+Request Body:
+{
+  "patientId": "550e8400-e29b-41d4-a716-446655440001",
+  "doctorId": "doctor-001",
+  "testId": "test-001",
+  "orderDate": "2024-01-22",
+  "scheduledDate": "2024-01-23",
+  "notes": "Routine follow-up test"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+8.3 UPDATE TEST RESULTS
+-----------------------
+Endpoint: PATCH /api/test-orders/{id}/results
+
+Request Body:
+{
+  "results": "Hemoglobin: 14.2 g/dL, WBC: 7500/μL, Platelets: 250,000/μL",
+  "status": "completed",
+  "completedDate": "2024-01-23",
+  "notes": "All values within normal range"
+}
+
+Response (200 OK): (Updated test order object)
+
+================================================================
+9. DEPARTMENTS MODULE
+================================================================
+
+9.1 GET ALL DEPARTMENTS
+-----------------------
+Endpoint: GET /api/departments
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "dept-001",
+      "name": "Cardiology",
+      "description": "Specialized care for heart and cardiovascular conditions",
+      "location": "Building A, Floor 3",
+      "phone": "+91 98765 43301",
+      "headDoctorId": "doctor-001",
+      "isActive": true,
+      "headDoctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-15T10:00:00Z"
+    }
+  ]
+}
+
+9.2 CREATE DEPARTMENT
+---------------------
+Endpoint: POST /api/departments
+
+Request Body:
+{
+  "name": "Neurology",
+  "description": "Diagnosis and treatment of nervous system disorders",
+  "location": "Building A, Floor 4",
+  "phone": "+91 98765 43304",
+  "headDoctorId": "doctor-003"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+================================================================
+10. ICU BEDS MODULE
+================================================================
+
+10.1 GET ICU BEDS
+-----------------
+Endpoint: GET /api/icu-beds
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "icu-001",
+      "bedNumber": "ICU-001",
+      "ward": "ICU Ward A",
+      "patientId": "550e8400-e29b-41d4-a716-446655440001",
+      "status": "occupied",
+      "equipment": ["Ventilator", "Heart Monitor", "IV Pump"],
+      "dailyRate": 7000.00,
+      "assignedDate": "2024-01-15",
+      "patient": {
+        "firstName": "John",
+        "lastName": "Smith",
+        "patientId": "PAT20240001"
+      },
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-15T10:00:00Z"
+    }
+  ]
+}
+
+10.2 CREATE ICU BED
+-------------------
+Endpoint: POST /api/icu-beds
+
+Request Body:
+{
+  "bedNumber": "ICU-002",
+  "ward": "ICU Ward A",
+  "equipment": ["Ventilator", "Heart Monitor", "Defibrillator"],
+  "dailyRate": 7000.00,
+  "status": "available"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+10.3 ASSIGN PATIENT TO ICU BED
+------------------------------
+Endpoint: PATCH /api/icu-beds/{id}/assign
+
+Request Body:
+{
+  "patientId": "550e8400-e29b-41d4-a716-446655440001",
+  "assignedDate": "2024-01-22"
+}
+
+Response (200 OK): (Updated bed object with patient assignment)
+
+10.4 DISCHARGE PATIENT FROM ICU
+-------------------------------
+Endpoint: PATCH /api/icu-beds/{id}/discharge
+
+Request Body:
+{
+  "dischargeDate": "2024-01-25",
+  "notes": "Patient stable, transferred to general ward"
+}
+
+Response (200 OK): (Updated bed object with discharge info)
+
+================================================================
+11. NON-ICU BEDS MODULE
+================================================================
+
+11.1 GET NON-ICU BEDS
+---------------------
+Endpoint: GET /api/non-icu-beds
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "bed-001",
+      "bedNumber": "GW-101",
+      "ward": "General Ward A",
+      "roomType": "general",
+      "patientId": "550e8400-e29b-41d4-a716-446655440002",
+      "status": "occupied",
+      "dailyRate": 3000.00,
+      "assignedDate": "2024-01-18",
+      "patient": {
+        "firstName": "Maria",
+        "lastName": "Garcia",
+        "patientId": "PAT20240002"
+      },
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-18T10:00:00Z"
+    }
+  ]
+}
+
+11.2 CREATE NON-ICU BED
+-----------------------
+Endpoint: POST /api/non-icu-beds
+
+Request Body:
+{
+  "bedNumber": "PW-201",
+  "ward": "Private Ward",
+  "roomType": "private",
+  "dailyRate": 6000.00,
+  "status": "available"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+================================================================
+12. BILLS MODULE
+================================================================
+
+12.1 GET ALL BILLS
+------------------
+Endpoint: GET /api/bills
+Query Parameters:
+- patientId (optional): Filter by patient
+- status (optional): Filter by status
+- fromDate (optional): Date range start
+- toDate (optional): Date range end
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "bill-001",
+      "patientId": "550e8400-e29b-41d4-a716-446655440001",
+      "billNumber": "BILL-2024-001",
+      "status": "paid",
+      "items": [
+        {
+          "id": "item-001",
+          "type": "consultation",
+          "description": "Cardiology Consultation - Dr. Emily Davis",
+          "referenceId": "doctor-001",
+          "quantity": 1,
+          "unitPrice": 800.00,
+          "sgstRate": 9.00,
+          "cgstRate": 9.00,
+          "igstRate": 18.00,
+          "serviceTaxRate": 0.00,
+          "sgstAmount": 72.00,
+          "cgstAmount": 72.00,
+          "igstAmount": 0.00,
+          "serviceTaxAmount": 0.00,
+          "totalPrice": 944.00,
+          "itemDate": "2024-01-20"
+        },
+        {
+          "id": "item-002",
+          "type": "test",
+          "description": "ECG Test",
+          "referenceId": "test-002",
+          "quantity": 1,
+          "unitPrice": 500.00,
+          "sgstRate": 9.00,
+          "cgstRate": 9.00,
+          "igstRate": 18.00,
+          "serviceTaxRate": 0.00,
+          "sgstAmount": 45.00,
+          "cgstAmount": 45.00,
+          "igstAmount": 0.00,
+          "serviceTaxAmount": 0.00,
+          "totalPrice": 590.00,
+          "itemDate": "2024-01-20"
+        }
+      ],
+      "subtotal": 1300.00,
+      "totalSgst": 117.00,
+      "totalCgst": 117.00,
+      "totalIgst": 0.00,
+      "totalServiceTax": 0.00,
+      "totalTax": 234.00,
+      "discount": 0.00,
+      "discountType": "amount",
+      "totalAmount": 1534.00,
+      "paidAmount": 1534.00,
+      "balanceAmount": 0.00,
+      "billDate": "2024-01-20",
+      "dueDate": "2024-02-19",
+      "paidDate": "2024-01-20",
+      "paymentMethod": "card",
+      "notes": "Regular consultation and ECG",
+      "patient": {
+        "firstName": "John",
+        "lastName": "Smith",
+        "patientId": "PAT20240001",
+        "phone": "+91 98765 43210"
+      },
+      "createdAt": "2024-01-20T10:00:00Z",
+      "updatedAt": "2024-01-20T15:30:00Z"
+    }
+  ]
+}
+
+12.2 CREATE BILL
+----------------
+Endpoint: POST /api/bills
+
+Request Body:
+{
+  "patientId": "550e8400-e29b-41d4-a716-446655440001",
+  "billNumber": "BILL-2024-002",
+  "status": "pending",
+  "items": [
+    {
+      "type": "consultation",
+      "description": "Pulmonology Consultation - Dr. Michael Brown",
+      "referenceId": "doctor-002",
+      "quantity": 1,
+      "unitPrice": 700.00,
+      "sgstRate": 9.00,
+      "cgstRate": 9.00,
+      "igstRate": 18.00,
+      "serviceTaxRate": 0.00,
+      "itemDate": "2024-01-22"
+    },
+    {
+      "type": "medicine",
+      "description": "Amoxicillin 250mg - Antibiotic",
+      "referenceId": "med-002",
+      "batchId": "batch-002",
+      "quantity": 10,
+      "unitPrice": 35.00,
+      "sgstRate": 9.00,
+      "cgstRate": 9.00,
+      "igstRate": 18.00,
+      "serviceTaxRate": 0.00,
+      "itemDate": "2024-01-22"
+    }
+  ],
+  "discount": 50.00,
+  "discountType": "amount",
+  "billDate": "2024-01-22",
+  "dueDate": "2024-02-21",
+  "notes": "Follow-up consultation with medication"
+}
+
+Response (201 Created): (Same structure as GET response with calculated totals)
+
+12.3 UPDATE BILL STATUS
+-----------------------
+Endpoint: PATCH /api/bills/{id}/status
+
+Request Body:
+{
+  "status": "paid",
+  "paidAmount": 1534.00,
+  "paymentMethod": "card",
+  "paidDate": "2024-01-22",
+  "notes": "Payment received via credit card"
+}
+
+Response (200 OK): (Updated bill object)
+
+12.4 RECORD PARTIAL PAYMENT
+---------------------------
+Endpoint: POST /api/bills/{id}/payments
+
+Request Body:
+{
+  "amount": 500.00,
+  "paymentMethod": "cash",
+  "paymentDate": "2024-01-22",
+  "transactionId": "TXN123456",
+  "notes": "Partial payment received"
+}
+
+Response (201 Created):
+{
+  "id": "payment-001",
+  "billId": "bill-001",
+  "amount": 500.00,
+  "paymentMethod": "cash",
+  "paymentDate": "2024-01-22",
+  "transactionId": "TXN123456",
+  "notes": "Partial payment received",
+  "createdAt": "2024-01-22T14:30:00Z"
+}
+
+================================================================
+13. ADMISSIONS MODULE (IPD)
+================================================================
+
+13.1 GET ADMISSIONS
+-------------------
+Endpoint: GET /api/admissions
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "admission-001",
+      "patientId": "550e8400-e29b-41d4-a716-446655440001",
+      "primaryDoctorId": "doctor-001",
+      "bedId": "icu-001",
+      "bedType": "icu",
+      "admissionDate": "2024-01-15",
+      "dischargeDate": "2024-01-20",
+      "admissionType": "emergency",
+      "primaryDiagnosis": "Acute Myocardial Infarction",
+      "treatmentPlan": "Cardiac catheterization, medication therapy",
+      "dischargeSummary": "Patient stable, discharged with medications",
+      "totalCost": 125000.00,
+      "status": "discharged",
+      "notes": "5-day ICU stay with successful treatment",
+      "patient": {
+        "firstName": "John",
+        "lastName": "Smith",
+        "patientId": "PAT20240001"
+      },
+      "primaryDoctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "bed": {
+        "bedNumber": "ICU-001",
+        "ward": "ICU Ward A"
+      },
+      "medications": [
+        {
+          "id": "adm-med-001",
+          "medicineId": "med-003",
+          "batchId": "batch-003",
+          "prescribedBy": "doctor-001",
+          "dosage": "5mg",
+          "frequency": "Once daily",
+          "duration": "5 days",
+          "startDate": "2024-01-15",
+          "endDate": "2024-01-20",
+          "quantityGiven": 5,
+          "medicine": {
+            "name": "Atorvastatin",
+            "genericName": "Atorvastatin"
+          }
+        }
+      ],
+      "tests": [
+        {
+          "id": "adm-test-001",
+          "testId": "test-003",
+          "orderedBy": "doctor-001",
+          "testDate": "2024-01-16",
+          "results": "Ejection fraction: 45%",
+          "interpretation": "Mild left ventricular dysfunction",
+          "status": "completed",
+          "test": {
+            "name": "Echocardiogram",
+            "price": 2500.00
+          }
+        }
+      ],
+      "createdAt": "2024-01-15T08:00:00Z",
+      "updatedAt": "2024-01-20T16:00:00Z"
+    }
+  ]
+}
+
+13.2 CREATE ADMISSION
+---------------------
+Endpoint: POST /api/admissions
+
+Request Body:
+{
+  "patientId": "550e8400-e29b-41d4-a716-446655440001",
+  "primaryDoctorId": "doctor-001",
+  "bedId": "icu-001",
+  "bedType": "icu",
+  "admissionDate": "2024-01-25",
+  "admissionType": "planned",
+  "primaryDiagnosis": "Coronary Artery Disease",
+  "treatmentPlan": "Cardiac catheterization and stent placement",
+  "notes": "Planned procedure for coronary intervention"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+13.3 DISCHARGE PATIENT
+----------------------
+Endpoint: PATCH /api/admissions/{id}/discharge
+
+Request Body:
+{
+  "dischargeDate": "2024-01-30",
+  "dischargeSummary": "Patient recovered well, stent placement successful",
+  "totalCost": 185000.00,
+  "notes": "Follow-up in 2 weeks"
+}
+
+Response (200 OK): (Updated admission object)
+
+================================================================
+14. ADMISSION MEDICATIONS MODULE
+================================================================
+
+14.1 GET ADMISSION MEDICATIONS
+------------------------------
+Endpoint: GET /api/admissions/{admissionId}/medications
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "adm-med-001",
+      "admissionId": "admission-001",
+      "medicineId": "med-003",
+      "batchId": "batch-003",
+      "prescribedBy": "doctor-001",
+      "dosage": "5mg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "startDate": "2024-01-15",
+      "endDate": "2024-01-20",
+      "quantityGiven": 5,
+      "notes": "For cholesterol management",
+      "medicine": {
+        "name": "Atorvastatin",
+        "genericName": "Atorvastatin",
+        "unit": "Tablet"
+      },
+      "prescribingDoctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "createdAt": "2024-01-15T10:00:00Z",
+      "updatedAt": "2024-01-15T10:00:00Z"
+    }
+  ]
+}
+
+14.2 ADD MEDICATION TO ADMISSION
+--------------------------------
+Endpoint: POST /api/admissions/{admissionId}/medications
+
+Request Body:
+{
+  "medicineId": "med-003",
+  "batchId": "batch-003",
+  "prescribedBy": "doctor-001",
+  "dosage": "5mg",
+  "frequency": "Once daily",
+  "duration": "5 days",
+  "startDate": "2024-01-15",
+  "quantityGiven": 5,
+  "notes": "For cholesterol management"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+================================================================
+15. ADMISSION TESTS MODULE
+================================================================
+
+15.1 GET ADMISSION TESTS
+------------------------
+Endpoint: GET /api/admissions/{admissionId}/tests
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "adm-test-001",
+      "admissionId": "admission-001",
+      "testId": "test-003",
+      "orderedBy": "doctor-001",
+      "testDate": "2024-01-16",
+      "results": "Ejection fraction: 45%",
+      "interpretation": "Mild left ventricular dysfunction",
+      "status": "completed",
+      "notes": "Baseline cardiac function assessment",
+      "test": {
+        "name": "Echocardiogram",
+        "category": "cardiac",
+        "price": 2500.00
+      },
+      "orderingDoctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "createdAt": "2024-01-16T09:00:00Z",
+      "updatedAt": "2024-01-16T15:00:00Z"
+    }
+  ]
+}
+
+15.2 ADD TEST TO ADMISSION
+--------------------------
+Endpoint: POST /api/admissions/{admissionId}/tests
+
+Request Body:
+{
+  "testId": "test-003",
+  "orderedBy": "doctor-001",
+  "testDate": "2024-01-16",
+  "notes": "Baseline cardiac function assessment"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+15.3 UPDATE TEST RESULTS
+------------------------
+Endpoint: PATCH /api/admission-tests/{id}/results
+
+Request Body:
+{
+  "results": "Ejection fraction: 45%",
+  "interpretation": "Mild left ventricular dysfunction",
+  "status": "completed",
+  "notes": "Results reviewed with patient"
+}
+
+Response (200 OK): (Updated test object)
+
+================================================================
+16. PAYMENTS MODULE
+================================================================
+
+16.1 GET PAYMENTS
+-----------------
+Endpoint: GET /api/payments
+Query Parameters:
+- billId (optional): Filter by bill
+- fromDate (optional): Date range start
+- toDate (optional): Date range end
+
+Response (200 OK):
+{
+  "content": [
+    {
+      "id": "payment-001",
+      "billId": "bill-001",
+      "paymentDate": "2024-01-20",
+      "amount": 1534.00,
+      "paymentMethod": "card",
+      "transactionId": "TXN789012",
+      "referenceNumber": "REF123456",
+      "notes": "Full payment via credit card",
+      "bill": {
+        "billNumber": "BILL-2024-001",
+        "totalAmount": 1534.00
+      },
+      "createdAt": "2024-01-20T15:30:00Z",
+      "updatedAt": "2024-01-20T15:30:00Z"
+    }
+  ]
+}
+
+16.2 CREATE PAYMENT
+-------------------
+Endpoint: POST /api/payments
+
+Request Body:
+{
+  "billId": "bill-001",
+  "paymentDate": "2024-01-22",
+  "amount": 500.00,
+  "paymentMethod": "cash",
+  "transactionId": "TXN789013",
+  "referenceNumber": "REF123457",
+  "notes": "Partial payment received"
+}
+
+Response (201 Created): (Same structure as GET response)
+
+================================================================
+17. DASHBOARD STATISTICS MODULE
+================================================================
+
+17.1 GET DASHBOARD STATS
+------------------------
+Endpoint: GET /api/dashboard/stats
+
+Response (200 OK):
+{
+  "totalPatients": 1234,
+  "totalDoctors": 45,
+  "totalAppointments": 892,
+  "todayAppointments": 23,
+  "totalDepartments": 12,
+  "totalMedicalRecords": 2156,
+  "scheduledAppointments": 156,
+  "completedAppointments": 678,
+  "cancelledAppointments": 58,
+  "totalRevenue": 2450000.00,
+  "monthlyRevenue": 345000.00,
+  "pendingBills": 45,
+  "overdueAmount": 125000.00,
+  "icuOccupancy": 85,
+  "generalOccupancy": 72,
+  "lowStockMedicines": 8,
+  "expiringSoonMedicines": 12
+}
+
+17.2 GET DAILY ANALYTICS
+------------------------
+Endpoint: GET /api/dashboard/analytics/daily
+Query Parameters:
+- days (optional): Number of days (default: 7)
+
+Response (200 OK):
+{
+  "analytics": [
+    {
+      "date": "2024-01-15",
+      "revenue": 125000.00,
+      "patients": 45,
+      "appointments": 52,
+      "admissions": 8,
+      "discharges": 6,
+      "bills": 23
+    },
+    {
+      "date": "2024-01-16",
+      "revenue": 98000.00,
+      "patients": 38,
+      "appointments": 41,
+      "admissions": 5,
+      "discharges": 7,
+      "bills": 19
+    }
+  ]
+}
+
+================================================================
+18. PATIENT COMPREHENSIVE DATA MODULE
+================================================================
+
+18.1 GET PATIENT COMPLETE HISTORY
+---------------------------------
+Endpoint: GET /api/patients/{id}/complete-history
+
+Response (200 OK):
+{
+  "patient": {
+    "id": "550e8400-e29b-41d4-a716-446655440001",
+    "patientId": "PAT20240001",
+    "firstName": "John",
+    "lastName": "Smith",
+    "email": "john.smith@email.com",
+    "phone": "+91 98765 43210",
+    "dateOfBirth": "1985-03-15",
+    "gender": "male",
+    "address": "123 Main Street, City, State 12345",
+    "bloodType": "O+",
+    "allergies": ["Penicillin", "Shellfish"],
+    "medicalHistory": "Hypertension, Diabetes Type 2",
+    "documents": [
+      {
+        "type": "aadhar",
+        "number": "1234 5678 9012",
+        "isVerified": true
+      }
+    ]
+  },
+  "medicalRecords": [
+    {
+      "id": "record-001",
+      "recordDate": "2024-01-20",
+      "recordType": "opd",
+      "diagnosis": "Hypertension Stage 1",
+      "treatment": "Lifestyle modifications, ACE inhibitor prescribed",
+      "prescription": "Lisinopril 10mg once daily",
+      "notes": "Patient advised on diet and exercise",
+      "doctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      }
+    }
+  ],
+  "appointments": [
+    {
+      "id": "appt-001",
+      "appointmentDate": "2024-01-25",
+      "appointmentTime": "10:00",
+      "status": "scheduled",
+      "reason": "Follow-up consultation",
+      "doctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      }
+    }
+  ],
+  "labTests": [
+    {
+      "id": "order-001",
+      "orderDate": "2024-01-20",
+      "testDate": "2024-01-21",
+      "status": "completed",
+      "results": "Normal values within reference range",
+      "test": {
+        "name": "Complete Blood Count (CBC)",
+        "category": "blood"
+      },
+      "orderedBy": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      }
+    }
+  ],
+  "medications": [
+    {
+      "id": "med-history-001",
+      "prescriptionDate": "2024-01-20",
+      "medicineName": "Lisinopril 10mg",
+      "dosage": "1 tablet daily",
+      "duration": "30 days",
+      "status": "active",
+      "prescribedBy": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      }
+    }
+  ],
+  "admissions": [
+    {
+      "id": "admission-001",
+      "admissionDate": "2024-01-10",
+      "dischargeDate": "2024-01-15",
+      "admissionType": "emergency",
+      "primaryDiagnosis": "Acute Myocardial Infarction",
+      "treatmentPlan": "Cardiac catheterization, medication therapy",
+      "totalCost": 125000.00,
+      "status": "discharged",
+      "bed": {
+        "bedNumber": "ICU-001",
+        "ward": "ICU Ward A",
+        "bedType": "icu"
+      },
+      "primaryDoctor": {
+        "firstName": "Emily",
+        "lastName": "Davis",
+        "specialization": "Cardiology"
+      },
+      "medications": [
+        {
+          "medicineName": "Atorvastatin 20mg",
+          "dosage": "1 tablet daily",
+          "duration": "5 days",
+          "startDate": "2024-01-10",
+          "endDate": "2024-01-15"
+        }
+      ],
+      "tests": [
+        {
+          "testName": "Echocardiogram",
+          "testDate": "2024-01-11",
+          "results": "Ejection fraction: 45%",
+          "orderedBy": "Dr. Emily Davis"
+        }
+      ]
+    }
+  ],
+  "bills": [
+    {
+      "id": "bill-001",
+      "billNumber": "BILL-2024-001",
+      "billDate": "2024-01-20",
+      "totalAmount": 1534.00,
+      "paidAmount": 1534.00,
+      "balanceAmount": 0.00,
+      "status": "paid",
+      "items": [
+        "Cardiology Consultation",
+        "ECG Test"
+      ]
+    }
+  ]
+}
+
+================================================================
+19. SEARCH AND FILTER ENDPOINTS
+================================================================
+
+19.1 GLOBAL SEARCH
+------------------
+Endpoint: GET /api/search
+Query Parameters:
+- q: Search term
+- type (optional): Entity type (patient, doctor, appointment, bill)
+
+Response (200 OK):
+{
+  "patients": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "patientId": "PAT20240001",
+      "firstName": "John",
+      "lastName": "Smith",
+      "phone": "+91 98765 43210"
+    }
+  ],
+  "doctors": [
+    {
+      "id": "doctor-001",
+      "firstName": "Emily",
+      "lastName": "Davis",
+      "specialization": "Cardiology"
+    }
+  ],
+  "appointments": [],
+  "bills": []
+}
+
+19.2 PATIENT SEARCH FOR BILLING
+-------------------------------
+Endpoint: GET /api/patients/search-for-billing
+Query Parameters:
+- q: Search term (name, phone, patientId, document number)
+
+Response (200 OK):
+{
+  "patients": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "patientId": "PAT20240001",
+      "firstName": "John",
+      "lastName": "Smith",
+      "email": "john.smith@email.com",
+      "phone": "+91 98765 43210",
+      "bloodType": "O+",
+      "documents": [
+        {
+          "type": "aadhar",
+          "number": "1234 5678 9012",
+          "isVerified": true
+        }
+      ],
+      "allergies": ["Penicillin"],
+      "medicalHistory": "Hypertension"
+    }
+  ]
+}
+
+================================================================
+20. BILLING ITEMS REFERENCE MODULE
+================================================================
+
+20.1 GET DOCTORS FOR CONSULTATION
+---------------------------------
+Endpoint: GET /api/billing/doctors
+
+Response (200 OK):
+{
+  "doctors": [
+    {
+      "id": "doctor-001",
+      "firstName": "Emily",
+      "lastName": "Davis",
+      "specialization": "Cardiology",
+      "consultationCharge": 800.00,
+      "experience": 8,
+      "department": "Cardiology"
+    }
+  ]
+}
+
+20.2 GET MEDICINES FOR BILLING
+------------------------------
+Endpoint: GET /api/billing/medicines
+
+Response (200 OK):
+{
+  "medicines": [
+    {
+      "id": "med-001",
+      "name": "Paracetamol",
+      "genericName": "Acetaminophen",
+      "dosage": "500mg",
+      "unit": "Tablet",
+      "price": 15.00,
+      "stock": 500,
+      "batchNumber": "PC2024001",
+      "sgstRate": 9.00,
+      "cgstRate": 9.00,
+      "igstRate": 18.00,
+      "serviceTaxRate": 0.00
+    }
+  ]
+}
+
+20.3 GET MEDICAL TESTS FOR BILLING
+----------------------------------
+Endpoint: GET /api/billing/medical-tests
+
+Response (200 OK):
+{
+  "tests": [
+    {
+      "id": "test-001",
+      "name": "Complete Blood Count (CBC)",
+      "category": "blood",
+      "price": 1200.00,
+      "duration": 30,
+      "department": "Laboratory",
+      "sgstRate": 9.00,
+      "cgstRate": 9.00,
+      "igstRate": 18.00,
+      "serviceTaxRate": 0.00
+    }
+  ]
+}
+
+================================================================
+21. ERROR RESPONSES
+================================================================
+
+21.1 VALIDATION ERROR (400 Bad Request)
+---------------------------------------
+{
+  "status": 400,
+  "message": "Validation failed",
+  "errors": {
+    "firstName": "First name is required",
+    "email": "Invalid email format",
+    "phone": "Phone number is required"
+  },
+  "timestamp": "2024-01-20T10:00:00Z"
+}
+
+21.2 NOT FOUND ERROR (404 Not Found)
+------------------------------------
+{
+  "status": 404,
+  "message": "Patient not found with id: 550e8400-e29b-41d4-a716-446655440001",
+  "timestamp": "2024-01-20T10:00:00Z"
+}
+
+21.3 UNAUTHORIZED ERROR (401 Unauthorized)
+------------------------------------------
+{
+  "status": 401,
+  "message": "Authentication required",
+  "timestamp": "2024-01-20T10:00:00Z"
+}
+
+21.4 FORBIDDEN ERROR (403 Forbidden)
+------------------------------------
+{
+  "status": 403,
+  "message": "Access denied: Insufficient privileges",
+  "timestamp": "2024-01-20T10:00:00Z"
+}
+
+21.5 INTERNAL SERVER ERROR (500 Internal Server Error)
+------------------------------------------------------
+{
+  "status": 500,
+  "message": "An unexpected error occurred",
+  "timestamp": "2024-01-20T10:00:00Z"
+}
+
+================================================================
+22. AUTHENTICATION ENDPOINTS
+================================================================
+
+22.1 LOGIN (if using custom auth instead of Keycloak)
+-----------------------------------------------------
+Endpoint: POST /api/auth/login
+
+Request Body:
+{
+  "username": "admin@gourabshospital.com",
+  "password": "securePassword123"
+}
+
+Response (200 OK):
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "user-001",
+    "firstName": "John",
+    "lastName": "Admin",
+    "email": "admin@gourabshospital.com",
+    "roles": ["admin"],
+    "department": "Administration"
+  },
+  "expiresIn": 3600
+}
+
+22.2 REFRESH TOKEN
+------------------
+Endpoint: POST /api/auth/refresh
+
+Request Body:
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+
+Response (200 OK):
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "expiresIn": 3600
+}
+
+================================================================
+23. REPORTS MODULE
+================================================================
+
+23.1 GET REVENUE REPORT
+-----------------------
+Endpoint: GET /api/reports/revenue
+Query Parameters:
+- fromDate: Start date (YYYY-MM-DD)
+- toDate: End date (YYYY-MM-DD)
+- groupBy: daily, weekly, monthly
+
+Response (200 OK):
+{
+  "reportData": [
+    {
+      "date": "2024-01-20",
+      "totalRevenue": 45230.00,
+      "consultationRevenue": 12800.00,
+      "medicineRevenue": 8500.00,
+      "testRevenue": 15200.00,
+      "bedRevenue": 8730.00,
+      "billsCount": 23,
+      "patientsCount": 18
+    }
+  ],
+  "summary": {
+    "totalRevenue": 1245600.00,
+    "totalBills": 156,
+    "averageBillValue": 7984.62,
+    "totalTax": 224208.00
+  }
+}
+
+23.2 GET GST REPORT
+-------------------
+Endpoint: GET /api/reports/gst
+Query Parameters:
+- fromDate: Start date
+- toDate: End date
+
+Response (200 OK):
+{
+  "gstSummary": {
+    "totalSgst": 45230.50,
+    "totalCgst": 45230.50,
+    "totalIgst": 12450.00,
+    "totalServiceTax": 5600.00,
+    "totalTaxCollected": 108511.00,
+    "taxableAmount": 603394.44
+  },
+  "monthlyBreakdown": [
+    {
+      "month": "2024-01",
+      "sgst": 15230.50,
+      "cgst": 15230.50,
+      "igst": 4450.00,
+      "serviceTax": 1600.00,
+      "totalTax": 36511.00
+    }
+  ]
+}
+
+================================================================
+24. INVENTORY REPORTS MODULE
+================================================================
+
+24.1 GET MEDICINE INVENTORY REPORT
+----------------------------------
+Endpoint: GET /api/reports/medicine-inventory
+
+Response (200 OK):
+{
+  "inventory": [
+    {
+      "medicineId": "med-001",
+      "medicineName": "Paracetamol",
+      "currentStock": 500,
+      "minStock": 50,
+      "stockValue": 7500.00,
+      "dispensedThisMonth": 150,
+      "revenueThisMonth": 2250.00,
+      "expiryDate": "2025-12-31",
+      "status": "adequate"
+    }
+  ],
+  "summary": {
+    "totalMedicines": 45,
+    "totalStockValue": 125000.00,
+    "lowStockCount": 8,
+    "expiringSoonCount": 3,
+    "monthlyRevenue": 45600.00
+  }
+}
+
+================================================================
+25. BED OCCUPANCY MODULE
+================================================================
+
+25.1 GET BED OCCUPANCY REPORT
+-----------------------------
+Endpoint: GET /api/reports/bed-occupancy
+
+Response (200 OK):
+{
+  "icuBeds": {
+    "total": 20,
+    "occupied": 18,
+    "available": 2,
+    "maintenance": 0,
+    "occupancyRate": 90.0,
+    "averageDailyRate": 7000.00,
+    "monthlyRevenue": 378000.00
+  },
+  "nonIcuBeds": {
+    "total": 80,
+    "occupied": 58,
+    "available": 20,
+    "maintenance": 2,
+    "occupancyRate": 72.5,
+    "averageDailyRate": 4200.00,
+    "monthlyRevenue": 732000.00
+  },
+  "byWard": [
+    {
+      "ward": "ICU Ward A",
+      "total": 10,
+      "occupied": 9,
+      "occupancyRate": 90.0
+    },
+    {
+      "ward": "General Ward A",
+      "total": 25,
+      "occupied": 18,
+      "occupancyRate": 72.0
+    }
+  ]
+}
+
+================================================================
+26. COMMON QUERY PARAMETERS
+================================================================
+
+Pagination:
+- page: Page number (0-based)
+- size: Number of items per page
+- sortBy: Field to sort by
+- sortDir: Sort direction (asc/desc)
+
+Filtering:
+- search: General search term
+- status: Filter by status
+- fromDate: Start date filter (YYYY-MM-DD)
+- toDate: End date filter (YYYY-MM-DD)
+
+================================================================
+27. COMMON RESPONSE HEADERS
+================================================================
+
+Success Responses:
+- Content-Type: application/json
+- X-Total-Count: Total number of items (for pagination)
+
+Error Responses:
+- Content-Type: application/json
+- X-Error-Code: Application-specific error code
+
+================================================================
+28. AUTHENTICATION HEADERS
+================================================================
+
+All protected endpoints require:
+{
+  "Authorization": "Bearer <jwt_token>",
+  "Content-Type": "application/json"
+}
+
+Role-based access:
+- Admin: Full access to all endpoints
+- Doctor: Read/write access to patients, appointments, medical records
+- Nurse: Read/write access to patients, appointments, limited medical records
+- Receptionist: Read/write access to patients, appointments only
+
+================================================================
+29. BULK OPERATIONS
+================================================================
+
+29.1 BULK CREATE PATIENTS
+-------------------------
+Endpoint: POST /api/patients/bulk
+
+Request Body:
+{
+  "patients": [
+    {
+      "firstName": "Patient1",
+      "lastName": "Test",
+      "email": "patient1@test.com",
+      "phone": "+91 98765 43220",
+      "dateOfBirth": "1990-01-01",
+      "gender": "male"
+    },
+    {
+      "firstName": "Patient2",
+      "lastName": "Test",
+      "email": "patient2@test.com",
+      "phone": "+91 98765 43221",
+      "dateOfBirth": "1992-02-02",
+      "gender": "female"
+    }
+  ]
+}
+
+Response (201 Created):
+{
+  "created": 2,
+  "failed": 0,
+  "results": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440003",
+      "patientId": "PAT20240003",
+      "status": "created"
+    },
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440004",
+      "patientId": "PAT20240004",
+      "status": "created"
+    }
+  ]
+}
+
+================================================================
+30. FILE UPLOAD ENDPOINTS
+================================================================
+
+30.1 UPLOAD PATIENT DOCUMENT
+----------------------------
+Endpoint: POST /api/patients/{id}/documents/upload
+Content-Type: multipart/form-data
+
+Request Body (Form Data):
+- file: Document file (PDF, JPG, PNG)
+- documentType: aadhar, pan, voter, etc.
+- documentNumber: Document number
+
+Response (201 Created):
+{
+  "id": "doc-upload-001",
+  "patientId": "550e8400-e29b-41d4-a716-446655440001",
+  "documentType": "aadhar",
+  "documentNumber": "1234 5678 9012",
+  "fileName": "aadhar_john_smith.pdf",
+  "fileUrl": "/uploads/documents/aadhar_john_smith.pdf",
+  "uploadDate": "2024-01-20T10:00:00Z",
+  "isVerified": false
+}
+
+================================================================
+END OF API DOCUMENTATION
+================================================================
+
+IMPORTANT NOTES:
+1. All dates are in ISO 8601 format (YYYY-MM-DD)
+2. All timestamps are in ISO 8601 format with timezone (YYYY-MM-DDTHH:mm:ssZ)
+3. All monetary values are in decimal format with 2 decimal places
+4. UUIDs are used for all entity IDs
+5. Phone numbers include country code
+6. Tax rates are stored as percentages (9.00 for 9%)
+7. All endpoints support CORS for frontend integration
+8. Pagination follows Spring Boot Page format
+9. Search is case-insensitive and supports partial matches
+10. All create/update operations return the complete object
+11. Soft deletes are used where appropriate (isActive flag)
+12. Audit timestamps (createdAt, updatedAt) are automatically managed

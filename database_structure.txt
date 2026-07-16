@@ -1,0 +1,666 @@
+HOSPITAL MANAGEMENT SYSTEM - DATABASE TABLE STRUCTURE
+========================================================
+
+This document outlines the complete database schema for the Hospital Management System.
+All tables include proper indexing, foreign key constraints, and GST-compliant tax calculations.
+
+========================================================
+1. PATIENTS TABLE
+========================================================
+
+Table: patients
+Purpose: Store patient personal and medical information
+
+Columns:
+- id (UUID, Primary Key) - Unique patient identifier
+- patient_id (VARCHAR(20), Unique) - Human-readable patient ID (e.g., PAT20240001)
+- first_name (VARCHAR(100), NOT NULL) - Patient's first name
+- last_name (VARCHAR(100), NOT NULL) - Patient's last name
+- email (VARCHAR(255), NOT NULL, Unique) - Patient's email address
+- phone (VARCHAR(20), NOT NULL) - Patient's phone number (required for identification)
+- date_of_birth (DATE, NOT NULL) - Patient's date of birth
+- gender (ENUM('male', 'female', 'other'), NOT NULL) - Patient's gender
+- address (TEXT) - Patient's residential address
+- emergency_contact (VARCHAR(100)) - Emergency contact person name
+- emergency_phone (VARCHAR(20)) - Emergency contact phone number
+- blood_type (VARCHAR(5)) - Patient's blood type (A+, B-, O+, etc.)
+- allergies (TEXT) - JSON array of allergies
+- medical_history (TEXT) - Patient's medical history
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- UNIQUE INDEX (patient_id)
+- UNIQUE INDEX (email)
+- INDEX (phone)
+- INDEX (last_name, first_name)
+
+========================================================
+2. PATIENT_DOCUMENTS TABLE
+========================================================
+
+Table: patient_documents
+Purpose: Store patient identity documents with verification status
+
+Columns:
+- id (UUID, Primary Key) - Unique document identifier
+- patient_id (UUID, NOT NULL) - Foreign key to patients table
+- document_type (ENUM('aadhar', 'pan', 'voter', 'ration', 'driving_license', 'passport'), NOT NULL) - Type of document
+- document_number (VARCHAR(50), NOT NULL) - Document number
+- is_verified (BOOLEAN, DEFAULT FALSE) - Document verification status
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+- INDEX (document_type, document_number)
+- INDEX (patient_id)
+
+========================================================
+3. DOCTORS TABLE
+========================================================
+
+Table: doctors
+Purpose: Store doctor information and professional details
+
+Columns:
+- id (UUID, Primary Key) - Unique doctor identifier
+- first_name (VARCHAR(100), NOT NULL) - Doctor's first name
+- last_name (VARCHAR(100), NOT NULL) - Doctor's last name
+- email (VARCHAR(255), NOT NULL, Unique) - Doctor's email address
+- phone (VARCHAR(20), NOT NULL) - Doctor's phone number
+- specialization (VARCHAR(100), NOT NULL) - Medical specialization
+- license_number (VARCHAR(50), NOT NULL, Unique) - Medical license number
+- department (VARCHAR(100), NOT NULL) - Hospital department
+- experience (INTEGER, NOT NULL) - Years of experience
+- consultation_charge (DECIMAL(10,2), DEFAULT 0) - Consultation fee amount
+- is_active (BOOLEAN, DEFAULT TRUE) - Doctor availability status
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- UNIQUE INDEX (email)
+- UNIQUE INDEX (license_number)
+- INDEX (specialization)
+- INDEX (department)
+- INDEX (last_name, first_name)
+
+========================================================
+4. DEPARTMENTS TABLE
+========================================================
+
+Table: departments
+Purpose: Store hospital department information
+
+Columns:
+- id (UUID, Primary Key) - Unique department identifier
+- name (VARCHAR(100), NOT NULL, Unique) - Department name
+- description (TEXT) - Department description
+- location (VARCHAR(200)) - Physical location in hospital
+- phone (VARCHAR(20)) - Department phone number
+- head_doctor_id (UUID) - Foreign key to doctors table
+- is_active (BOOLEAN, DEFAULT TRUE) - Department status
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- UNIQUE INDEX (name)
+- FOREIGN KEY (head_doctor_id) REFERENCES doctors(id) ON DELETE SET NULL
+- INDEX (name)
+
+========================================================
+5. APPOINTMENTS TABLE
+========================================================
+
+Table: appointments
+Purpose: Store patient appointment information
+
+Columns:
+- id (UUID, Primary Key) - Unique appointment identifier
+- patient_id (UUID, NOT NULL) - Foreign key to patients table
+- doctor_id (UUID, NOT NULL) - Foreign key to doctors table
+- appointment_date (DATE, NOT NULL) - Appointment date
+- appointment_time (TIME, NOT NULL) - Appointment time
+- status (ENUM('scheduled', 'completed', 'cancelled', 'no-show'), DEFAULT 'scheduled') - Appointment status
+- reason (VARCHAR(500), NOT NULL) - Reason for appointment
+- notes (TEXT) - Additional notes
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+- FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
+- INDEX (appointment_date, appointment_time)
+- INDEX (patient_id)
+- INDEX (doctor_id)
+- INDEX (status)
+
+========================================================
+6. MEDICAL_RECORDS TABLE
+========================================================
+
+Table: medical_records
+Purpose: Store patient medical records and treatment history
+
+Columns:
+- id (UUID, Primary Key) - Unique record identifier
+- patient_id (UUID, NOT NULL) - Foreign key to patients table
+- doctor_id (UUID, NOT NULL) - Foreign key to doctors table
+- appointment_id (UUID) - Foreign key to appointments table (if applicable)
+- record_type (ENUM('opd', 'ipd', 'emergency'), NOT NULL) - Type of medical record
+- diagnosis (TEXT, NOT NULL) - Medical diagnosis
+- treatment (TEXT, NOT NULL) - Treatment provided
+- prescription (TEXT) - Prescribed medications
+- notes (TEXT) - Additional medical notes
+- record_date (DATE, NOT NULL) - Date of medical record
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+- FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
+- FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE SET NULL
+- INDEX (patient_id, record_date DESC)
+- INDEX (doctor_id)
+- INDEX (record_type)
+
+========================================================
+7. MEDICINES TABLE
+========================================================
+
+Table: medicines
+Purpose: Store medicine inventory and information
+
+Columns:
+- id (UUID, Primary Key) - Unique medicine identifier
+- name (VARCHAR(200), NOT NULL) - Medicine brand name
+- generic_name (VARCHAR(200), NOT NULL) - Generic medicine name
+- manufacturer (VARCHAR(200), NOT NULL) - Manufacturer name
+- category (VARCHAR(100), NOT NULL) - Medicine category
+- dosage (VARCHAR(50), NOT NULL) - Dosage strength
+- unit (VARCHAR(20), NOT NULL) - Unit type (Tablet, Capsule, etc.)
+- price (DECIMAL(10,2), NOT NULL) - Current selling price
+- stock (INTEGER, DEFAULT 0) - Current stock quantity
+- min_stock (INTEGER, DEFAULT 10) - Minimum stock threshold
+- expiry_date (DATE, NOT NULL) - Medicine expiry date
+- batch_number (VARCHAR(50), NOT NULL) - Current batch number
+- sgst_rate (DECIMAL(5,2), DEFAULT 9.00) - SGST tax rate
+- cgst_rate (DECIMAL(5,2), DEFAULT 9.00) - CGST tax rate
+- igst_rate (DECIMAL(5,2), DEFAULT 18.00) - IGST tax rate
+- service_tax_rate (DECIMAL(5,2), DEFAULT 0.00) - Service tax rate
+- description (TEXT) - Medicine description
+- dispensed_count (INTEGER, DEFAULT 0) - Total dispensed quantity
+- is_active (BOOLEAN, DEFAULT TRUE) - Medicine availability status
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- INDEX (name)
+- INDEX (generic_name)
+- INDEX (category)
+- INDEX (expiry_date)
+- INDEX (stock)
+
+========================================================
+8. MEDICINE_BATCHES TABLE
+========================================================
+
+Table: medicine_batches
+Purpose: Store medicine batch information with locked tax rates
+
+Columns:
+- id (UUID, Primary Key) - Unique batch identifier
+- medicine_id (UUID, NOT NULL) - Foreign key to medicines table
+- batch_number (VARCHAR(50), NOT NULL) - Batch number
+- manufacturing_date (DATE, NOT NULL) - Manufacturing date
+- expiry_date (DATE, NOT NULL) - Expiry date
+- quantity (INTEGER, NOT NULL) - Batch quantity
+- cost_price (DECIMAL(10,2), NOT NULL) - Cost price per unit
+- selling_price (DECIMAL(10,2), NOT NULL) - Selling price per unit
+- sgst_rate (DECIMAL(5,2), NOT NULL) - Locked SGST rate for this batch
+- cgst_rate (DECIMAL(5,2), NOT NULL) - Locked CGST rate for this batch
+- igst_rate (DECIMAL(5,2), NOT NULL) - Locked IGST rate for this batch
+- service_tax_rate (DECIMAL(5,2), NOT NULL) - Locked service tax rate for this batch
+- is_expired (BOOLEAN, DEFAULT FALSE) - Batch expiry status
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE CASCADE
+- UNIQUE INDEX (batch_number)
+- INDEX (medicine_id)
+- INDEX (expiry_date)
+
+========================================================
+9. MEDICAL_TESTS TABLE
+========================================================
+
+Table: medical_tests
+Purpose: Store available medical tests and their information
+
+Columns:
+- id (UUID, Primary Key) - Unique test identifier
+- name (VARCHAR(200), NOT NULL) - Test name
+- category (ENUM('blood', 'urine', 'imaging', 'cardiac', 'neurological', 'other'), NOT NULL) - Test category
+- description (TEXT, NOT NULL) - Test description
+- price (DECIMAL(10,2), NOT NULL) - Test price
+- duration (INTEGER, NOT NULL) - Test duration in minutes
+- preparation (TEXT) - Patient preparation instructions
+- department (VARCHAR(100), NOT NULL) - Conducting department
+- sgst_rate (DECIMAL(5,2), DEFAULT 9.00) - SGST tax rate
+- cgst_rate (DECIMAL(5,2), DEFAULT 9.00) - CGST tax rate
+- igst_rate (DECIMAL(5,2), DEFAULT 18.00) - IGST tax rate
+- service_tax_rate (DECIMAL(5,2), DEFAULT 0.00) - Service tax rate
+- is_active (BOOLEAN, DEFAULT TRUE) - Test availability status
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- INDEX (name)
+- INDEX (category)
+- INDEX (department)
+
+========================================================
+10. TEST_ORDERS TABLE
+========================================================
+
+Table: test_orders
+Purpose: Store patient test orders and results
+
+Columns:
+- id (UUID, Primary Key) - Unique order identifier
+- patient_id (UUID, NOT NULL) - Foreign key to patients table
+- doctor_id (UUID, NOT NULL) - Foreign key to doctors table
+- test_id (UUID, NOT NULL) - Foreign key to medical_tests table
+- status (ENUM('ordered', 'in-progress', 'completed', 'cancelled'), DEFAULT 'ordered') - Order status
+- order_date (DATE, NOT NULL) - Date test was ordered
+- scheduled_date (DATE) - Scheduled test date
+- completed_date (DATE) - Test completion date
+- results (TEXT) - Test results
+- notes (TEXT) - Additional notes
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+- FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
+- FOREIGN KEY (test_id) REFERENCES medical_tests(id) ON DELETE CASCADE
+- INDEX (patient_id, order_date DESC)
+- INDEX (doctor_id)
+- INDEX (status)
+
+========================================================
+11. ICU_BEDS TABLE
+========================================================
+
+Table: icu_beds
+Purpose: Store ICU bed information and assignments
+
+Columns:
+- id (UUID, Primary Key) - Unique bed identifier
+- bed_number (VARCHAR(20), NOT NULL, Unique) - Bed number
+- ward (VARCHAR(100), NOT NULL) - ICU ward name
+- patient_id (UUID) - Foreign key to patients table (if occupied)
+- status (ENUM('occupied', 'available', 'maintenance', 'cleaning'), DEFAULT 'available') - Bed status
+- equipment (TEXT) - JSON array of available equipment
+- daily_rate (DECIMAL(10,2), NOT NULL) - Daily bed charge
+- assigned_date (DATE) - Patient assignment date
+- discharge_date (DATE) - Patient discharge date
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- UNIQUE INDEX (bed_number)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL
+- INDEX (ward)
+- INDEX (status)
+- INDEX (patient_id)
+
+========================================================
+12. NON_ICU_BEDS TABLE
+========================================================
+
+Table: non_icu_beds
+Purpose: Store general ward bed information and assignments
+
+Columns:
+- id (UUID, Primary Key) - Unique bed identifier
+- bed_number (VARCHAR(20), NOT NULL, Unique) - Bed number
+- ward (VARCHAR(100), NOT NULL) - Ward name
+- room_type (ENUM('general', 'private', 'semi-private'), NOT NULL) - Room type
+- patient_id (UUID) - Foreign key to patients table (if occupied)
+- status (ENUM('occupied', 'available', 'maintenance', 'cleaning'), DEFAULT 'available') - Bed status
+- daily_rate (DECIMAL(10,2), NOT NULL) - Daily bed charge
+- assigned_date (DATE) - Patient assignment date
+- discharge_date (DATE) - Patient discharge date
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- UNIQUE INDEX (bed_number)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL
+- INDEX (ward)
+- INDEX (room_type)
+- INDEX (status)
+- INDEX (patient_id)
+
+========================================================
+13. BILLS TABLE
+========================================================
+
+Table: bills
+Purpose: Store patient bills with comprehensive GST calculations
+
+Columns:
+- id (UUID, Primary Key) - Unique bill identifier
+- patient_id (UUID, NOT NULL) - Foreign key to patients table
+- bill_number (VARCHAR(50), NOT NULL, Unique) - Human-readable bill number
+- status (ENUM('draft', 'pending', 'paid', 'partially-paid', 'overdue'), DEFAULT 'draft') - Bill status
+- subtotal (DECIMAL(12,2), NOT NULL) - Subtotal before taxes and discounts
+- total_sgst (DECIMAL(12,2), DEFAULT 0) - Total SGST amount
+- total_cgst (DECIMAL(12,2), DEFAULT 0) - Total CGST amount
+- total_igst (DECIMAL(12,2), DEFAULT 0) - Total IGST amount
+- total_service_tax (DECIMAL(12,2), DEFAULT 0) - Total service tax amount
+- total_tax (DECIMAL(12,2), NOT NULL) - Total tax amount
+- discount (DECIMAL(10,2), DEFAULT 0) - Discount amount
+- discount_type (ENUM('percentage', 'amount'), DEFAULT 'amount') - Discount type
+- total_amount (DECIMAL(12,2), NOT NULL) - Final total amount
+- paid_amount (DECIMAL(12,2), DEFAULT 0) - Amount paid
+- balance_amount (DECIMAL(12,2), NOT NULL) - Remaining balance
+- bill_date (DATE, NOT NULL) - Bill creation date
+- due_date (DATE, NOT NULL) - Payment due date
+- paid_date (DATE) - Payment completion date
+- payment_method (ENUM('cash', 'card', 'insurance', 'bank-transfer')) - Payment method
+- notes (TEXT) - Additional notes
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- UNIQUE INDEX (bill_number)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+- INDEX (patient_id, bill_date DESC)
+- INDEX (status)
+- INDEX (bill_date)
+- INDEX (due_date)
+
+========================================================
+14. BILL_ITEMS TABLE
+========================================================
+
+Table: bill_items
+Purpose: Store individual items within bills with tax calculations
+
+Columns:
+- id (UUID, Primary Key) - Unique item identifier
+- bill_id (UUID, NOT NULL) - Foreign key to bills table
+- item_type (ENUM('consultation', 'medicine', 'test', 'bed', 'procedure', 'other'), NOT NULL) - Item type
+- description (TEXT, NOT NULL) - Item description
+- reference_id (UUID) - Reference to specific item (doctor_id, medicine_id, test_id, etc.)
+- batch_id (UUID) - Foreign key to medicine_batches table (for medicines)
+- quantity (INTEGER, NOT NULL) - Item quantity
+- unit_price (DECIMAL(10,2), NOT NULL) - Price per unit
+- sgst_rate (DECIMAL(5,2), NOT NULL) - SGST tax rate
+- cgst_rate (DECIMAL(5,2), NOT NULL) - CGST tax rate
+- igst_rate (DECIMAL(5,2), NOT NULL) - IGST tax rate
+- service_tax_rate (DECIMAL(5,2), NOT NULL) - Service tax rate
+- sgst_amount (DECIMAL(10,2), NOT NULL) - Calculated SGST amount
+- cgst_amount (DECIMAL(10,2), NOT NULL) - Calculated CGST amount
+- igst_amount (DECIMAL(10,2), NOT NULL) - Calculated IGST amount
+- service_tax_amount (DECIMAL(10,2), NOT NULL) - Calculated service tax amount
+- total_price (DECIMAL(10,2), NOT NULL) - Total item price including taxes
+- item_date (DATE, NOT NULL) - Date of service/item
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE
+- FOREIGN KEY (batch_id) REFERENCES medicine_batches(id) ON DELETE SET NULL
+- INDEX (bill_id)
+- INDEX (item_type)
+- INDEX (item_date)
+- INDEX (reference_id)
+
+========================================================
+15. ADMISSIONS TABLE
+========================================================
+
+Table: admissions
+Purpose: Store patient admission information for IPD cases
+
+Columns:
+- id (UUID, Primary Key) - Unique admission identifier
+- patient_id (UUID, NOT NULL) - Foreign key to patients table
+- primary_doctor_id (UUID, NOT NULL) - Foreign key to doctors table
+- bed_id (UUID) - Foreign key to icu_beds or non_icu_beds table
+- bed_type (ENUM('icu', 'non-icu'), NOT NULL) - Type of bed assigned
+- admission_date (DATE, NOT NULL) - Admission date
+- discharge_date (DATE) - Discharge date
+- admission_type (ENUM('emergency', 'planned', 'transfer'), NOT NULL) - Type of admission
+- primary_diagnosis (TEXT, NOT NULL) - Primary diagnosis
+- treatment_plan (TEXT, NOT NULL) - Treatment plan
+- discharge_summary (TEXT) - Discharge summary
+- total_cost (DECIMAL(12,2), DEFAULT 0) - Total admission cost
+- status (ENUM('admitted', 'discharged', 'transferred'), DEFAULT 'admitted') - Admission status
+- notes (TEXT) - Additional notes
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+- FOREIGN KEY (primary_doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
+- INDEX (patient_id, admission_date DESC)
+- INDEX (primary_doctor_id)
+- INDEX (admission_date)
+- INDEX (status)
+
+========================================================
+16. ADMISSION_MEDICATIONS TABLE
+========================================================
+
+Table: admission_medications
+Purpose: Store medications given during patient admissions
+
+Columns:
+- id (UUID, Primary Key) - Unique medication record identifier
+- admission_id (UUID, NOT NULL) - Foreign key to admissions table
+- medicine_id (UUID, NOT NULL) - Foreign key to medicines table
+- batch_id (UUID) - Foreign key to medicine_batches table
+- prescribed_by (UUID, NOT NULL) - Foreign key to doctors table
+- dosage (VARCHAR(100), NOT NULL) - Prescribed dosage
+- frequency (VARCHAR(100), NOT NULL) - Medication frequency
+- duration (VARCHAR(100), NOT NULL) - Treatment duration
+- start_date (DATE, NOT NULL) - Medication start date
+- end_date (DATE) - Medication end date
+- quantity_given (INTEGER, NOT NULL) - Total quantity dispensed
+- notes (TEXT) - Additional notes
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (admission_id) REFERENCES admissions(id) ON DELETE CASCADE
+- FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE CASCADE
+- FOREIGN KEY (batch_id) REFERENCES medicine_batches(id) ON DELETE SET NULL
+- FOREIGN KEY (prescribed_by) REFERENCES doctors(id) ON DELETE CASCADE
+- INDEX (admission_id)
+- INDEX (medicine_id)
+- INDEX (start_date)
+
+========================================================
+17. ADMISSION_TESTS TABLE
+========================================================
+
+Table: admission_tests
+Purpose: Store tests performed during patient admissions
+
+Columns:
+- id (UUID, Primary Key) - Unique test record identifier
+- admission_id (UUID, NOT NULL) - Foreign key to admissions table
+- test_id (UUID, NOT NULL) - Foreign key to medical_tests table
+- ordered_by (UUID, NOT NULL) - Foreign key to doctors table
+- test_date (DATE, NOT NULL) - Date test was performed
+- results (TEXT) - Test results
+- interpretation (TEXT) - Doctor's interpretation
+- status (ENUM('ordered', 'completed', 'cancelled'), DEFAULT 'ordered') - Test status
+- notes (TEXT) - Additional notes
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (admission_id) REFERENCES admissions(id) ON DELETE CASCADE
+- FOREIGN KEY (test_id) REFERENCES medical_tests(id) ON DELETE CASCADE
+- FOREIGN KEY (ordered_by) REFERENCES doctors(id) ON DELETE CASCADE
+- INDEX (admission_id)
+- INDEX (test_id)
+- INDEX (test_date)
+
+========================================================
+18. PAYMENTS TABLE
+========================================================
+
+Table: payments
+Purpose: Store payment transactions for bills
+
+Columns:
+- id (UUID, Primary Key) - Unique payment identifier
+- bill_id (UUID, NOT NULL) - Foreign key to bills table
+- payment_date (DATE, NOT NULL) - Payment date
+- amount (DECIMAL(12,2), NOT NULL) - Payment amount
+- payment_method (ENUM('cash', 'card', 'insurance', 'bank-transfer'), NOT NULL) - Payment method
+- transaction_id (VARCHAR(100)) - External transaction ID
+- reference_number (VARCHAR(100)) - Payment reference number
+- notes (TEXT) - Payment notes
+- created_at (TIMESTAMP, DEFAULT NOW()) - Record creation timestamp
+- updated_at (TIMESTAMP, DEFAULT NOW()) - Last update timestamp
+
+Indexes:
+- PRIMARY KEY (id)
+- FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE
+- INDEX (bill_id)
+- INDEX (payment_date)
+- INDEX (payment_method)
+
+========================================================
+IMPORTANT NOTES
+========================================================
+
+1. GST COMPLIANCE:
+   - All tax rates are stored as percentages (e.g., 9.00 for 9%)
+   - Medicine batches lock tax rates to maintain historical accuracy
+   - Bills support both intra-state (SGST+CGST) and inter-state (IGST) transactions
+   - Service tax is calculated separately and added to total tax
+
+2. PATIENT IDENTIFICATION:
+   - Patients must have at least one verified document
+   - Phone number is mandatory for patient identification
+   - Patient ID is auto-generated in format PAT{YEAR}{4-digit-number}
+
+3. MEDICINE INVENTORY:
+   - Batch-wise tracking with expiry date management
+   - Stock levels with minimum threshold alerts
+   - Tax rates locked per batch for compliance
+
+4. BILLING SYSTEM:
+   - Comprehensive GST calculations
+   - Support for discounts (percentage or fixed amount)
+   - Multiple payment methods and partial payments
+   - Automatic balance calculation
+
+5. MEDICAL RECORDS:
+   - Date-wise organization of all medical activities
+   - Links to appointments, admissions, and treatments
+   - Comprehensive audit trail
+
+6. BED MANAGEMENT:
+   - Separate tracking for ICU and Non-ICU beds
+   - Equipment tracking for ICU beds
+   - Room type classification for Non-ICU beds
+   - Occupancy and availability tracking
+
+7. ADMISSION TRACKING:
+   - Complete IPD journey from admission to discharge
+   - Medication and test tracking during admission
+   - Cost calculation and billing integration
+
+8. DATA INTEGRITY:
+   - Foreign key constraints ensure referential integrity
+   - Proper indexing for performance optimization
+   - Audit timestamps on all tables
+   - Soft deletes where appropriate (is_active flags)
+
+========================================================
+SAMPLE QUERIES
+========================================================
+
+-- Get patient's complete medical history
+SELECT 
+    mr.record_date,
+    mr.diagnosis,
+    mr.treatment,
+    mr.prescription,
+    CONCAT(d.first_name, ' ', d.last_name) as doctor_name,
+    d.specialization
+FROM medical_records mr
+JOIN doctors d ON mr.doctor_id = d.id
+WHERE mr.patient_id = 'patient-uuid'
+ORDER BY mr.record_date DESC;
+
+-- Get patient's current medications
+SELECT 
+    m.name,
+    am.dosage,
+    am.frequency,
+    am.start_date,
+    am.end_date,
+    CONCAT(d.first_name, ' ', d.last_name) as prescribed_by
+FROM admission_medications am
+JOIN medicines m ON am.medicine_id = m.id
+JOIN doctors d ON am.prescribed_by = d.id
+JOIN admissions a ON am.admission_id = a.id
+WHERE a.patient_id = 'patient-uuid' 
+AND a.status = 'admitted'
+AND (am.end_date IS NULL OR am.end_date >= CURRENT_DATE);
+
+-- Get patient's pending bills
+SELECT 
+    b.bill_number,
+    b.total_amount,
+    b.paid_amount,
+    b.balance_amount,
+    b.due_date,
+    b.status
+FROM bills b
+WHERE b.patient_id = 'patient-uuid' 
+AND b.balance_amount > 0
+ORDER BY b.due_date ASC;
+
+-- Get medicine stock alerts
+SELECT 
+    m.name,
+    m.stock,
+    m.min_stock,
+    m.expiry_date
+FROM medicines m
+WHERE m.stock <= m.min_stock 
+OR m.expiry_date <= DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY)
+ORDER BY m.expiry_date ASC;
+
+========================================================
+END OF DATABASE STRUCTURE
+========================================================
