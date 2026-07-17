@@ -1,5 +1,6 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "../../database/prisma";
+import type { TransactionClient } from "../../database/transaction";
 
 export interface AuditLogInput {
   readonly requestId?: string;
@@ -15,8 +16,10 @@ export interface AuditLogInput {
 }
 
 export class AuditRepository {
+  public constructor(private readonly client: PrismaClient | TransactionClient = prisma) {}
+
   public async create(input: AuditLogInput): Promise<void> {
-    await prisma.auditLog.create({
+    await this.client.auditLog.create({
       data: {
         requestId: input.requestId,
         correlationId: input.correlationId,
