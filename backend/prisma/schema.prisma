@@ -34,6 +34,7 @@ model User {
   updatedPatients Patient[] @relation("PatientUpdatedBy")
   verifiedPatientDocuments PatientDocument[] @relation("PatientDocumentVerifiedBy")
   cancelledAppointments Appointment[] @relation("AppointmentCancelledBy")
+  createdMedicalRecords MedicalRecord[] @relation("MedicalRecordCreatedBy")
 
   @@index([status])
   @@index([deletedAt])
@@ -71,6 +72,8 @@ model Hospital {
   patients Patient[]
   patientDocuments PatientDocument[]
   appointments Appointment[]
+  encounters Encounter[]
+  medicalRecords MedicalRecord[]
 
   @@index([status])
   @@index([deletedAt])
@@ -219,6 +222,8 @@ model DoctorProfile {
   availability     DoctorAvailability[]
   leaves           DoctorLeave[]
   appointments     Appointment[]
+  encounters       Encounter[]
+  medicalRecords   MedicalRecord[]
 
   @@unique([hospitalId, email])
   @@unique([hospitalId, doctorCode])
@@ -311,6 +316,8 @@ model Patient {
   updater  User?    @relation("PatientUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
   documents PatientDocument[]
   appointments Appointment[]
+  encounters Encounter[]
+  medicalRecords MedicalRecord[]
 
   @@unique([hospitalId, patientId])
   @@index([hospitalId, phone])
@@ -370,6 +377,8 @@ model Appointment {
   department     Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   specialization Specialization? @relation(fields: [specializationId], references: [id], onDelete: SetNull)
   canceller      User?           @relation("AppointmentCancelledBy", fields: [cancelledBy], references: [id], onDelete: SetNull)
+  encounters     Encounter[]
+  medicalRecords MedicalRecord[]
 
   @@unique([hospitalId, appointmentNumber])
   @@index([hospitalId, doctorId, appointmentDate, appointmentTime])
@@ -378,6 +387,76 @@ model Appointment {
   @@index([hospitalId, patientId])
   @@index([deletedAt])
   @@map("appointments")
+}
+
+model Encounter {
+  id              String    @id @default(uuid()) @db.Uuid
+  hospitalId      String    @map("hospital_id") @db.Uuid
+  encounterNumber String    @map("encounter_number") @db.VarChar(60)
+  patientId       String    @map("patient_id") @db.Uuid
+  doctorId        String?   @map("doctor_id") @db.Uuid
+  appointmentId   String?   @map("appointment_id") @db.Uuid
+  encounterType   String    @map("encounter_type") @db.VarChar(30)
+  status          String    @default("open") @db.VarChar(30)
+  chiefComplaint  String?   @map("chief_complaint")
+  startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  closedAt        DateTime? @map("closed_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  hospital       Hospital       @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  patient        Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor         DoctorProfile? @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  appointment    Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  medicalRecords MedicalRecord[]
+
+  @@unique([hospitalId, encounterNumber])
+  @@index([hospitalId, patientId])
+  @@index([hospitalId, doctorId])
+  @@index([hospitalId, appointmentId])
+  @@index([hospitalId, status])
+  @@index([hospitalId, startedAt])
+  @@map("encounters")
+}
+
+model MedicalRecord {
+  id             String    @id @default(uuid()) @db.Uuid
+  hospitalId     String    @map("hospital_id") @db.Uuid
+  patientId      String    @map("patient_id") @db.Uuid
+  doctorId       String    @map("doctor_id") @db.Uuid
+  appointmentId  String?   @map("appointment_id") @db.Uuid
+  encounterId    String?   @map("encounter_id") @db.Uuid
+  recordType     String    @map("record_type") @db.VarChar(30)
+  diagnosis      String
+  treatment      String
+  notes          String?
+  recordDate     DateTime  @map("record_date") @db.Date
+  status         String    @default("draft") @db.VarChar(30)
+  version        Int       @default(1)
+  parentRecordId String?   @map("parent_record_id") @db.Uuid
+  lockedAt       DateTime? @map("locked_at") @db.Timestamptz(6)
+  createdBy      String    @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  hospital     Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  patient      Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor       DoctorProfile   @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  appointment  Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  encounter    Encounter?      @relation(fields: [encounterId], references: [id], onDelete: SetNull)
+  creator      User            @relation("MedicalRecordCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  parentRecord MedicalRecord?  @relation("MedicalRecordAmendments", fields: [parentRecordId], references: [id], onDelete: Restrict)
+  amendments   MedicalRecord[] @relation("MedicalRecordAmendments")
+
+  @@index([hospitalId, patientId])
+  @@index([hospitalId, doctorId])
+  @@index([hospitalId, appointmentId])
+  @@index([hospitalId, encounterId])
+  @@index([hospitalId, recordDate])
+  @@index([hospitalId, patientId, recordDate])
+  @@index([hospitalId, status])
+  @@index([parentRecordId])
+  @@map("medical_records")
 }
 
 model Role {
