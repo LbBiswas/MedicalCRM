@@ -608,6 +608,232 @@ export const openApiDocument = {
           "500": { description: "Unexpected server error" }
         }
       }
+    },
+    "/medical-records": {
+      get: {
+        summary: "Search medical records with PHI-minimized list response",
+        description:
+          "Permission required: medical_records.read. Returns hospital-scoped medical record summaries without diagnosis, treatment, notes, version metadata, or audit metadata.",
+        tags: ["Medical Records"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "hospitalId", in: "query", required: true, schema: { type: "string", format: "uuid" } },
+          { name: "patientId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          { name: "doctorId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          { name: "appointmentId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          { name: "encounterId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          { name: "recordType", in: "query", required: false, schema: { type: "string", enum: ["opd", "emergency"] } },
+          {
+            name: "status",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["draft", "in_progress", "completed", "locked", "amended"] }
+          },
+          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date" } },
+          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date" } },
+          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
+          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
+          {
+            name: "sort",
+            in: "query",
+            required: false,
+            schema: { type: "string", example: "recordDate,desc" }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Medical records loaded",
+            content: {
+              "application/json": {
+                example: {
+                  success: true,
+                  message: "Medical records loaded",
+                  data: {
+                    content: [
+                      {
+                        id: "66666666-6666-4666-8666-666666666666",
+                        hospitalId: "11111111-1111-4111-8111-111111111111",
+                        patientId: "22222222-2222-4222-8222-222222222222",
+                        doctorId: "33333333-3333-4333-8333-333333333333",
+                        appointmentId: null,
+                        encounterId: "55555555-5555-4555-8555-555555555555",
+                        recordType: "opd",
+                        status: "completed",
+                        recordDate: "2026-07-17",
+                        createdAt: "2026-07-17T10:00:00.000Z",
+                        updatedAt: "2026-07-17T10:00:00.000Z"
+                      }
+                    ],
+                    page: 0,
+                    size: 20,
+                    totalElements: 1,
+                    totalPages: 1
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid filters" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "422": { description: "Business rule violation" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/medical-records/register": {
+      post: {
+        summary: "Register a medical record through the clinical service layer",
+        description:
+          "Permission required: medical_records.create. Reuses or creates the internal encounter through the frozen service layer.",
+        tags: ["Medical Records"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                hospitalId: "11111111-1111-4111-8111-111111111111",
+                patientId: "22222222-2222-4222-8222-222222222222",
+                doctorId: "33333333-3333-4333-8333-333333333333",
+                appointmentId: "44444444-4444-4444-8444-444444444444",
+                recordType: "opd",
+                diagnosis: "Hypertension",
+                treatment: "Medication adjusted",
+                notes: "Follow up in two weeks",
+                recordDate: "2026-07-17"
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Medical record registered" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Hospital, patient, doctor, appointment, or encounter not found" },
+          "409": { description: "Tenant, ownership, or version conflict" },
+          "422": { description: "Business rule violation" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/medical-records/{id}": {
+      get: {
+        summary: "Get medical record detail",
+        description:
+          "Permission required: medical_records.read. Returns the full authorized medical record DTO.",
+        tags: ["Medical Records"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: {
+          "200": { description: "Medical record loaded" },
+          "400": { description: "Invalid record id" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Medical record not found" },
+          "500": { description: "Unexpected server error" }
+        }
+      },
+      patch: {
+        summary: "Update draft or in-progress medical record fields/status",
+        description:
+          "Permission required: medical_records.update. Business lifecycle validation is performed by the service layer.",
+        tags: ["Medical Records"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                diagnosis: "Updated diagnosis",
+                treatment: "Updated treatment",
+                notes: "Updated notes",
+                status: "in_progress",
+                expectedVersion: 1
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Medical record updated" },
+          "400": { description: "Invalid request" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Medical record not found" },
+          "409": { description: "Version conflict" },
+          "422": { description: "Invalid lifecycle transition or locked record" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/medical-records/{id}/lock": {
+      post: {
+        summary: "Lock a completed medical record",
+        description:
+          "Permission required: medical_records.lock. Only completed records may be locked.",
+        tags: ["Medical Records"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                lockedBy: "77777777-7777-4777-8777-777777777777",
+                expectedVersion: 2
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Medical record locked" },
+          "400": { description: "Invalid request" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Medical record not found" },
+          "409": { description: "Actor or version conflict" },
+          "422": { description: "Only completed records may be locked" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/medical-records/{id}/amendments": {
+      post: {
+        summary: "Create a new amendment version for a locked medical record",
+        description:
+          "Permission required: medical_records.amend. The original locked record is never modified.",
+        tags: ["Medical Records"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                recordType: "opd",
+                diagnosis: "Corrected diagnosis",
+                treatment: "Corrected treatment",
+                notes: "Correction note",
+                recordDate: "2026-07-17",
+                createdBy: "77777777-7777-4777-8777-777777777777",
+                expectedParentVersion: 2
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Medical record amendment created" },
+          "400": { description: "Invalid request" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Parent medical record not found" },
+          "409": { description: "Version conflict" },
+          "422": { description: "Only locked records may be amended" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
     }
   },
   components: {

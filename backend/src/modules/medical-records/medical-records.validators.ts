@@ -53,6 +53,10 @@ export const medicalRecordCreateSchema = z
   })
   .strict();
 
+export const medicalRecordRegisterRequestSchema = medicalRecordCreateSchema
+  .omit({ status: true, version: true, parentRecordId: true, createdBy: true })
+  .strict();
+
 export const medicalRecordUpdateSchema = z
   .object({
     diagnosis: z.string().min(1).max(MEDICAL_RECORD_LIMITS.DIAGNOSIS_MAX_LENGTH).optional(),
@@ -64,7 +68,8 @@ export const medicalRecordUpdateSchema = z
 
 export const medicalRecordLockRequestSchema = z
   .object({
-    lockedBy: z.string().uuid()
+    lockedBy: z.string().uuid(),
+    expectedVersion: z.number().int().min(1).optional()
   })
   .strict();
 
@@ -72,6 +77,13 @@ export const medicalRecordAmendmentRequestSchema = medicalRecordCreateSchema
   .omit({ hospitalId: true, patientId: true, doctorId: true, appointmentId: true, encounterId: true })
   .extend({
     parentRecordId: z.string().uuid()
+  })
+  .strict();
+
+export const medicalRecordAmendmentBodySchema = medicalRecordAmendmentRequestSchema
+  .omit({ parentRecordId: true, status: true, version: true })
+  .extend({
+    expectedParentVersion: z.number().int().min(1).optional()
   })
   .strict();
 
@@ -103,8 +115,36 @@ export const encounterSearchFiltersSchema = z
   })
   .strict();
 
+export const medicalRecordIdParamsSchema = z
+  .object({
+    id: z.string().uuid()
+  })
+  .strict();
+
+export const medicalRecordSearchQuerySchema = medicalRecordSearchFiltersSchema
+  .extend({
+    page: z.coerce.number().int().min(0).default(0),
+    size: z.coerce.number().int().min(1).max(100).default(20),
+    sort: z
+      .union([z.string(), z.array(z.string())])
+      .optional()
+      .transform((value) => (Array.isArray(value) ? value : value ? [value] : undefined))
+  })
+  .strict();
+
+export const medicalRecordUpdateRequestSchema = medicalRecordUpdateSchema
+  .extend({
+    expectedVersion: z.number().int().min(1).optional()
+  })
+  .strict();
+
 export type EncounterCreateInput = z.infer<typeof encounterCreateSchema>;
 export type MedicalRecordCreateInput = z.infer<typeof medicalRecordCreateSchema>;
+export type MedicalRecordRegisterRequestInput = z.infer<typeof medicalRecordRegisterRequestSchema>;
 export type MedicalRecordUpdateInput = z.infer<typeof medicalRecordUpdateSchema>;
 export type MedicalRecordSearchInput = z.infer<typeof medicalRecordSearchFiltersSchema>;
 export type EncounterSearchInput = z.infer<typeof encounterSearchFiltersSchema>;
+export type MedicalRecordSearchQueryInput = z.infer<typeof medicalRecordSearchQuerySchema>;
+export type MedicalRecordUpdateRequestInput = z.infer<typeof medicalRecordUpdateRequestSchema>;
+export type MedicalRecordLockRequestInput = z.infer<typeof medicalRecordLockRequestSchema>;
+export type MedicalRecordAmendmentBodyInput = z.infer<typeof medicalRecordAmendmentBodySchema>;
