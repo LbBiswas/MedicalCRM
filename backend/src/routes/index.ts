@@ -1,6 +1,30 @@
 import { Router } from "express";
+import { appointmentsRouter } from "../modules/appointments/appointments.routes";
+import { authRouter } from "../modules/auth/auth.routes";
+import { departmentsRouter } from "../modules/departments/departments.routes";
+import { doctorsRouter } from "../modules/doctors/doctors.routes";
+import { hospitalsRouter } from "../modules/hospitals/hospitals.routes";
+import { mastersRouter } from "../modules/masters/masters.routes";
+import { patientsRouter } from "../modules/patients/patients.routes";
+import { rbacRouter } from "../modules/rbac/rbac.routes";
+import { specializationsRouter } from "../modules/specializations/specializations.routes";
+import { staffRouter } from "../modules/staff/staff.routes";
+import { taxesRouter } from "../modules/taxes/taxes.routes";
+import { usersRouter } from "../modules/users/users.routes";
 import { healthRouter } from "./health.routes";
 
 export const apiRouter = Router();
 
 apiRouter.use(healthRouter);
+apiRouter.use(authRouter);
+apiRouter.use(hospitalsRouter);
+apiRouter.use(rbacRouter);
+apiRouter.use(usersRouter);
+apiRouter.use(mastersRouter);
+apiRouter.use(taxesRouter);
+apiRouter.use(departmentsRouter);
+apiRouter.use(specializationsRouter);
+apiRouter.use(staffRouter);
+apiRouter.use(doctorsRouter);
+apiRouter.use(patientsRouter);
+apiRouter.use(appointmentsRouter);

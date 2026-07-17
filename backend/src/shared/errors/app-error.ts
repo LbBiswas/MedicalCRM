@@ -63,3 +63,23 @@ export class NotFoundError extends AppError {
     });
   }
 }
+
+export class ConflictError extends AppError {
+  public constructor(message = "Resource conflict") {
+    super({
+      message,
+      code: "CONFLICT",
+      statusCode: HTTP_STATUS.CONFLICT
+    });
+  }
+}
+
+export class BusinessRuleError extends AppError {
+  public constructor(message: string) {
+    super({
+      message,
+      code: "BUSINESS_RULE_ERROR",
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY
+    });
+  }
+}

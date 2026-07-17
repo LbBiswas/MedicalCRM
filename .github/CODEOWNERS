@@ -1,0 +1,10 @@
+# Replace @project-maintainers with the actual GitHub usernames or GitHub Teams
+# responsible for maintaining this repository.
+#
+# Team example:
+# * @organization/backend-maintainers
+#
+# User example:
+# * @username
+
+* @project-maintainers

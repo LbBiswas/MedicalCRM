@@ -1,17 +1,13 @@
-import type { NextFunction, Request, Response } from "express";
-import { logger } from "../config/logger";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { auditService } from "../modules/audit/audit.service";
 
-export function auditMiddleware(request: Request, _response: Response, next: NextFunction): void {
-  logger.info(
-    {
-      requestId: request.context.requestId,
-      correlationId: request.context.correlationId,
-      userId: request.context.user?.id,
-      hospitalId: request.context.hospital?.id,
-      method: request.method,
-      path: request.path
-    },
-    "Audit skeleton captured request context"
-  );
-  next();
+export function auditMiddleware(action: string, resourceType: string): RequestHandler {
+  return (request: Request, _response: Response, next: NextFunction): void => {
+    auditService
+      .record(request, action, resourceType)
+      .then(() => {
+        next();
+      })
+      .catch(next);
+  };
 }
