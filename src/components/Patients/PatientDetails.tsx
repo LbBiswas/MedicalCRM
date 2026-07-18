@@ -143,6 +143,7 @@ const mockPatientHistory = {
 };
 
 export default function PatientDetails({ patient, documents, isLoading, isError, onClose, ...rest }: any) {
+  const [activeTab, setActiveTab] = useState<'overview' | 'medical' | 'appointments' | 'tests' | 'medications' | 'admissions' | 'bills'>('overview');
 
   if (rest && rest.message && rest.success === false) {
     return (
@@ -159,8 +160,6 @@ export default function PatientDetails({ patient, documents, isLoading, isError,
       </div>
     );
   }
-  const [activeTab, setActiveTab] = useState<'overview' | 'medical' | 'appointments' | 'tests' | 'medications' | 'admissions' | 'bills'>('overview');
-
   if (isLoading) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">

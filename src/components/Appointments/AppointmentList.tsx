@@ -119,7 +119,6 @@ export default function AppointmentList({ onAddAppointment }: AppointmentListPro
 
   // Search appointments using API
   const searchAppointmentsData = async () => {
-    console.log('🔍 Starting API call...');
     setLoading(true);
     setError(null);
     try {
@@ -133,19 +132,13 @@ export default function AppointmentList({ onAddAppointment }: AppointmentListPro
         sort: ['appointmentDate,asc']
       };
 
-      console.log('📤 API Request params:', searchParams);
       const response = await searchAppointments(searchParams);
-      console.log('📥 Appointments API Response:', response);
       
       // Handle the API response structure
       if (response && response.content) {
-        console.log('Raw API response:', response);
-        console.log('Response content length:', response.content.length);
         
         // Check if this is actually appointments data or patients data
         const firstItem = response.content[0];
-        console.log('First item structure:', firstItem);
-        console.log('First item keys:', Object.keys(firstItem || {}));
         
         // Check for different possible structures
         if (firstItem && firstItem.appointmentDTO) {
@@ -205,7 +198,6 @@ export default function AppointmentList({ onAddAppointment }: AppointmentListPro
           setAppointments(transformedAppointments);
         } else if (firstItem && firstItem.patientDTO) {
           // This is patients data, not appointments - but let's create mock appointments from it
-          console.log('API returned patients data, creating mock appointments...');
           const transformedAppointments = response.content.map((item: any, index: number) => {
             return {
               id: `appt-${index + 1}`,
@@ -261,9 +253,6 @@ export default function AppointmentList({ onAddAppointment }: AppointmentListPro
           setError('Note: API returned patient data instead of appointment data. Showing as mock appointments.');
         } else {
           // Unknown data structure - let's try to handle it anyway
-          console.error('Unknown API response structure, attempting to handle as appointments...');
-          console.log('Full response structure:', response);
-          console.log('First item keys:', Object.keys(firstItem || {}));
           
           // Try to create appointments from the available data
           const transformedAppointments = response.content.map((item: any, index: number) => {
@@ -334,7 +323,6 @@ export default function AppointmentList({ onAddAppointment }: AppointmentListPro
         setAppointments([]);
       }
     } catch (error) {
-      console.error('Error searching appointments:', error);
       setError('Failed to load appointments. Using sample data.');
       setAppointments(mockAppointments);
     } finally {
@@ -344,7 +332,6 @@ export default function AppointmentList({ onAddAppointment }: AppointmentListPro
 
   // Load appointments on component mount and when filters change
   useEffect(() => {
-    console.log('🚀 Component mounted, starting with mock data');
     // Temporarily disable API call to test with mock data
     // const timeoutId = setTimeout(() => {
     //   searchAppointmentsData();
@@ -384,7 +371,6 @@ export default function AppointmentList({ onAddAppointment }: AppointmentListPro
 
   const handleStatusChange = (appointmentId: string, newStatus: string) => {
     // Here you would call your API to update the appointment status
-    console.log('Updating appointment status:', appointmentId, newStatus);
   };
 
   // Add error boundary for the component

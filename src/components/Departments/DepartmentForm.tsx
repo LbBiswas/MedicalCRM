@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { Department } from '../../types';
 import { createDepartment, updateDepartment, getDoctors } from '../../services/api';
-import { getCurrentHospitalCode } from '../../utils/hospitalManager';
+import { getCurrentHospitalId } from '../../utils/hospitalManager';
 
 interface ApiError {
   response?: {
@@ -56,12 +56,12 @@ export default function DepartmentForm({ department, onSave, onCancel }: Departm
 
   // Get hospital ID from session storage or context
   useEffect(() => {
-    const hospitalId = getCurrentHospitalCode() || 'HOSP1';
+    const hospitalId = getCurrentHospitalId() || '';
     setFormData(prev => ({ ...prev, hospitalId }));
   }, []);
 
   // Get hospital ID from session storage
-  const hospitalId = getCurrentHospitalCode() || 'HOSP1';
+  const hospitalId = getCurrentHospitalId() || '';
 
   // Debounce search term
   useEffect(() => {
@@ -79,8 +79,7 @@ export default function DepartmentForm({ department, onSave, onCancel }: Departm
       page: 0, 
       size: 100,
       search: debouncedSearchTerm || '',
-      specializations: [],
-      hospitalCode: hospitalId 
+      hospitalId
     }),
     enabled: !!hospitalId, // Only fetch when hospitalId is available
   });

@@ -1,5 +1,6 @@
 import React, { createContext, useEffect, useMemo, useState } from 'react';
 import { getCurrentUserRequest, loginRequest, logoutRequest, type AuthUser } from '../services/auth';
+import { clearCurrentHospitalId, setCurrentHospitalId } from '../utils/hospitalManager';
 
 export interface AuthContextValue {
   isAuthenticated: boolean;
@@ -11,12 +12,14 @@ export interface AuthContextValue {
 }
 
 const AUTH_TOKEN_KEY = 'authToken';
+const REFRESH_TOKEN_KEY = 'refreshToken';
 const AUTH_USER_KEY = 'authUser';
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const clearSessionState = () => {
   localStorage.removeItem(AUTH_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(AUTH_USER_KEY);
 
   sessionStorage.removeItem('userName');
@@ -24,7 +27,9 @@ const clearSessionState = () => {
   sessionStorage.removeItem('userEmail');
   sessionStorage.removeItem('userId');
   sessionStorage.removeItem('hospitalCode');
+  sessionStorage.removeItem('hospitalId');
   sessionStorage.removeItem('selectedHospitalId');
+  clearCurrentHospitalId();
 };
 
 const syncSessionState = (user: AuthUser) => {
@@ -32,6 +37,13 @@ const syncSessionState = (user: AuthUser) => {
   sessionStorage.setItem('userFullName', user.fullName);
   sessionStorage.setItem('userEmail', user.email);
   sessionStorage.setItem('userId', user.id);
+  const primaryHospital = user.hospitals?.[0];
+  if (primaryHospital) {
+    setCurrentHospitalId(primaryHospital.hospitalId);
+    sessionStorage.setItem('hospitalId', primaryHospital.hospitalId);
+    sessionStorage.setItem('selectedHospitalId', primaryHospital.hospitalId);
+    sessionStorage.setItem('hospitalCode', primaryHospital.hospitalId);
+  }
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -72,31 +84,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     initializeAuth();
   }, []);
 
-  // const login = async (username: string, password: string) => {
-  //   const response = await loginRequest(username, password);
-  //   const nextToken = response.data.token;
-  //   const nextUser = response.data.user;
-
-  //   localStorage.setItem(AUTH_TOKEN_KEY, nextToken);
-  //   localStorage.setItem(AUTH_USER_KEY, JSON.stringify(nextUser));
-  //   syncSessionState(nextUser);
-
-  //   setToken(nextToken);
-  //   setUser(nextUser);
-  // };
-
   const login = async (username: string, password: string) => {
   const response = await loginRequest(username, password);
 
-  console.log("LOGIN RESPONSE:", response);
-
-  const nextToken = response.data.token;
+  const nextToken = response.data.accessToken || response.data.token;
+  const nextRefreshToken = response.data.refreshToken;
   const nextUser = response.data.user;
 
-  console.log("TOKEN:", nextToken);
-  console.log("USER:", nextUser);
-
   localStorage.setItem(AUTH_TOKEN_KEY, nextToken);
+  localStorage.setItem(REFRESH_TOKEN_KEY, nextRefreshToken);
   localStorage.setItem(AUTH_USER_KEY, JSON.stringify(nextUser));
 
   syncSessionState(nextUser);

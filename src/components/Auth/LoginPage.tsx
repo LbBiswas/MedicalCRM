@@ -18,8 +18,8 @@ const getErrorMessage = (error: unknown) => {
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -42,7 +42,7 @@ export default function LoginPage() {
         <div className="mb-8">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Hospital Portal</p>
           <h1 className="text-3xl font-bold text-slate-900 mt-2">Sign in</h1>
-          <p className="text-slate-600 mt-2">Use the local mock backend account to enter the app.</p>
+          <p className="text-slate-600 mt-2">Use your assigned hospital account to access the application.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -76,7 +76,7 @@ export default function LoginPage() {
           </div>
 
           <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-600">
-            Demo credentials: <span className="font-semibold">admin</span> / <span className="font-semibold">admin123</span>
+            Contact your system administrator if you need access or password assistance.
           </div>
 
           <button

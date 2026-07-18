@@ -11,7 +11,8 @@ import {
   Clock,
   UserCheck,
   TrendingUp,
-  BarChart3
+  BarChart3,
+  Stethoscope
 } from 'lucide-react';
 
 const Dashboard: React.FC = () => {
@@ -286,15 +287,19 @@ const Dashboard: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Link to="/patients" className="p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-center border border-blue-200 block">
               <Users className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-              <span className="text-sm font-medium text-blue-900">Add Patient</span>
+              <span className="text-sm font-medium text-blue-900">Patients</span>
+            </Link>
+            <Link to="/doctors" className="p-4 bg-cyan-50 hover:bg-cyan-100 rounded-lg transition-colors text-center border border-cyan-200 block">
+              <Stethoscope className="w-6 h-6 text-cyan-600 mx-auto mb-2" />
+              <span className="text-sm font-medium text-cyan-900">Doctors</span>
             </Link>
             <Link to="/appointments" className="p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-center border border-green-200 block">
               <Calendar className="w-6 h-6 text-green-600 mx-auto mb-2" />
-              <span className="text-sm font-medium text-green-900">Schedule</span>
+              <span className="text-sm font-medium text-green-900">Appointments</span>
             </Link>
             <Link to="/medical-records" className="p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors text-center border border-purple-200 block">
               <FileText className="w-6 h-6 text-purple-600 mx-auto mb-2" />
-              <span className="text-sm font-medium text-purple-900">New Report</span>
+              <span className="text-sm font-medium text-purple-900">Medical Records</span>
             </Link>
             <Link to="/departments" className="p-4 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors text-center border border-orange-200 block">
               <Building2 className="w-6 h-6 text-orange-600 mx-auto mb-2" />

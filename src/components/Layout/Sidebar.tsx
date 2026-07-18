@@ -6,12 +6,7 @@ import {
   Building2, 
   Activity,
   Home,
-  Pill,
-  Bed,
-  TestTube,
-  Receipt,
-  User,
-  Plus
+  User
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -22,13 +17,6 @@ const menuItems = [
   { id: 'doctors', label: 'Doctors', icon: User, path: '/doctors' },
   { id: 'appointments', label: 'Appointments', icon: Calendar, path: '/appointments' },
   { id: 'medical-records', label: 'Medical Records', icon: FileText, path: '/medical-records' },
-  { id: 'medicines', label: 'Medicines', icon: Pill, path: '/medicines' },
-  { id: 'icu', label: 'ICU', icon: Activity, path: '/icu' },
-  { id: 'non-icu', label: 'Non-ICU', icon: Bed, path: '/non-icu' },
-  { id: 'medical-tests', label: 'Medical Tests', icon: TestTube, path: '/medical-tests' },
-  { id: 'bills', label: 'Bills', icon: Receipt, path: '/bills' },
-  { id: 'bill-entry', label: 'Bill Entry', icon: Receipt, path: '/bills/entry' },
-  { id: 'create-bill', label: 'Create Bill', icon: Plus, path: '/bills/create' },
   { id: 'departments', label: 'Departments', icon: Building2, path: '/departments' },
   { id: 'about', label: 'About Us', icon: Building2, path: '/about' },
 ];

@@ -1,5 +1,7 @@
 import axios from "axios";
 import { API_BASE_URL, API_BASE_URLN } from "./config";
+import { getCurrentHospitalId } from "../utils/hospitalManager";
+import { refreshTokenRequest } from "./auth";
 
 // Main API instance
 const axiosInstance = axios.create({
@@ -18,20 +20,57 @@ const requestInterceptor = async (config) => {
     config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${token}`;
   }
+  const hospitalId = getCurrentHospitalId();
+  if (hospitalId) {
+    config.headers = config.headers || {};
+    config.headers['X-Hospital-Id'] = hospitalId;
+  }
   return config;
 };
 axiosInstance.interceptors.request.use(requestInterceptor);
 axiosInstanceN.interceptors.request.use(requestInterceptor);
 
 // Response Interceptor to Handle 401 (shared)
-const responseInterceptor = async (error) => {
-  if (error.response?.status === 401) {
+let refreshPromise: Promise<string | null> | null = null;
+
+const clearAuthState = () => {
     localStorage.removeItem('authToken');
+    localStorage.removeItem('refreshToken');
     localStorage.removeItem('authUser');
     sessionStorage.removeItem('userName');
     sessionStorage.removeItem('userFullName');
     sessionStorage.removeItem('userEmail');
     sessionStorage.removeItem('userId');
+};
+
+const refreshAccessToken = async (): Promise<string | null> => {
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (!refreshToken) return null;
+  const response = await refreshTokenRequest(refreshToken);
+  const nextAccessToken = response.data.accessToken;
+  const nextRefreshToken = response.data.refreshToken;
+  localStorage.setItem('authToken', nextAccessToken);
+  localStorage.setItem('refreshToken', nextRefreshToken);
+  return nextAccessToken;
+};
+
+const responseInterceptor = async (error) => {
+  const originalRequest = error.config;
+  if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+    originalRequest._retry = true;
+    try {
+      refreshPromise = refreshPromise || refreshAccessToken();
+      const nextToken = await refreshPromise;
+      refreshPromise = null;
+      if (nextToken) {
+        originalRequest.headers = originalRequest.headers || {};
+        originalRequest.headers.Authorization = `Bearer ${nextToken}`;
+        return axiosInstance(originalRequest);
+      }
+    } catch {
+      refreshPromise = null;
+      clearAuthState();
+    }
   }
   return Promise.reject(error);
 };

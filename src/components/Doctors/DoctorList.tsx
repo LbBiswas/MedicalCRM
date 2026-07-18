@@ -3,6 +3,7 @@ import { Plus, Search, Filter, User, Phone, Mail, Edit, Trash2, Eye, Stethoscope
 import { useQuery, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { Doctor } from '../../types';
 import { getDoctors, getSpecialization, doctorStats } from '../../services/api';
+import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
 
 interface SpecializationData {
   id: string;
@@ -55,7 +56,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [specializationFilter, setSpecializationFilter] = useState('all');
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
-  const [hospitalCode, setHospitalCode] = useState(() => sessionStorage.getItem('hospitalCode') || 'HOSP3');
+  const [hospitalId, setHospitalId] = useState(() => getCurrentHospitalId() || '');
   
   // Ref for infinite scroll
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -67,9 +68,8 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
   useEffect(() => {
     const handleHospitalChange = (event: CustomEvent) => {
       const newHospitalCode = event.detail?.hospitalCode;
-      if (newHospitalCode && newHospitalCode !== hospitalCode) {
-        setHospitalCode(newHospitalCode);
-        console.log('DoctorList: Hospital changed to', newHospitalCode);
+      if (newHospitalCode && newHospitalCode !== hospitalId) {
+        setHospitalId(newHospitalCode);
       }
     };
 
@@ -78,11 +78,11 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
     };
-  }, [hospitalCode, queryClient]);
+  }, [hospitalId, queryClient]);
 
   useEffect(() => {
-    sessionStorage.setItem('hospitalCode', hospitalCode);
-  }, [hospitalCode]);
+    setCurrentHospitalId(hospitalId);
+  }, [hospitalId]);
 
   // Debounce search term
   useEffect(() => {
@@ -94,18 +94,18 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
   }, [searchTerm]);
 
   const { data: specializationResponse } = useQuery<SpecializationResponse>({
-    queryKey: ['specializations', hospitalCode],
+    queryKey: ['specializations', hospitalId],
     queryFn: () => getSpecialization({
       page: 0,
       size: 100,
-      hospitalId: hospitalCode
+      hospitalId
     }),
   });
 
   const { data: statsResponse } = useQuery<DoctorStatsResponse>({
-    queryKey: ['doctorStats', hospitalCode],
-    queryFn: () => doctorStats(hospitalCode),
-    enabled: !!hospitalCode,
+    queryKey: ['doctorStats', hospitalId],
+    queryFn: () => doctorStats(hospitalId),
+    enabled: !!hospitalId,
   });
 
   const specializations = specializationResponse?.data?.content || [];
@@ -120,13 +120,13 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
     error,
     refetch
   } = useInfiniteQuery({
-    queryKey: ['doctors', hospitalCode, debouncedSearchTerm, specializationFilter],
+    queryKey: ['doctors', hospitalId, debouncedSearchTerm, specializationFilter],
     queryFn: ({ pageParam = 0 }) => getDoctors({
       page: pageParam,
       size: 10, 
       search: debouncedSearchTerm,
-      specializations: specializationFilter === 'all' ? [] : [specializationFilter],
-      hospitalCode: hospitalCode
+      specializationId: specializationFilter === 'all' ? undefined : specializationFilter,
+      hospitalId
     }),
     getNextPageParam: (lastPage, pages) => {
       if (lastPage?.last) return undefined;
@@ -140,17 +140,6 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
     ?.filter(doctor => doctor && doctor.id) || [];
   const totalElements = doctorsData?.pages?.[0]?.totalElements || 0;
 
-  useEffect(() => {
-    if (allDoctors.length > 0) {
-      const invalidDoctors = allDoctors.filter(doctor => !doctor || !doctor.id);
-      if (invalidDoctors.length > 0) {
-        console.warn('Found invalid doctors:', invalidDoctors);
-      }
-      console.log('Total doctors loaded:', allDoctors.length);
-    }
-  }, [allDoctors]);
-
-  console.log(specializationFilter,"specializationFilter");
 
   useEffect(() => {
     if (!loadMoreRef.current || !hasNextPage || isFetchingNextPage) return;

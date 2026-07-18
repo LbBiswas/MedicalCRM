@@ -2,8 +2,10 @@ import { Queue } from "bullmq";
 import { env } from "../config/env";
 import { redisConnection } from "./redis";
 
+const queuePrefix = env.NODE_ENV.replace(/[:\s]/g, "-");
+
 export const queueNames = {
-  health: `${env.NODE_ENV}:health`
+  health: `${queuePrefix}-health`
 } as const;
 
 export const healthQueue = new Queue(queueNames.health, {

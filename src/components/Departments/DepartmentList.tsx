@@ -4,7 +4,7 @@ import { useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-q
 import { toast } from 'react-toastify';
 import { Department } from '../../types';
 import { getDepartments, deleteDepartment } from '../../services/api';
-import { getCurrentHospitalCode } from '../../utils/hospitalManager';
+import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
 import DepartmentForm from './DepartmentForm';
 
 const mockHeadDoctors: Record<string, string> = {};
@@ -30,7 +30,7 @@ export default function DepartmentList() {
   const [selectedDepartment, setSelectedDepartment] = useState<ExtendedDepartment | null>(null);
   const [showDepartmentForm, setShowDepartmentForm] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<ExtendedDepartment | null>(null);
-  const [hospitalCode, setHospitalCode] = useState(() => getCurrentHospitalCode() || 'HOSP1');
+  const [hospitalId, setHospitalId] = useState(() => getCurrentHospitalId() || '');
   
   // Ref for infinite scroll
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -42,9 +42,8 @@ export default function DepartmentList() {
   useEffect(() => {
     const handleHospitalChange = (event: CustomEvent) => {
       const newHospitalCode = event.detail?.hospitalCode;
-      if (newHospitalCode && newHospitalCode !== hospitalCode) {
-        setHospitalCode(newHospitalCode);
-        console.log('DepartmentList: Hospital changed to', newHospitalCode);
+      if (newHospitalCode && newHospitalCode !== hospitalId) {
+        setHospitalId(newHospitalCode);
       }
     };
 
@@ -54,12 +53,12 @@ export default function DepartmentList() {
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
     };
-  }, [hospitalCode, queryClient]);
+  }, [hospitalId, queryClient]);
 
-  // Sync with sessionStorage when hospitalCode changes
+  // Sync with sessionStorage when hospital context changes
   useEffect(() => {
-    sessionStorage.setItem('hospitalCode', hospitalCode);
-  }, [hospitalCode]);
+    setCurrentHospitalId(hospitalId);
+  }, [hospitalId]);
 
   // Debounce search term
   useEffect(() => {
@@ -79,19 +78,18 @@ export default function DepartmentList() {
     error,
     refetch
   } = useInfiniteQuery({
-    queryKey: ['departments', hospitalCode, debouncedSearchTerm],
+    queryKey: ['departments', hospitalId, debouncedSearchTerm],
     queryFn: ({ pageParam = 0 }) => {
       const searchParams: DepartmentSearchParams = {
-        hospitalId: hospitalCode,
+        hospitalId,
         page: pageParam,
         size: 10, 
-        sort: ['name'],
         search: debouncedSearchTerm || undefined
       };
       return getDepartments(searchParams);
     },
     getNextPageParam: (lastPage, pages) => {
-      const totalPages = lastPage?.data?.totalPages || lastPage?.totalPages;
+      const totalPages = lastPage?.totalPages || 0;
       if (pages.length >= totalPages) return undefined;
       return pages.length; 
     },
@@ -100,13 +98,12 @@ export default function DepartmentList() {
 
   const allDepartments = departmentsData?.pages
     ?.flatMap(page => {
-      const content = page?.data?.content || page?.data || [];
+      const content = page?.content || [];
       return Array.isArray(content) ? content : [];
     })
     ?.filter(dept => dept && (dept.id || dept.deptId)) || [];
   
-  const totalElements = departmentsData?.pages?.[0]?.data?.totalElements || 
-                       departmentsData?.pages?.[0]?.totalElements || 
+  const totalElements = departmentsData?.pages?.[0]?.totalElements || 
                        allDepartments.length;
 
   useEffect(() => {

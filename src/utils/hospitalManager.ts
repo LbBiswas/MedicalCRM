@@ -14,7 +14,16 @@ export interface HospitalChangeEvent {
  * Checks both 'hospitalCode' and 'selectedHospitalId' for backward compatibility
  */
 export const getCurrentHospitalCode = (): string | null => {
-  return sessionStorage.getItem('hospitalCode') || sessionStorage.getItem('selectedHospitalId') || null;
+  return getCurrentHospitalId();
+};
+
+export const getCurrentHospitalId = (): string | null => {
+  return (
+    sessionStorage.getItem('hospitalId') ||
+    sessionStorage.getItem('selectedHospitalId') ||
+    sessionStorage.getItem('hospitalCode') ||
+    null
+  );
 };
 
 /**
@@ -22,13 +31,23 @@ export const getCurrentHospitalCode = (): string | null => {
  * Sets both 'hospitalCode' and 'selectedHospitalId' for backward compatibility
  */
 export const setCurrentHospitalCode = (hospitalCode: string | null): void => {
-  if (hospitalCode) {
-    sessionStorage.setItem('hospitalCode', hospitalCode);
-    sessionStorage.setItem('selectedHospitalId', hospitalCode);
+  setCurrentHospitalId(hospitalCode);
+};
+
+export const setCurrentHospitalId = (hospitalId: string | null): void => {
+  if (hospitalId) {
+    sessionStorage.setItem('hospitalId', hospitalId);
+    sessionStorage.setItem('selectedHospitalId', hospitalId);
+    sessionStorage.setItem('hospitalCode', hospitalId);
   } else {
-    sessionStorage.removeItem('hospitalCode');
+    sessionStorage.removeItem('hospitalId');
     sessionStorage.removeItem('selectedHospitalId');
+    sessionStorage.removeItem('hospitalCode');
   }
+};
+
+export const clearCurrentHospitalId = (): void => {
+  setCurrentHospitalId(null);
 };
 
 /**
@@ -45,9 +64,7 @@ export const dispatchHospitalChange = (hospitalCode: string | null, hospitalName
   try {
     const event = new CustomEvent('hospitalChange', { detail: eventDetail });
     window.dispatchEvent(event);
-    console.log('Dispatched hospitalChange event:', eventDetail);
   } catch (err) {
-    console.warn('Error dispatching hospitalChange event:', err);
     // Fallback for older browsers
     const fallbackEvent = document.createEvent('Event') as Event & { detail?: HospitalChangeEvent };
     fallbackEvent.initEvent('hospitalChange', true, true);
@@ -76,7 +93,7 @@ export const addHospitalChangeListener = (
  * Updates session storage and dispatches the change event
  */
 export const changeHospital = (hospitalCode: string | null, hospitalName?: string | null): void => {
-  setCurrentHospitalCode(hospitalCode);
+  setCurrentHospitalId(hospitalCode);
   dispatchHospitalChange(hospitalCode, hospitalName);
   
   // Dispatch a secondary event after a small delay for reliability

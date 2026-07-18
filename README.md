@@ -1,127 +1,131 @@
 # Hospital Management System
 
-A hospital management system built with React, TypeScript, and a local mock backend.
+A React and TypeScript frontend integrated with the enterprise Medical CRM backend under `backend/`.
 
-## Features
+## Current Supported Modules
 
-- **Authentication**: Local username/password auth backed by the included Node server
-- **Patient Management**: Complete patient records and medical history
-- **Appointment Scheduling**: Efficient appointment booking and management
-- **Medical Records**: Secure digital medical records system
-- **Department Management**: Hospital department organization
-- **Dashboard**: Real-time analytics and key metrics
-- **Role-Based Access**: Different access levels for Admin, Doctor, Nurse, and Receptionist
+- Authentication and hospital tenant context
+- Patients
+- Doctors
+- Departments
+- Appointments
+- Medical Records
 
-## User Roles
+Medical Records synchronization is complete for list, search, detail, create, update, lock, and amendment workflows.
 
-- **Admin**: Full system access including user management, departments, and reports
-- **Doctor**: Access to patients, appointments, medical records, and reports
-- **Nurse**: Access to patients, appointments, and medical records
-- **Receptionist**: Access to patients and appointments
+## Production Candidate Scope
 
-## Setup Instructions
+Unsupported modules are intentionally hidden from primary navigation until their backend implementations are approved and integrated:
 
-### Prerequisites
+- Medicines / Pharmacy
+- ICU
+- Non-ICU
+- Medical Tests / Lab
+- Billing
+- Bill Entry
+- Create Bill
 
-1. Node.js 18 or higher
+The Dashboard currently retains static display metrics. Dashboard API integration is not part of the current cleanup phase.
 
-### Environment Setup
+## Prerequisites
 
-1. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
+- Node.js 22 or higher for the backend
+- npm 10 or higher
+- PostgreSQL database configured for the backend
 
-2. Update the environment variables:
-   ```env
-   VITE_API_URL=http://localhost:4000/hms/api
-   ```
+## Frontend Environment
 
-### Installation
+Create or update `.env.development`:
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+```env
+VITE_API_URL=http://localhost:4000/hms/api
+```
 
-2. Start the local backend:
-   ```bash
-   npm run dev:server
-   ```
+## Installation
 
-3. In a second terminal, start the frontend:
-   ```bash
-   npm run dev
-   ```
+Install frontend dependencies:
 
-4. Open `http://localhost:5173`
+```bash
+npm install
+```
 
-### Demo Login
+Install backend dependencies:
 
-- Username: `admin`
-- Password: `admin123`
+```bash
+cd backend
+npm install
+```
+
+## Running Locally
+
+Start the backend from `backend/`:
+
+```bash
+npm run dev
+```
+
+Start the frontend from the repository root:
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:5173
+```
+
+## Authentication
+
+The application authenticates against the backend endpoint:
+
+```text
+POST /hms/api/auth/login
+```
+
+Use credentials assigned through the backend IAM system or development seed process. Credentials are not documented in the UI and should not be committed to the repository.
+
+## Validation
+
+Build the frontend:
+
+```bash
+npm run build
+```
+
+Run backend verification from `backend/`:
+
+```bash
+npm run verify
+```
 
 ## Project Structure
 
-```
+```text
 src/
-├── components/
-│   ├── Auth/              # Authentication components
-│   ├── Layout/            # Layout components (Header, Sidebar)
-│   ├── Dashboard/         # Dashboard components
-│   ├── Patients/          # Patient management
-│   ├── Appointments/      # Appointment management
-│   ├── MedicalRecords/    # Medical records
-│   └── Departments/       # Department management
-├── contexts/              # React contexts (Auth)
-├── config/                # Configuration files
-├── services/              # API services
-├── types/                 # TypeScript type definitions
-└── main.tsx              # Application entry point
+  components/
+    Auth/
+    Layout/
+    Dashboard/
+    Patients/
+    Doctors/
+    Departments/
+    Appointments/
+    MedicalRecords/
+  context/
+  services/
+  types/
+  utils/
+backend/
+  src/
+  prisma/
+  tests/
+  docs/
 ```
 
-## Local Backend
+## Notes
 
-The included backend lives in [server/server.cjs](/d:/New%20folder/server/server.cjs:1) and persists mock data in [server/data.json](/d:/New%20folder/server/data.json:1). It exposes local auth plus the patient, doctor, department, medicine, appointment, tax, common-master, and hospital-selection endpoints used by the frontend.
-
-## Development
-
-### Adding New Features
-
-1. Create components in appropriate directories
-2. Add route protection using `ProtectedRoute` component
-3. Update sidebar navigation with role restrictions
-4. Add API service methods for backend integration
-
-### Role Management
-
-Use the `useAuth` hook to check user roles:
-
-```typescript
-const { hasRole, hasAnyRole } = useAuth();
-
-// Check single role
-if (hasRole('admin')) {
-  // Admin only functionality
-}
-
-// Check multiple roles
-if (hasAnyRole(['doctor', 'nurse'])) {
-  // Medical staff functionality
-}
-```
-
-## Production Deployment
-
-1. Build the application:
-   ```bash
-   npm run build
-   ```
-
-2. Replace the mock backend with your production API
-3. Update `VITE_API_URL` for production
-4. Deploy the built files to your web server
-
-## Support
-
-For issues and questions, please refer to the documentation or create an issue in the project repository.
+- Do not expose development credentials in UI copy or documentation.
+- Do not enable unsupported modules in navigation until backend support exists.
+- Do not change approved backend API contracts or Prisma schema without approval.

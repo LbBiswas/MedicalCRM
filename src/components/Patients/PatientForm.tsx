@@ -7,6 +7,7 @@ import { X, Save, User, FileText, Plus, Trash2 } from 'lucide-react';
 import { Patient } from '../../types';
 import { generatePatientId, validateDocument } from '../../utils/taxCalculations';
 import { createPatient, updatePatient, getMasters } from '../../services/api';
+import { getCurrentHospitalId } from '../../utils/hospitalManager';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface PatientFormProps {
@@ -114,7 +115,6 @@ export default function PatientForm({ patient, onSave, onCancel }: PatientFormPr
         }
       })
       .catch((err) => {
-        console.error('getMasters error:', err);
         alert('Failed to fetch gender options. Check network and API.');
       });
 
@@ -123,7 +123,6 @@ export default function PatientForm({ patient, onSave, onCancel }: PatientFormPr
         setDocumentTypeOptions(res || []);
       })
       .catch((err) => {
-        console.error('getMasters DOCUMENT_TYPE error:', err);
         alert('Failed to fetch document type options.');
       });
 
@@ -132,7 +131,6 @@ export default function PatientForm({ patient, onSave, onCancel }: PatientFormPr
         setBloodTypeOptions(res || []);
       })
       .catch((err) => {
-        console.error('getMasters BLOOD_TYPE error:', err);
         alert('Failed to fetch blood type options.');
       });
 
@@ -171,7 +169,7 @@ export default function PatientForm({ patient, onSave, onCancel }: PatientFormPr
   const onSubmit = (formData: any) => {
  
     const validDocuments = documents.filter(doc => doc.number.trim() !== '');
-    let docErrs: { [key: string]: string } = {};
+    const docErrs: { [key: string]: string } = {};
     if (validDocuments.length === 0) {
       toast.error('Please provide at least one valid document');
       setDocumentErrors({ general: 'At least one valid document is required.' });
@@ -207,7 +205,7 @@ export default function PatientForm({ patient, onSave, onCancel }: PatientFormPr
     const selectedGender = genderOptions.find(g => g.id === genderCodeId);
     const selectedBloodType = bloodTypeOptions.find(b => b.commonDesc === formData.bloodType);
 
-    const hospitalId = sessionStorage.getItem('selectedHospitalId') || localStorage.getItem('selectedHospitalId') || '';
+    const hospitalId = getCurrentHospitalId() || '';
 
     const patientPayload = {
       firstName: formData.firstName,

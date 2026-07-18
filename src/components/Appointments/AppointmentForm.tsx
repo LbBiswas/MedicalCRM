@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Appointment } from '../../types';
 import { createAppointment, updateAppointment, getAppointment, getDoctors, getPatients, getHospital } from '../../services/api';
+import { getCurrentHospitalId } from '../../utils/hospitalManager';
 import { toast } from 'react-toastify';
 
 interface AppointmentFormProps {
@@ -51,7 +52,7 @@ interface PatientSearchResult {
 
 export default function AppointmentForm({ appointment, onSave, onCancel, viewMode = false }: AppointmentFormProps) {
 
-  const [hospitalCode, setHospitalCode] = useState(() => sessionStorage.getItem('selectedHospitalId') || '');
+  const [hospitalId, setHospitalId] = useState(() => getCurrentHospitalId() || '');
   const [hospitalName, setHospitalName] = useState('');
 
   const {
@@ -69,7 +70,7 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
       appointmentStatusCode: 'pending',
       reason: '',
       notes: '',
-      hospitalId: hospitalCode,
+      hospitalId,
     }
   });
 
@@ -83,7 +84,6 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
       onSave(response.data);
     },
     onError: (error: any) => {
-      console.error('Error creating appointment:', error);
       toast.error(error.response?.data?.message || 'Failed to create appointment');
     }
   });
@@ -96,7 +96,6 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
       onSave(response.data);
     },
     onError: (error: any) => {
-      console.error('Error updating appointment:', error);
       toast.error(error.response?.data?.message || 'Failed to update appointment');
     }
   });
@@ -114,8 +113,8 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
     const handleHospitalChange = (event: CustomEvent) => {
       const newHospitalCode = event.detail?.hospitalCode;
       const newHospitalName = event.detail?.hospitalName;
-      if (newHospitalCode && newHospitalCode !== hospitalCode) {
-        setHospitalCode(newHospitalCode);
+      if (newHospitalCode && newHospitalCode !== hospitalId) {
+        setHospitalId(newHospitalCode);
         setHospitalName(newHospitalName || newHospitalCode);
         setValue('hospitalId', newHospitalCode);
       }
@@ -123,31 +122,30 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
 
     window.addEventListener('hospitalChange', handleHospitalChange as EventListener);
     return () => window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
-  }, [hospitalCode, setValue]);
+  }, [hospitalId, setValue]);
 
   useEffect(() => {
     const loadHospitalName = async () => {
-      if (hospitalCode && !hospitalName) {
+      if (hospitalId && !hospitalName) {
         try {
           const response = await getHospital();
-          if (response?.data) {
-            const hospitals = response.data;
-            const currentHospital = hospitals.find((h: any) => h.hospitalId === hospitalCode);
+          if (Array.isArray(response)) {
+            const hospitals = response;
+            const currentHospital = hospitals.find((h: any) => h.hospitalId === hospitalId);
             if (currentHospital) {
-              setHospitalName(currentHospital.hospitalName || hospitalCode);
+              setHospitalName(currentHospital.hospitalName || hospitalId);
             } else {
-              setHospitalName(hospitalCode);
+              setHospitalName(hospitalId);
             }
           }
         } catch (error) {
-          console.error('Error loading hospital name:', error);
-          setHospitalName(hospitalCode);
+          setHospitalName(hospitalId);
         }
       }
     };
 
     loadHospitalName();
-  }, [hospitalCode, hospitalName]);
+  }, [hospitalId, hospitalName]);
 
   useEffect(() => {
     if (appointment?.id) {
@@ -162,7 +160,7 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
         appointmentStatusCode: appointment.status || 'pending',
         reason: appointment.reason || '',
         notes: appointment.notes || '',
-        hospitalId: hospitalCode,
+        hospitalId,
       };
       
       reset(appointmentData);
@@ -195,15 +193,17 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
         });
       }
     }
-  }, [appointment, reset, hospitalCode]);
+  }, [appointment, reset, hospitalId]);
 
   const loadAppointmentDetails = async () => {
     if (!appointment?.id) return;
     
     try {
       const response = await getAppointment(appointment.id);
-      if (response?.data) {
-        const data = response.data;
+      if (response) {
+        const data = response;
+        const patient = data.patientDTO || data.patient;
+        const doctor = data.doctorDTO || data.doctor;
         const formValues = {
           patientId: data.patientId || '',
           doctorId: data.doctorId || '',
@@ -212,39 +212,41 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
           appointmentStatusCode: data.status || 'pending',
           reason: data.reason || '',
           notes: data.notes || '',
-          hospitalId: data.hospitalId || hospitalCode,
+          hospitalId: data.hospitalId || hospitalId,
         };
         
         reset(formValues);
         
     
-        if (data.patient) {
+        if (patient) {
           setSelectedPatient({
-            id: data.patient.id,
-            firstName: data.patient.firstName,
-            lastName: data.patient.lastName,
-            fullName: `${data.patient.firstName} ${data.patient.lastName}`,
-            email: data.patient.email,
-            phone: data.patient.phone,
-            dateOfBirth: data.patient.dateOfBirth,
-            gender: data.patient.gender,
+            id: patient.id,
+            firstName: patient.firstName,
+            lastName: patient.lastName,
+            fullName: `${patient.firstName} ${patient.lastName}`,
+            email: patient.email,
+            phone: patient.phone,
+            dateOfBirth: patient.dateOfBirth,
+            gender: patient.genderCode?.commonDesc || patient.gender,
           });
         }
         
-        if (data.doctor) {
+        if (doctor) {
           setSelectedDoctor({
-            id: data.doctor.id,
-            firstName: data.doctor.firstName,
-            lastName: data.doctor.lastName,
-            nameSpecilization: data.doctor.nameSpecilization,
-            specialization: data.doctor.specialization,
-            email: data.doctor.email,
-            phone: data.doctor.phone,
+            id: doctor.id,
+            firstName: doctor.firstName,
+            lastName: doctor.lastName,
+            nameSpecilization: doctor.nameSpecilization,
+            specialization: doctor.specializations?.[0]?.speciality || doctor.specialization,
+            email: doctor.email,
+            phone: doctor.phone,
+            experience: doctor.experienceYears || doctor.experience,
+            consultationCharge: doctor.consultationCharge,
+            department: doctor.departmentDTO?.name || doctor.department?.name,
           });
         }
       }
     } catch (error) {
-      console.error('Error loading appointment details:', error);
       toast.error('Failed to load appointment details');
     }
   };
@@ -262,15 +264,13 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
         page: 0,
         size: 10,
         search: query,
-        hospitalId: hospitalCode,
+        hospitalId,
         sort: ['firstName,asc']
       });
 
       if (response?.content) {
-        console.log('Patient search response:', response);
         const patients = response.content.map((item: any) => {
           const patient = item.patientDTO || item;
-          console.log('Processing patient:', patient);
           return {
             id: patient.id,
             firstName: patient.firstName,
@@ -282,16 +282,14 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
             gender: patient.genderCode?.commonDesc || 'Unknown',
           };
         });
-        console.log('Processed patients:', patients);
         setPatientResults(patients);
       }
     } catch (error) {
-      console.error('Error searching patients:', error);
       toast.error('Failed to search patients');
     } finally {
       setSearchingPatients(false);
     }
-  }, [hospitalCode]);
+  }, [hospitalId]);
 
 
   const searchDoctors = useCallback(async (query: string) => {
@@ -306,14 +304,12 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
         page: 0,
         size: 10,
         search: query,
-        hospitalCode: hospitalCode,
+        hospitalId,
         sort: ['firstName,asc']
       });
 
       if (response?.content) {
-        console.log('Doctor search response:', response);
         const doctors = response.content.map((doctor: any) => {
-          console.log('Processing doctor:', doctor);
           return {
             id: doctor.id,
             firstName: doctor.firstName,
@@ -322,21 +318,19 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
             specialization: doctor.specializations?.[0]?.speciality || 'General',
             email: doctor.email,
             phone: doctor.phone,
-            experience: doctor.experience,
+            experience: doctor.experienceYears || doctor.experience,
             consultationCharge: doctor.consultationCharge,
-            department: doctor.department?.name,
+            department: doctor.departmentDTO?.name || doctor.department?.name,
           };
         });
-        console.log('Processed doctors:', doctors);
         setDoctorResults(doctors);
       }
     } catch (error) {
-      console.error('Error searching doctors:', error);
       toast.error('Failed to search doctors');
     } finally {
       setSearchingDoctors(false);
     }
-  }, [hospitalCode]);
+  }, [hospitalId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -359,14 +353,6 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
   }, [doctorSearch, searchDoctors]);
 
   const onSubmit = (data: AppointmentFormData) => {
-    console.log('Form submission data:', {
-      data,
-      selectedPatient,
-      selectedDoctor,
-      appointment,
-      viewMode
-    });
-
     const appointmentTime = data.appointmentTime.includes(':00', 5) 
       ? data.appointmentTime 
       : data.appointmentTime + ':00';
@@ -382,7 +368,6 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
       hospitalId: data.hospitalId
     };
 
-    console.log('Sending appointment data to API:', appointmentData);
 
     if (appointment?.id) {
       updateAppointmentMutation.mutate({ id: appointment.id, data: appointmentData });
@@ -640,7 +625,7 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
               </label>
               <input
                 type="text"
-                value={hospitalName || hospitalCode}
+                value={hospitalName || hospitalId}
                 readOnly
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 text-gray-600"
               />

@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { Doctor } from '../../types';
 import { createDoctor, updateDoctor, getDepartmentByHospitalId, getSpecialization } from '../../services/api';
+import { getCurrentHospitalId } from '../../utils/hospitalManager';
 
 interface DoctorFormData {
   firstName: string;
@@ -111,9 +112,8 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   const page = 0;
   const size = 1000;
   
-  console.log('Hospital Code:', hospitalCode);
   useEffect(() => {
-    const code = sessionStorage.getItem('hospitalCode') || 'HOSP3';
+    const code = getCurrentHospitalId() || '';
     setHospitalCode(code);
   }, []);
 
@@ -123,7 +123,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       const newHospitalCode = event.detail?.hospitalCode;
       if (newHospitalCode && newHospitalCode !== hospitalCode) {
         setHospitalCode(newHospitalCode);
-        console.log('DoctorForm: Hospital changed to', newHospitalCode);
       }
     };
 
@@ -224,7 +223,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
 
   useEffect(() => {
     if (doctor) {
-      console.log('Updating form with doctor data:', doctor);
       
       const formData = {
         firstName: doctor.firstName || '',
@@ -260,7 +258,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   const createDoctorMutation = useMutation({
     mutationFn: (data: DoctorFormData) => createDoctor(data),
     onSuccess: (response) => {
-      console.log('Doctor creation response:', response);
       
     
       toast.success(response?.message || 'Doctor registered successfully!');
@@ -272,7 +269,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       }, 1500); 
     },
     onError: (error: any) => {
-      console.error('Error creating doctor:', error?.response?.data?.message);
 
       const errorMessage = error?.response?.data?.message || 
                           error?.response?.data?.error || 
@@ -287,7 +283,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   const updateDoctorMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: DoctorFormData }) => updateDoctor(id, data),
     onSuccess: (response) => {
-      console.log('Doctor update response:', response);
       
     
       toast.success(response?.message || 'Doctor updated successfully!');
@@ -301,7 +296,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       }, 1500);
     },
     onError: (error: any) => {
-      console.error('Error updating doctor:', error?.response?.data?.message);
 
       const errorMessage = error?.response?.data?.message || 
                           error?.response?.data?.error || 
@@ -331,7 +325,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       )
     };
     
-    console.log('Submitting doctor data:', payload);
  
     if (doctor?.id) {
   

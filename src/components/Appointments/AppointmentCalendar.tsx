@@ -125,7 +125,6 @@ export default function AppointmentCalendar() {
       };
 
       const response = await searchAppointments(searchParams);
-      console.log('Calendar API Response:', response);
       
       // Handle the API response structure
       if (response && response.content) {
@@ -186,7 +185,6 @@ export default function AppointmentCalendar() {
         setAppointments([]);
       }
     } catch (error) {
-      console.error('Error searching appointments:', error);
       // Fallback to mock data on error
       setAppointments(mockEvents.map(event => ({
         id: event.id,

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { List, Calendar, Plus, Search, Filter, X, User, Calendar as CalendarIcon, Clock, Edit, Trash2, Eye } from 'lucide-react';
 import { searchAppointments, getAppointmentByYearMonth } from '../../services/api';
+import { getCurrentHospitalId } from '../../utils/hospitalManager';
 import { Appointment } from '../../types';
 import AppointmentForm from './AppointmentForm';
 
@@ -39,17 +40,15 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
   const [viewingAppointment, setViewingAppointment] = useState<Appointment | null>(null);
 
   useEffect(() => {
-    const storedHospitalId = sessionStorage.getItem('selectedHospitalId') || '';
+    const storedHospitalId = getCurrentHospitalId() || '';
     setHospitalId(storedHospitalId);
-    console.log('🏥 Unified - Hospital ID from session storage:', storedHospitalId);
   }, []);
 
   useEffect(() => {
     const handleStorageChange = () => {
-      const newHospitalId = sessionStorage.getItem('selectedHospitalId') || '';
+      const newHospitalId = getCurrentHospitalId() || '';
       if (newHospitalId !== hospitalId) {
         setHospitalId(newHospitalId);
-        console.log('🏥 Unified - Hospital changed to:', newHospitalId);
         loadedMonthsRef.current.clear();
         setAppointmentCounts({});
         setAppointmentCountsByStatus({});
@@ -58,10 +57,9 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     };
 
     const handleHospitalChange = () => {
-      const newHospitalId = sessionStorage.getItem('selectedHospitalId') || '';
+      const newHospitalId = getCurrentHospitalId() || '';
       if (newHospitalId !== hospitalId) {
         setHospitalId(newHospitalId);
-        console.log('🏥 Unified - Hospital changed via custom event to:', newHospitalId);
         loadedMonthsRef.current.clear();
         setAppointmentCounts({});
         setAppointmentCountsByStatus({});
@@ -80,7 +78,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
 
   const loadAppointments = useCallback(async (page: number = currentPage, size: number = pageSize) => {
     if (!hospitalId) {
-      console.log('🏥 No hospital selected, skipping load');
       return;
     }
 
@@ -98,33 +95,33 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
         sort: ['appointmentDate,asc']
       };
 
-      console.log('📤 Unified API Request:', searchParams);
-      console.log('📅 Date Filter Used:', dateFilter);
       const response = await searchAppointments(searchParams);
-      console.log('📥 Unified API Response:', response);
 
       if (response && response.content && Array.isArray(response.content)) {
-        console.log('📋 Processing', response.content.length, 'appointments from API');
         
-        const transformedAppointments = response.content.map((item: any) => ({
+        const transformedAppointments = response.content.map((item: any) => {
+          const patient = item.patientDTO || item.patient;
+          const doctor = item.doctorDTO || item.doctor;
+
+          return {
           id: item.id,
-          patientId: item.patient?.id || '',
-          doctorId: item.doctor?.id || '',
+          patientId: item.patientId || patient?.id || '',
+          doctorId: item.doctorId || doctor?.id || '',
           appointmentDate: item.appointmentDate,
           appointmentTime: item.appointmentTime,
-          status: 'scheduled' as const, 
+          status: item.status || 'scheduled' as const,
           reason: item.reason || '',
           notes: item.notes || '',
           createdAt: item.createdAt,
           updatedAt: item.updatedAt,
-          patient: item.patient ? {
-            id: item.patient.id,
-            firstName: item.patient.firstName || '',
-            lastName: item.patient.lastName || '',
-            email: item.patient.email || '',
-            phone: item.patient.phone || '',
-            dateOfBirth: '',
-            gender: 'male' as const,
+          patient: patient ? {
+            id: patient.id,
+            firstName: patient.firstName || '',
+            lastName: patient.lastName || '',
+            email: patient.email || '',
+            phone: patient.phone || '',
+            dateOfBirth: patient.dateOfBirth || '',
+            gender: patient.genderCode?.commonDesc || 'Unknown',
             address: '',
             emergencyContact: '',
             emergencyPhone: '',
@@ -134,33 +131,33 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
             createdAt: item.createdAt,
             updatedAt: item.updatedAt,
           } : undefined,
-          doctor: item.doctor ? {
-            id: item.doctor.id,
+          doctor: doctor ? {
+            id: doctor.id,
             hospitalId: item.hospitalId || '',
-            nameSpecilization: item.doctor.nameSpecilization || '',
-            firstName: item.doctor.firstName || '',
-            lastName: item.doctor.lastName || '',
-            email: item.doctor.email || '',
-            phone: item.doctor.phone || '',
-            specializations: [],
+            nameSpecilization: doctor.nameSpecilization || '',
+            firstName: doctor.firstName || '',
+            lastName: doctor.lastName || '',
+            email: doctor.email || '',
+            phone: doctor.phone || '',
+            specializations: doctor.specializations || [],
             degrees: [],
             department: item.departmentDTO ? {
               id: item.departmentDTO.id,
               name: item.departmentDTO.name,
               active: item.departmentDTO.active
             } : { id: '1', name: 'General Medicine', active: true },
-            experience: 0,
-            consultationCharge: 0,
+            experience: doctor.experienceYears || doctor.experience || 0,
+            consultationCharge: doctor.consultationCharge || 0,
             createdAt: item.createdAt,
             updatedAt: item.updatedAt,
-            active: item.doctor.active !== undefined ? item.doctor.active : true,
-            specialization: item.specializationDTO?.speciality || 'General Medicine',
+            active: doctor.active !== undefined ? doctor.active : true,
+            specialization: doctor.specializations?.[0]?.speciality || item.specializationDTO?.speciality || 'General Medicine',
             licenseNumber: '',
             availability: [],
           } : undefined,
-        }));
+          };
+        });
         
-        console.log('📋 Transformed appointments:', transformedAppointments);
         setAppointments(transformedAppointments);
         
         setTotalElements(response.totalElements || 0);
@@ -174,14 +171,12 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
           lastUpdated: new Date()
         });
       } else {
-        console.log('📭 No appointments found or invalid response structure');
         setAppointments([]);
         setTotalElements(0);
         setTotalPages(0);
         setCurrentPage(0);
       }
     } catch (error) {
-      console.error('Error loading appointments:', error);
       setError('Failed to load appointments.');
     } finally {
       setLoading(false);
@@ -193,7 +188,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
 
     const monthKey = `${month.getFullYear()}-${month.getMonth()}-${hospitalId}`;
     if (!forceReload && loadedMonthsRef.current.has(monthKey)) {
-      console.log('📅 Month already loaded, skipping API calls');
       return;
     }
 
@@ -202,10 +196,8 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
       const year = month.getFullYear();
       const monthNum = month.getMonth();
       
-      console.log('📅 Loading appointment counts for:', { year, monthNum: monthNum + 1, hospitalId, forceReload });
       
       const response = await getAppointmentByYearMonth(hospitalId, year, monthNum + 1);
-      console.log('📅 Monthly appointment API response:', response);
       
       if (response && response.data) {
         const counts: Record<string, number> = {};
@@ -237,15 +229,13 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
         setAppointmentCounts(counts);
         setAppointmentCountsByStatus(statusCounts);
         
-        console.log('📅 Processed appointment counts:', { counts, statusCounts });
       }
       
   
       loadedMonthsRef.current.add(monthKey);
-      console.log('📅 Month loaded successfully:', monthKey);
       
     } catch (error) {
-      console.error('Error loading appointment counts:', error);
+      setError('Failed to load appointment counts.');
     } finally {
       setLoadingCounts(false);
     }
@@ -253,13 +243,11 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
 
   useEffect(() => {
     if (viewMode === 'calendar' && hospitalId) {
-      console.log('📅 Loading appointment counts for calendar view');
       loadAppointmentCounts(currentMonth, false); 
       
       if (!selectedDate && !dateFilter && Object.keys(appointmentCounts).length === 0) {
         const today = new Date();
         const todayStr = today.toISOString().split('T')[0];
-        console.log('📅 Setting default date to today on initial calendar view:', todayStr);
         setSelectedDate(today);
         setDateFilter(todayStr);
         setStatusFilter('all');
@@ -269,12 +257,10 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
 
   useEffect(() => {
     if (viewMode === 'calendar' && hospitalId && Object.keys(appointmentCounts).length === 0) {
-      console.log('📅 Initial load of appointment counts for calendar');
       loadAppointmentCounts(currentMonth, false); 
       
       const today = new Date();
       const todayStr = today.toISOString().split('T')[0];
-      console.log('📅 Setting default selected date to today on first load:', todayStr);
       setSelectedDate(today);
       setDateFilter(todayStr);
       setStatusFilter('all');
@@ -283,7 +269,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
 
   useEffect(() => {
     if (viewMode === 'calendar' && hospitalId) {
-      console.log('📅 Month changed, loading appointment counts for:', currentMonth.getMonth() + 1, currentMonth.getFullYear());
       loadAppointmentCounts(currentMonth, true); 
     }
   }, [currentMonth]);
@@ -328,7 +313,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     setDateFilter('');
     setAppointments([]); 
     
-    console.log('📅 Navigated to previous month, cleared selections and appointments');
   };
 
   const goToNextMonth = () => {
@@ -340,7 +324,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     setDateFilter('');
     setAppointments([]); 
     
-    console.log('📅 Navigated to next month, cleared selections and appointments');
   };
 
   const goToToday = () => {
@@ -351,19 +334,10 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     setStatusFilter('all');
     setDateFilter(todayStr);
     
-    console.log('📅 Navigated to today via Today button:', todayStr);
   };
 
   const getFilteredAppointments = () => {
-    console.log('🔍 getFilteredAppointments called:', {
-      selectedDate: selectedDate?.toISOString().split('T')[0],
-      dateFilter,
-      appointmentsLength: appointments.length,
-      appointments: appointments.map(apt => ({ id: apt.id, date: apt.appointmentDate, patient: apt.patient?.firstName }))
-    });
-    
     if (!selectedDate && !dateFilter) {
-      console.log('🔍 No date filter, returning all appointments:', appointments.length);
       return appointments;
     }
     
@@ -371,11 +345,9 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     
     const filtered = appointments.filter(appointment => {
       const match = appointment.appointmentDate === dateStr;
-      console.log('🔍 Comparing:', appointment.appointmentDate, 'vs', dateStr, '=', match);
       return match;
     });
     
-    console.log('🔍 Filtered appointments:', filtered.length, filtered);
     return filtered;
   };
 
@@ -394,10 +366,9 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
   const handleDeleteAppointment = async (appointment: Appointment) => {
     if (window.confirm(`Are you sure you want to delete this appointment?`)) {
       try {
-        console.log('Delete appointment:', appointment.id);
         setAppointments(prev => prev.filter(apt => apt.id !== appointment.id));
       } catch (error) {
-        console.error('Error deleting appointment:', error);
+        setError('Failed to delete appointment.');
       }
     }
   };
@@ -897,17 +868,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                 const currentDate = new Date(startDate);
                 currentDate.setDate(startDate.getDate() + i);
                 
-                if (i === 0 || i === 1 || i === 27 || i === 28) {
-                  console.log(`📅 Calendar Grid Day ${i}:`, {
-                    firstDay: firstDay.toDateString(),
-                    startDate: startDate.toDateString(),
-                    currentDate: currentDate.toDateString(),
-                    currentDateDay: currentDate.getDate(),
-                    currentDateMonth: currentDate.getMonth() + 1,
-                    currentDateYear: currentDate.getFullYear()
-                  });
-                }
-                
                 const isCurrentMonth = currentDate.getMonth() === currentMonth.getMonth();
                 const isToday = currentDate.toDateString() === today.toDateString();
                 const isSelected = selectedDate && currentDate.toDateString() === selectedDate.toDateString();
@@ -922,20 +882,9 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                     onClick={() => {
                       setSelectedDate(currentDate);
                       const localDateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
-                      console.log('📅 Calendar Date Clicked:', {
-                        clickedDate: currentDate.getDate(),
-                        clickedMonth: currentDate.getMonth() + 1,
-                        clickedYear: currentDate.getFullYear(),
-                        localDateStr: localDateStr,
-                        isoString: currentDate.toISOString(),
-                        dateString: currentDate.toDateString(),
-                        currentMonth: currentMonth.getMonth() + 1,
-                        currentYear: currentMonth.getFullYear()
-                      });
                       setStatusFilter('all');
                       setDateFilter(localDateStr);
                       
-                      console.log('📅 Forcing load appointments for date:', localDateStr);
                     }}
                     className={`relative p-4 h-20 text-sm rounded-lg transition-all duration-200 hover:scale-105 ${
                       isCurrentMonth 

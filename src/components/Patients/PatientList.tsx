@@ -11,6 +11,7 @@ import { Patient } from '../../types';
 import PatientDetails from './PatientDetails';
 import PatientForm from './PatientForm';
 import { getPatients, getPatient, getMasters } from '../../services/api';
+import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -44,28 +45,23 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
-  const [hospitalCode, setHospitalCode] = useState<string>('');
+  const [hospitalId, setHospitalId] = useState<string>('');
   const [genderOptions, setGenderOptions] = useState<any[]>([]);
   
   // Debounce search term
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
   
-  console.log('Hospital Code:', hospitalCode);
   useEffect(() => {
-    const code = sessionStorage.getItem('selectedHospitalId') || '';
-    setHospitalCode(code);
+    setHospitalId(getCurrentHospitalId() || '');
   }, []);
 
   useEffect(() => {
     const handleHospitalChange = (event: CustomEvent) => {
       const newHospitalCode = event.detail?.hospitalCode;
-      if (newHospitalCode && newHospitalCode !== hospitalCode) {
-        setHospitalCode(newHospitalCode);
+      if (newHospitalCode && newHospitalCode !== hospitalId) {
+        setHospitalId(newHospitalCode);
         setPage(0); 
-        console.log('PatientList: Hospital changed to', newHospitalCode);
-       
-        sessionStorage.setItem('hospitalCode', newHospitalCode);
-        sessionStorage.setItem('selectedHospitalId', newHospitalCode);
+        setCurrentHospitalId(newHospitalCode);
       }
     };
 
@@ -74,7 +70,7 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as any);
     };
-  }, [hospitalCode]);
+  }, [hospitalId]);
 
 
   useEffect(() => {
@@ -85,7 +81,6 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
         setGenderOptions(activeGenders);
       })
       .catch((err) => {
-        console.error('Failed to fetch gender options:', err);
         toast.error('Failed to load gender options for filter.');
       });
   }, []);
@@ -103,17 +98,17 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
  
     genderCode: selectedGenderCode,
     search: debouncedSearchTerm,
-    hospitalId: hospitalCode,
+    hospitalId,
   };
   const {
     data: patientData,
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ['patients', page, size, hospitalCode, debouncedSearchTerm, selectedGenderCode],
+    queryKey: ['patients', page, size, hospitalId, debouncedSearchTerm, selectedGenderCode],
     queryFn: () => getPatients(queryBody),
     staleTime: 1000 * 60,
-    enabled: !!hospitalCode, 
+    enabled: !!hospitalId, 
   });
 
   let patients: PatientListItem[] = [];

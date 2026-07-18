@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { Doctor } from '../../types';
 import { createDoctor, getDepartment } from '../../services/api';
+import { getCurrentHospitalId } from '../../utils/hospitalManager';
 
 interface DoctorFormData {
   firstName: string;
@@ -57,14 +58,13 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   const page = 0;
   const size = 10;
   
-  console.log('Hospital Code:', hospitalCode);
   useEffect(() => {
-    const code = sessionStorage.getItem('selectedHospitalId') || '';
+    const code = getCurrentHospitalId() || '';
     setHospitalCode(code);
   }, []);
   
   // Get hospitalId from session storage
-  const hospitalId = sessionStorage.getItem('selectedHospitalId') || '';
+  const hospitalId = getCurrentHospitalId() || '';
 
   const queryBody = {
     page,
@@ -82,16 +82,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     staleTime: 1000 * 60,
     enabled: !!hospitalCode,
   });
-
-  // Log department data for debugging
-  useEffect(() => {
-    console.log('Departments data:', departmentData);
-    console.log('Departments Loading:', departmentLoading);
-    console.log('Departments Error:', departmentError);
-    if (departmentData?.content) {
-      console.log('Available departments:', departmentData.content.map(dept => ({ id: dept.deptId, name: dept.name })));
-    }
-  }, [departmentData, departmentLoading, departmentError]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -149,7 +139,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       onSave(response);
     },
     onError: (error: any) => {
-      console.error('Error creating doctor:', error);
       toast.error(error?.response?.data?.message || 'Failed to create doctor. Please try again.');
     },
   });
@@ -167,7 +156,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       specializations: Array.isArray(data.specializations) ? data.specializations : [data.specializations].filter(Boolean)
     };
     
-    console.log('Submitting doctor data:', payload);
     createDoctorMutation.mutate(payload);
   };
 
