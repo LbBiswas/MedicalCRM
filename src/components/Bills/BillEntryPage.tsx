@@ -9,7 +9,6 @@ export default function BillEntryPage() {
 
   const handleBillSave = (billData: Partial<Bill>) => {
     // Here you would save to your backend
-    console.log('Saving bill:', billData);
     
     // Add to recent bills for demo
     const newBill = {

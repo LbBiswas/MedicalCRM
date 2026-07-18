@@ -12,6 +12,7 @@ import PatientDetails from './PatientDetails';
 import PatientForm from './PatientForm';
 import { getPatients, getPatient, getMasters } from '../../services/api';
 import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
+import type { ApiPayload } from '../../types/api';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -92,14 +93,17 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
     return genderOption?.commonCode || '';
   }, [filterGender, genderOptions]);
 
-  const queryBody = {
+  const queryBody: ApiPayload = {
     page,
     size,
- 
-    genderCode: selectedGenderCode,
-    search: debouncedSearchTerm,
     hospitalId,
   };
+  if (selectedGenderCode) {
+    queryBody.genderCode = selectedGenderCode;
+  }
+  if (debouncedSearchTerm.trim()) {
+    queryBody.search = debouncedSearchTerm.trim();
+  }
   const {
     data: patientData,
     isLoading,
@@ -346,12 +350,10 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
       {/* Patient Details Modal */}
       {selectedPatientId && (
         <PatientDetails
-          patient={selectedPatientData?.data?.patientDTO}
-          documents={selectedPatientData?.data?.patientDocumentDTO}
+          patient={selectedPatientData?.patientDTO}
+          documents={selectedPatientData?.patientDocumentDTO}
           isLoading={isPatientLoading}
           isError={isPatientError}
-          message={selectedPatientData?.message}
-          success={selectedPatientData?.success}
           onClose={() => setSelectedPatientId(null)}
         />
       )}

@@ -4,7 +4,6 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import MainLayout from './components/MainLayout';
 import Dashboard from './components/Dashboard/Dashboard';
-// import Test from './components/Test/Test';
 import PatientList from './components/Patients/PatientList';
 import PatientForm from './components/Patients/PatientForm';
 import AppointmentPage from './components/Appointments/AppointmentPage';

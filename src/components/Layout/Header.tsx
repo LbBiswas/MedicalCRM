@@ -82,7 +82,6 @@ export default function Header() {
     queryFn: async () => {
       try {
         const res = await getHospital();
-        console.log('Hospital API response:', res);
         if (Array.isArray(res)) return res;
         if (res && Array.isArray(res.content)) return res.content;
         if (res && Array.isArray(res.data)) return res.data;
@@ -177,7 +176,6 @@ export default function Header() {
               value={selectedHospital}
               onChange={e => {
                 const newHospitalId = e.target.value;
-                console.log('Hospital selected:', newHospitalId);
                 setSelectedHospital(newHospitalId);
                 
                 if (newHospitalId) {

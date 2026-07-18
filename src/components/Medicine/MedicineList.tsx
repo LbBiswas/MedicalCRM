@@ -110,7 +110,6 @@ export default function MedicineList() {
       if (newHospitalCode && newHospitalCode !== hospitalCode) {
         setHospitalCode(newHospitalCode);
         setCurrentPage(0); // Reset to first page when hospital changes
-        console.log('MedicineList: Hospital changed to', newHospitalCode);
       }
     };
 
@@ -145,14 +144,6 @@ export default function MedicineList() {
 
   const apiCategories = categoriesResponse || [];
 
-  // Debug logging for categories
-  useEffect(() => {
-    if (apiCategories.length > 0) {
-      console.log('Available medicine categories from API:', apiCategories);
-      console.log('Category structure example:', apiCategories[0]);
-    }
-  }, [apiCategories]);
-
   // Debounce search term and reset filters when search changes
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -185,7 +176,6 @@ export default function MedicineList() {
         );
         
         if (matchingCategory) {
-          console.log('Auto-setting category filter based on search:', matchingCategory);
           setCategoryFilter(matchingCategory.commonCode);
           setStockFilter('all'); // Reset stock filter
         }

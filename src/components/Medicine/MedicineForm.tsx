@@ -265,11 +265,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
   const queryClient = useQueryClient();
   const [hospitalCode, setHospitalCode] = useState<string>('');
   const [selectedTaxes, setSelectedTaxes] = useState<string[]>([]);
-  
-  // Debug logging for selected taxes changes
-  useEffect(() => {
-    console.log('Selected taxes updated:', selectedTaxes);
-  }, [selectedTaxes]);
 
   // Fetch tax list
   const { data: taxResponse, isLoading: taxesLoading } = useQuery({
@@ -287,22 +282,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
 
   const categories = categoriesResponse || [];
   
-  // Debug logging for taxes
-  useEffect(() => {
-    if (taxes.length > 0) {
-      console.log('Available taxes from API:', taxes);
-      console.log('Tax structure example:', taxes[0]);
-    }
-  }, [taxes]);
-
-  // Debug logging for categories
-  useEffect(() => {
-    if (categories.length > 0) {
-      console.log('Available categories from API:', categories);
-      console.log('Category structure example:', categories[0]);
-    }
-  }, [categories]);
-
   // Get hospital code from session storage
   useEffect(() => {
     const code = sessionStorage.getItem('hospitalCode') || 'HOSP3';
@@ -315,7 +294,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
       const newHospitalCode = event.detail?.hospitalCode;
       if (newHospitalCode && newHospitalCode !== hospitalCode) {
         setHospitalCode(newHospitalCode);
-        console.log('MedicineForm: Hospital changed to', newHospitalCode);
       }
     };
 
@@ -359,9 +337,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
   // Update form values when medicine data changes (for edit mode)
   useEffect(() => {
     if (medicine) {
-      console.log('Updating form with medicine data:', medicine);
-      
-   
       const firstBatch = medicine.activeBatches?.[0];
       
 
@@ -371,7 +346,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
         return tax.taxId || tax.id;
       });
       
-      console.log('Existing tax IDs from API:', existingTaxIds);
       setSelectedTaxes(existingTaxIds);
       
       // Map category description to category code if needed
@@ -410,8 +384,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
   const createMedicineMutation = useMutation({
     mutationFn: (data: MedicineAPIPayload) => createMedicine(data),
     onSuccess: (response) => {
-      console.log('Medicine creation response:', response);
-      
       // Show success toast
       toast.success(response?.message || 'Medicine created successfully!');
 
@@ -440,8 +412,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
   const updateMedicineMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: MedicineAPIPayload }) => updateMedicine(id, data),
     onSuccess: (response) => {
-      console.log('Medicine update response:', response);
-      
       // Show success toast
       toast.success(response?.message || 'Medicine updated successfully!');
 
@@ -495,8 +465,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
       // Include taxes array
       taxes: selectedTaxObjects,
     };
-    
-    console.log('Submitting medicine data:', payload);
     
     // Determine if we're creating or updating
     if (medicine?.id) {

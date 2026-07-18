@@ -304,8 +304,7 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
         page: 0,
         size: 10,
         search: query,
-        hospitalId,
-        sort: ['firstName,asc']
+        hospitalId
       });
 
       if (response?.content) {
