@@ -31,6 +31,7 @@ export default function PrescriptionDetailsPage() {
     queryKey: id ? queryKeys.prescriptions.detail(id) : queryKeys.prescriptions.details(),
     queryFn: () => getPrescription(id ?? ''),
     enabled: canRead && Boolean(id) && !isHistoryRoute,
+    retry: false,
   });
 
   const historyQuery = useQuery({
@@ -39,6 +40,7 @@ export default function PrescriptionDetailsPage() {
       : queryKeys.prescriptions.patient('', { page: 0, size: 20 }),
     queryFn: () => getPatientPrescriptionHistory(patientId ?? '', { page: 0, size: 20 }),
     enabled: canRead && Boolean(patientId) && isHistoryRoute,
+    retry: false,
   });
 
   if (!canRead) {

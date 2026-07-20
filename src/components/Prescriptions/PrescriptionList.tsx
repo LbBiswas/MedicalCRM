@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Filter, RotateCcw } from 'lucide-react';
+import { Filter, Plus, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { searchPrescriptions } from '../../services/api';
 import { queryKeys } from '../../services/queryKeys';
 import {
   PRESCRIPTION_DEFAULT_PAGE,
   PRESCRIPTION_DEFAULT_PAGE_SIZE,
   PRESCRIPTION_PERMISSIONS,
+  PRESCRIPTION_ROUTES,
   PRESCRIPTION_STATUS,
 } from '../../constants/prescriptions';
 import type { PrescriptionSearchParams, PrescriptionStatus } from '../../types/api';
@@ -29,6 +31,7 @@ const STATUS_FILTER_OPTIONS: Array<{ label: string; value: PrescriptionStatus | 
 export default function PrescriptionList() {
   const { user } = useAuth();
   const canRead = hasPermission(user, PRESCRIPTION_PERMISSIONS.READ);
+  const canCreate = hasPermission(user, PRESCRIPTION_PERMISSIONS.CREATE);
   const [patientId, setPatientId] = useState('');
   const [doctorId, setDoctorId] = useState('');
   const [status, setStatus] = useState<PrescriptionStatus | 'ALL'>('ALL');
@@ -102,6 +105,15 @@ export default function PrescriptionList() {
           <h1 className="text-2xl font-bold text-gray-900">Prescriptions</h1>
           <p className="text-gray-600">Review prescriptions using approved clinical filters</p>
         </div>
+        {canCreate && (
+          <Link
+            to={PRESCRIPTION_ROUTES.NEW}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 sm:w-auto"
+          >
+            <Plus className="h-4 w-4" />
+            New Prescription
+          </Link>
+        )}
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
