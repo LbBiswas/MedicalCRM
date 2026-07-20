@@ -834,6 +834,305 @@ export const openApiDocument = {
           "500": { description: "Unexpected server error" }
         }
       }
+    },
+    "/prescriptions": {
+      get: {
+        summary: "List prescriptions",
+        description:
+          "Permission required: prescriptions.read. Hospital context is resolved from authenticated tenant context, not request query/body.",
+        tags: ["Prescriptions"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "patientId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          { name: "doctorId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          { name: "status", in: "query", required: false, schema: { type: "string", enum: ["DRAFT", "ACTIVE", "CANCELLED"] } },
+          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date-time" } },
+          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date-time" } },
+          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
+          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+        ],
+        responses: {
+          "200": {
+            description: "Prescriptions loaded. Response items include version for optimistic locking.",
+            content: {
+              "application/json": {
+                example: {
+                  success: true,
+                  message: "Prescriptions loaded",
+                  data: {
+                    content: [
+                      {
+                        id: "44444444-4444-4444-8444-444444444444",
+                        prescriptionNumber: "RX2026000001",
+                        patientId: "22222222-2222-4222-8222-222222222222",
+                        doctorId: "33333333-3333-4333-8333-333333333333",
+                        status: "ACTIVE",
+                        prescribedAt: "2026-07-20T10:00:00.000Z",
+                        version: 1,
+                        items: []
+                      }
+                    ],
+                    page: 0,
+                    size: 20,
+                    totalElements: 1,
+                    totalPages: 1
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid query or unknown field" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "500": { description: "Unexpected server error" }
+        }
+      },
+      post: {
+        summary: "Create prescription",
+        description:
+          "Permission required: prescriptions.create. Rejects client-supplied hospitalId, createdBy, cancelledBy, dispensedQuantity, version, audit, and soft-delete fields.",
+        tags: ["Prescriptions"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                patientId: "22222222-2222-4222-8222-222222222222",
+                doctorId: "33333333-3333-4333-8333-333333333333",
+                medicalRecordId: "66666666-6666-4666-8666-666666666666",
+                status: "ACTIVE",
+                notes: "After meals",
+                items: [
+                  {
+                    lineNumber: 1,
+                    medicineName: "Paracetamol",
+                    dosage: "500mg",
+                    frequency: "BID",
+                    duration: "3 days",
+                    quantity: 10,
+                    instructions: "Take after food"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        responses: {
+          "201": {
+            description: "Prescription created. Response includes version for optimistic locking.",
+            content: {
+              "application/json": {
+                example: {
+                  success: true,
+                  message: "Prescription created",
+                  data: {
+                    id: "44444444-4444-4444-8444-444444444444",
+                    prescriptionNumber: "RX2026000001",
+                    patientId: "22222222-2222-4222-8222-222222222222",
+                    doctorId: "33333333-3333-4333-8333-333333333333",
+                    status: "ACTIVE",
+                    prescribedAt: "2026-07-20T10:00:00.000Z",
+                    version: 1,
+                    items: []
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid request body or unknown field" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Hospital, patient, doctor, encounter, or medical record not found" },
+          "409": { description: "Tenant, duplicate, lifecycle, or version conflict" },
+          "422": { description: "Business rule violation" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/prescriptions/{id}": {
+      get: {
+        summary: "Get prescription by id",
+        description: "Permission required: prescriptions.read.",
+        tags: ["Prescriptions"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: {
+          "200": {
+            description: "Prescription loaded. Response includes version for optimistic locking.",
+            content: {
+              "application/json": {
+                example: {
+                  success: true,
+                  message: "Prescription loaded",
+                  data: {
+                    id: "44444444-4444-4444-8444-444444444444",
+                    prescriptionNumber: "RX2026000001",
+                    patientId: "22222222-2222-4222-8222-222222222222",
+                    doctorId: "33333333-3333-4333-8333-333333333333",
+                    status: "ACTIVE",
+                    prescribedAt: "2026-07-20T10:00:00.000Z",
+                    version: 1,
+                    items: []
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid prescription id" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Prescription not found" },
+          "500": { description: "Unexpected server error" }
+        }
+      },
+      put: {
+        summary: "Update prescription",
+        description:
+          "Permission required: prescriptions.update. Requires expectedVersion and rejects server-owned fields.",
+        tags: ["Prescriptions"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                expectedVersion: 1,
+                status: "ACTIVE",
+                notes: "Updated notes",
+                items: [{ lineNumber: 1, medicineName: "Paracetamol", quantity: 10 }]
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Prescription updated. Response includes version for optimistic locking." },
+          "400": { description: "Invalid request body or unknown field" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Prescription not found" },
+          "409": { description: "Version or lifecycle conflict" },
+          "422": { description: "Business rule violation" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/prescriptions/number/{prescriptionNumber}": {
+      get: {
+        summary: "Get prescription by prescription number",
+        description: "Permission required: prescriptions.read.",
+        tags: ["Prescriptions"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "prescriptionNumber", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": {
+            description: "Prescription loaded. Response includes version for optimistic locking.",
+            content: {
+              "application/json": {
+                example: {
+                  success: true,
+                  message: "Prescription loaded",
+                  data: {
+                    id: "44444444-4444-4444-8444-444444444444",
+                    prescriptionNumber: "RX2026000001",
+                    patientId: "22222222-2222-4222-8222-222222222222",
+                    doctorId: "33333333-3333-4333-8333-333333333333",
+                    status: "ACTIVE",
+                    prescribedAt: "2026-07-20T10:00:00.000Z",
+                    version: 1,
+                    items: []
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid prescription number" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Prescription not found" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/patients/{patientId}/prescriptions": {
+      get: {
+        summary: "List patient prescription history",
+        description: "Permission required: prescriptions.read. Patient id is path-scoped and hospital context is tenant-scoped.",
+        tags: ["Prescriptions"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "patientId", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+          { name: "status", in: "query", required: false, schema: { type: "string", enum: ["DRAFT", "ACTIVE", "CANCELLED"] } },
+          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date-time" } },
+          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date-time" } },
+          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
+          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+        ],
+        responses: {
+          "200": {
+            description: "Patient prescriptions loaded. Response items include version for optimistic locking.",
+            content: {
+              "application/json": {
+                example: {
+                  success: true,
+                  message: "Patient prescriptions loaded",
+                  data: {
+                    content: [
+                      {
+                        id: "44444444-4444-4444-8444-444444444444",
+                        prescriptionNumber: "RX2026000001",
+                        patientId: "22222222-2222-4222-8222-222222222222",
+                        doctorId: "33333333-3333-4333-8333-333333333333",
+                        status: "ACTIVE",
+                        prescribedAt: "2026-07-20T10:00:00.000Z",
+                        version: 1,
+                        items: []
+                      }
+                    ],
+                    page: 0,
+                    size: 20,
+                    totalElements: 1,
+                    totalPages: 1
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid request" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/prescriptions/{id}/cancel": {
+      post: {
+        summary: "Cancel prescription",
+        description:
+          "Permission required: prescriptions.cancel. Requires expectedVersion and server derives cancelledBy/cancelledAt.",
+        tags: ["Prescriptions"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { expectedVersion: 1, cancellationReason: "Entered in error" }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Prescription cancelled. Response includes version for optimistic locking." },
+          "400": { description: "Invalid request body or unknown field" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Prescription not found" },
+          "409": { description: "Already cancelled or version conflict" },
+          "422": { description: "Business rule violation" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
     }
   },
   components: {

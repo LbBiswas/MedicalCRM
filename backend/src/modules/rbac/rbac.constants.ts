@@ -57,7 +57,11 @@ export const PERMISSIONS = {
   MEDICAL_RECORDS_CREATE: "medical_records.create",
   MEDICAL_RECORDS_UPDATE: "medical_records.update",
   MEDICAL_RECORDS_LOCK: "medical_records.lock",
-  MEDICAL_RECORDS_AMEND: "medical_records.amend"
+  MEDICAL_RECORDS_AMEND: "medical_records.amend",
+  PRESCRIPTIONS_READ: "prescriptions.read",
+  PRESCRIPTIONS_CREATE: "prescriptions.create",
+  PRESCRIPTIONS_UPDATE: "prescriptions.update",
+  PRESCRIPTIONS_CANCEL: "prescriptions.cancel"
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

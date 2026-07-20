@@ -3,6 +3,7 @@ import {
   Users, 
   Calendar, 
   FileText, 
+  ClipboardList,
   Building2, 
   Activity,
   Home,
@@ -17,6 +18,7 @@ const menuItems = [
   { id: 'doctors', label: 'Doctors', icon: User, path: '/doctors' },
   { id: 'appointments', label: 'Appointments', icon: Calendar, path: '/appointments' },
   { id: 'medical-records', label: 'Medical Records', icon: FileText, path: '/medical-records' },
+  { id: 'prescriptions', label: 'Prescriptions', icon: ClipboardList, path: '/prescriptions' },
   { id: 'departments', label: 'Departments', icon: Building2, path: '/departments' },
   { id: 'about', label: 'About Us', icon: Building2, path: '/about' },
 ];

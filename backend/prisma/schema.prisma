@@ -7,6 +7,25 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum PrescriptionStatus {
+  DRAFT
+  ACTIVE
+  CANCELLED
+}
+
+enum NumberSequenceEntity {
+  PATIENT
+  APPOINTMENT
+  PRESCRIPTION
+  ADMISSION
+  ENCOUNTER
+  INVOICE
+  LAB_ORDER
+  PURCHASE_ORDER
+  PHARMACY_SALE
+  DISCHARGE
+}
+
 model User {
   id               String     @id @default(uuid()) @db.Uuid
   username         String     @unique @db.VarChar(80)
@@ -35,6 +54,9 @@ model User {
   verifiedPatientDocuments PatientDocument[] @relation("PatientDocumentVerifiedBy")
   cancelledAppointments Appointment[] @relation("AppointmentCancelledBy")
   createdMedicalRecords MedicalRecord[] @relation("MedicalRecordCreatedBy")
+  createdPrescriptions Prescription[] @relation("PrescriptionCreatedBy")
+  cancelledPrescriptions Prescription[] @relation("PrescriptionCancelledBy")
+  deletedPrescriptions Prescription[] @relation("PrescriptionDeletedBy")
 
   @@index([status])
   @@index([deletedAt])
@@ -74,6 +96,8 @@ model Hospital {
   appointments Appointment[]
   encounters Encounter[]
   medicalRecords MedicalRecord[]
+  prescriptions Prescription[]
+  numberSequences NumberSequence[]
 
   @@index([status])
   @@index([deletedAt])
@@ -224,6 +248,7 @@ model DoctorProfile {
   appointments     Appointment[]
   encounters       Encounter[]
   medicalRecords   MedicalRecord[]
+  prescriptions     Prescription[]
 
   @@unique([hospitalId, email])
   @@unique([hospitalId, doctorCode])
@@ -318,6 +343,7 @@ model Patient {
   appointments Appointment[]
   encounters Encounter[]
   medicalRecords MedicalRecord[]
+  prescriptions Prescription[]
 
   @@unique([hospitalId, patientId])
   @@index([hospitalId, phone])
@@ -409,6 +435,7 @@ model Encounter {
   doctor         DoctorProfile? @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   appointment    Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
   medicalRecords MedicalRecord[]
+  prescriptions  Prescription[]
 
   @@unique([hospitalId, encounterNumber])
   @@index([hospitalId, patientId])
@@ -447,6 +474,7 @@ model MedicalRecord {
   creator      User            @relation("MedicalRecordCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
   parentRecord MedicalRecord?  @relation("MedicalRecordAmendments", fields: [parentRecordId], references: [id], onDelete: Restrict)
   amendments   MedicalRecord[] @relation("MedicalRecordAmendments")
+  prescriptions Prescription[]
 
   @@index([hospitalId, patientId])
   @@index([hospitalId, doctorId])
@@ -457,6 +485,88 @@ model MedicalRecord {
   @@index([hospitalId, status])
   @@index([parentRecordId])
   @@map("medical_records")
+}
+
+model Prescription {
+  id                 String             @id @default(uuid()) @db.Uuid
+  hospitalId         String             @map("hospital_id") @db.Uuid
+  prescriptionNumber String             @map("prescription_number") @db.VarChar(60)
+  patientId          String             @map("patient_id") @db.Uuid
+  doctorId           String             @map("doctor_id") @db.Uuid
+  encounterId        String?            @map("encounter_id") @db.Uuid
+  medicalRecordId    String?            @map("medical_record_id") @db.Uuid
+  status             PrescriptionStatus @default(DRAFT)
+  notes              String?
+  prescribedAt       DateTime           @default(now()) @map("prescribed_at") @db.Timestamptz(6)
+  createdBy          String             @map("created_by") @db.Uuid
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cancelledAt        DateTime?          @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy        String?            @map("cancelled_by") @db.Uuid
+  cancellationReason String?            @map("cancellation_reason")
+  version            Int                @default(1)
+  deletedAt          DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  deletedBy          String?            @map("deleted_by") @db.Uuid
+
+  hospital      Hospital           @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  patient       Patient            @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor        DoctorProfile      @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  encounter     Encounter?         @relation(fields: [encounterId], references: [id], onDelete: SetNull)
+  medicalRecord MedicalRecord?     @relation(fields: [medicalRecordId], references: [id], onDelete: SetNull)
+  creator       User               @relation("PrescriptionCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  canceller     User?              @relation("PrescriptionCancelledBy", fields: [cancelledBy], references: [id], onDelete: SetNull)
+  deleter       User?              @relation("PrescriptionDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
+  items         PrescriptionItem[]
+
+  @@unique([hospitalId, prescriptionNumber])
+  @@index([hospitalId, patientId])
+  @@index([hospitalId, doctorId])
+  @@index([hospitalId, prescribedAt])
+  @@index([hospitalId, status])
+  @@index([hospitalId, medicalRecordId])
+  @@index([hospitalId, encounterId])
+  @@index([deletedAt])
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id                String   @id @default(uuid()) @db.Uuid
+  prescriptionId    String   @map("prescription_id") @db.Uuid
+  lineNumber        Int      @map("line_number")
+  medicineId        String?  @map("medicine_id") @db.Uuid
+  medicineName      String   @map("medicine_name") @db.VarChar(200)
+  dosage            String?  @db.VarChar(100)
+  frequency         String?  @db.VarChar(100)
+  duration          String?  @db.VarChar(100)
+  quantity          Decimal? @db.Decimal(10, 2)
+  instructions      String?
+  dispensedQuantity Decimal  @default(0) @map("dispensed_quantity") @db.Decimal(10, 2)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId])
+  @@index([medicineName])
+  @@unique([prescriptionId, lineNumber])
+  @@map("prescription_items")
+}
+
+model NumberSequence {
+  id           String               @id @default(uuid()) @db.Uuid
+  hospitalId   String               @map("hospital_id") @db.Uuid
+  entityType   NumberSequenceEntity @map("entity_type")
+  prefix       String               @db.VarChar(20)
+  year         Int
+  currentValue Int                  @default(0) @map("current_value")
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+
+  @@unique([hospitalId, entityType, year])
+  @@index([hospitalId, entityType])
+  @@map("number_sequences")
 }
 
 model Role {

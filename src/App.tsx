@@ -16,6 +16,10 @@ const Dashboard = lazy(() => import('./components/Dashboard/Dashboard'));
 const PatientList = lazy(() => import('./components/Patients/PatientList'));
 const AppointmentPage = lazy(() => import('./components/Appointments/AppointmentPage'));
 const MedicalRecordsList = lazy(() => import('./components/MedicalRecords/MedicalRecordsList'));
+const PrescriptionCreatePage = lazy(() => import('./components/Prescriptions/PrescriptionCreatePage'));
+const PrescriptionDetailsPage = lazy(() => import('./components/Prescriptions/PrescriptionDetailsPage'));
+const PrescriptionList = lazy(() => import('./components/Prescriptions/PrescriptionList'));
+const PrescriptionRoutePlaceholder = lazy(() => import('./components/Prescriptions/PrescriptionRoutePlaceholder'));
 const DepartmentList = lazy(() => import('./components/Departments/DepartmentList'));
 const MedicineList = lazy(() => import('./components/Medicine/MedicineList'));
 const ICUList = lazy(() => import('./components/ICU/ICUList'));
@@ -134,6 +138,11 @@ function App() {
           <Route path="patients/:patientId/ipd-entry" element={<Suspense fallback={<PageLoader />}><IPDEntry /></Suspense>} />
           <Route path="appointments" element={<Suspense fallback={<PageLoader />}><AppointmentPage onAddAppointment={() => setShowAppointmentForm(true)} /></Suspense>} />
           <Route path="medical-records" element={<Suspense fallback={<PageLoader />}><MedicalRecordsList onAddRecord={() => { }} /></Suspense>} />
+          <Route path="prescriptions" element={<Suspense fallback={<PageLoader />}><PrescriptionList /></Suspense>} />
+          <Route path="prescriptions/new" element={<Suspense fallback={<PageLoader />}><PrescriptionCreatePage /></Suspense>} />
+          <Route path="prescriptions/:id" element={<Suspense fallback={<PageLoader />}><PrescriptionDetailsPage /></Suspense>} />
+          <Route path="prescriptions/:id/edit" element={<Suspense fallback={<PageLoader />}><PrescriptionRoutePlaceholder /></Suspense>} />
+          <Route path="patients/:patientId/prescriptions" element={<Suspense fallback={<PageLoader />}><PrescriptionDetailsPage /></Suspense>} />
           <Route path="doctors" element={<Suspense fallback={<PageLoader />}><DoctorList onAddDoctor={() => setShowDoctorForm(true)} onEditDoctor={handleEditDoctor} /></Suspense>} />
           <Route path="departments" element={<Suspense fallback={<PageLoader />}><DepartmentList onAddDepartment={() => { }} /></Suspense>} />
           <Route path="medicines" element={<Suspense fallback={<PageLoader />}><MedicineList onAddMedicine={() => { }} /></Suspense>} />

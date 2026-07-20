@@ -36,6 +36,7 @@ export interface AuthUserDto {
   email: string;
   phone?: string | null;
   roles?: string[];
+  permissions?: string[];
   hospitals?: HospitalMembershipDto[];
 }
 
@@ -254,6 +255,85 @@ export interface AmendMedicalRecordPayload {
   recordDate: string;
   createdBy: string;
   expectedParentVersion?: number;
+}
+
+export type PrescriptionStatus = 'DRAFT' | 'ACTIVE' | 'CANCELLED';
+
+export interface PrescriptionItemDto {
+  id: string;
+  lineNumber: number;
+  medicineId: string | null;
+  medicineName: string;
+  dosage: string | null;
+  frequency: string | null;
+  duration: string | null;
+  quantity: number | null;
+  instructions: string | null;
+}
+
+export interface PrescriptionDetailDto {
+  id: string;
+  prescriptionNumber: string;
+  patientId: string;
+  doctorId: string;
+  encounterId: string | null;
+  medicalRecordId: string | null;
+  status: PrescriptionStatus;
+  notes: string | null;
+  prescribedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  version: number;
+  items: PrescriptionItemDto[];
+}
+
+export type PrescriptionListItemDto = PrescriptionDetailDto;
+
+export interface PrescriptionSearchParams {
+  patientId?: string;
+  doctorId?: string;
+  status?: PrescriptionStatus;
+  dateFrom?: string;
+  dateTo?: string;
+  page?: number;
+  size?: number;
+}
+
+export interface PrescriptionItemPayload {
+  lineNumber: number;
+  medicineId?: string | null;
+  medicineName: string;
+  dosage?: string | null;
+  frequency?: string | null;
+  duration?: string | null;
+  quantity?: number | null;
+  instructions?: string | null;
+}
+
+export interface CreatePrescriptionPayload {
+  patientId: string;
+  doctorId: string;
+  encounterId?: string;
+  medicalRecordId?: string;
+  status?: Extract<PrescriptionStatus, 'DRAFT' | 'ACTIVE'>;
+  notes?: string;
+  prescribedAt?: string;
+  items: PrescriptionItemPayload[];
+}
+
+export interface UpdatePrescriptionPayload {
+  expectedVersion: number;
+  status?: Extract<PrescriptionStatus, 'DRAFT' | 'ACTIVE'>;
+  notes?: string | null;
+  prescribedAt?: string;
+  items?: PrescriptionItemPayload[];
+}
+
+export interface CancelPrescriptionPayload {
+  expectedVersion: number;
+  cancellationReason: string;
 }
 
 export type ApiPayload = Record<string, unknown>;

@@ -14,7 +14,13 @@ import type {
   MedicalRecordListItemDto,
   MedicalRecordSearchParams,
   PatientEnvelopeDto,
+  CancelPrescriptionPayload,
+  CreatePrescriptionPayload,
   SpecializationDto,
+  PrescriptionDetailDto,
+  PrescriptionListItemDto,
+  PrescriptionSearchParams,
+  UpdatePrescriptionPayload,
   UpdateMedicalRecordPayload
 } from '../types/api';
 
@@ -101,6 +107,31 @@ export const lockMedicalRecord = (id: string, payload: LockMedicalRecordPayload)
   axiosInstance.post<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}/lock`, payload).then(unwrap);
 export const amendMedicalRecord = (id: string, payload: AmendMedicalRecordPayload) =>
   axiosInstance.post<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}/amendments`, payload).then(unwrap);
+
+// Prescriptions
+export const searchPrescriptions = (params: PrescriptionSearchParams = {}) =>
+  axiosInstance
+    .get<ApiEnvelope<ApiPage<PrescriptionListItemDto>>>('/prescriptions', { params })
+    .then(unwrap);
+export const getPrescription = (id: string) =>
+  axiosInstance.get<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/${id}`).then(unwrap);
+export const getPrescriptionByNumber = (prescriptionNumber: string) =>
+  axiosInstance
+    .get<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/number/${prescriptionNumber}`)
+    .then(unwrap);
+export const getPatientPrescriptionHistory = (
+  patientId: string,
+  params: Omit<PrescriptionSearchParams, 'patientId'> = {}
+) =>
+  axiosInstance
+    .get<ApiEnvelope<ApiPage<PrescriptionListItemDto>>>(`/patients/${patientId}/prescriptions`, { params })
+    .then(unwrap);
+export const createPrescription = (prescription: CreatePrescriptionPayload) =>
+  axiosInstance.post<ApiEnvelope<PrescriptionDetailDto>>('/prescriptions', prescription).then(unwrap);
+export const updatePrescription = (id: string, prescription: UpdatePrescriptionPayload) =>
+  axiosInstance.put<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/${id}`, prescription).then(unwrap);
+export const cancelPrescription = (id: string, payload: CancelPrescriptionPayload) =>
+  axiosInstance.post<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/${id}/cancel`, payload).then(unwrap);
 
 // Staff
 export const getStaff = () => axiosInstance.get<ApiEnvelope<unknown[]>>('/staff').then(unwrap);
