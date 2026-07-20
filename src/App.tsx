@@ -1,30 +1,37 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import MainLayout from './components/MainLayout';
-import Dashboard from './components/Dashboard/Dashboard';
-import PatientList from './components/Patients/PatientList';
 import PatientForm from './components/Patients/PatientForm';
-import AppointmentPage from './components/Appointments/AppointmentPage';
 import AppointmentForm from './components/Appointments/AppointmentForm';
-import MedicalRecordsList from './components/MedicalRecords/MedicalRecordsList';
-import DepartmentList from './components/Departments/DepartmentList';
-import MedicineList from './components/Medicine/MedicineList';
-import ICUList from './components/ICU/ICUList';
-import NonICUList from './components/NonICU/NonICUList';
-import MedicalTestList from './components/MedicalTests/MedicalTestList';
-import BillList from './components/Bills/BillList';
-import BillEntryPage from './components/Bills/BillEntryPage';
 import BillEntryForm from './components/Bills/BillEntryForm';
-import AboutUs from './components/AboutUs/AboutUs';
-import DoctorList from './components/Doctors/DoctorList';
 import DoctorForm from './components/Doctors/DoctorForm';
-import IPDEntry from './components/IPD/IPDEntry';
 import { useQuery } from '@tanstack/react-query';
 import { getDoctor } from './services/api';
 import LoginPage from './components/Auth/LoginPage';
 import { useAuth } from './context/useAuth';
+
+const Dashboard = lazy(() => import('./components/Dashboard/Dashboard'));
+const PatientList = lazy(() => import('./components/Patients/PatientList'));
+const AppointmentPage = lazy(() => import('./components/Appointments/AppointmentPage'));
+const MedicalRecordsList = lazy(() => import('./components/MedicalRecords/MedicalRecordsList'));
+const DepartmentList = lazy(() => import('./components/Departments/DepartmentList'));
+const MedicineList = lazy(() => import('./components/Medicine/MedicineList'));
+const ICUList = lazy(() => import('./components/ICU/ICUList'));
+const NonICUList = lazy(() => import('./components/NonICU/NonICUList'));
+const MedicalTestList = lazy(() => import('./components/MedicalTests/MedicalTestList'));
+const BillList = lazy(() => import('./components/Bills/BillList'));
+const BillEntryPage = lazy(() => import('./components/Bills/BillEntryPage'));
+const AboutUs = lazy(() => import('./components/AboutUs/AboutUs'));
+const DoctorList = lazy(() => import('./components/Doctors/DoctorList'));
+const IPDEntry = lazy(() => import('./components/IPD/IPDEntry'));
+
+const PageLoader = () => (
+  <div className="min-h-[50vh] flex items-center justify-center text-gray-600">
+    Loading page...
+  </div>
+);
 
 // Doctor Form Wrapper Component to handle edit mode
 function DoctorFormWrapper({ doctorId, onSave, onCancel }: { doctorId?: string | null; onSave: () => void; onCancel: () => void }) {
@@ -121,22 +128,22 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<MainLayout />}>
-          <Route index  element={<Dashboard />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="patients" element={<PatientList onAddPatient={() => setShowPatientForm(true)} onPatientSelect={() => undefined} />} />
-          <Route path="patients/:patientId/ipd-entry" element={<IPDEntry />} />
-          <Route path="appointments" element={<AppointmentPage onAddAppointment={() => setShowAppointmentForm(true)} />} />
-          <Route path="medical-records" element={<MedicalRecordsList onAddRecord={() => { }} />} />
-          <Route path="doctors" element={<DoctorList onAddDoctor={() => setShowDoctorForm(true)} onEditDoctor={handleEditDoctor} />} />
-          <Route path="departments" element={<DepartmentList onAddDepartment={() => { }} />} />
-          <Route path="medicines" element={<MedicineList onAddMedicine={() => { }} />} />
-          <Route path="icu" element={<ICUList />} />
-          <Route path="non-icu" element={<NonICUList />} />
-          <Route path="medical-tests" element={<MedicalTestList />} />
-          <Route path="bills" element={<BillList />} />
-          <Route path="bills/entry" element={<BillEntryPage />} />
+          <Route index element={<Suspense fallback={<PageLoader />}><Dashboard /></Suspense>} />
+          <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><Dashboard /></Suspense>} />
+          <Route path="patients" element={<Suspense fallback={<PageLoader />}><PatientList onAddPatient={() => setShowPatientForm(true)} onPatientSelect={() => undefined} /></Suspense>} />
+          <Route path="patients/:patientId/ipd-entry" element={<Suspense fallback={<PageLoader />}><IPDEntry /></Suspense>} />
+          <Route path="appointments" element={<Suspense fallback={<PageLoader />}><AppointmentPage onAddAppointment={() => setShowAppointmentForm(true)} /></Suspense>} />
+          <Route path="medical-records" element={<Suspense fallback={<PageLoader />}><MedicalRecordsList onAddRecord={() => { }} /></Suspense>} />
+          <Route path="doctors" element={<Suspense fallback={<PageLoader />}><DoctorList onAddDoctor={() => setShowDoctorForm(true)} onEditDoctor={handleEditDoctor} /></Suspense>} />
+          <Route path="departments" element={<Suspense fallback={<PageLoader />}><DepartmentList onAddDepartment={() => { }} /></Suspense>} />
+          <Route path="medicines" element={<Suspense fallback={<PageLoader />}><MedicineList onAddMedicine={() => { }} /></Suspense>} />
+          <Route path="icu" element={<Suspense fallback={<PageLoader />}><ICUList /></Suspense>} />
+          <Route path="non-icu" element={<Suspense fallback={<PageLoader />}><NonICUList /></Suspense>} />
+          <Route path="medical-tests" element={<Suspense fallback={<PageLoader />}><MedicalTestList /></Suspense>} />
+          <Route path="bills" element={<Suspense fallback={<PageLoader />}><BillList /></Suspense>} />
+          <Route path="bills/entry" element={<Suspense fallback={<PageLoader />}><BillEntryPage /></Suspense>} />
           <Route path="bills/create" element={<BillEntryForm onSave={() => { }} onCancel={() => { }} />} />
-          <Route path="about" element={<AboutUs />} />
+          <Route path="about" element={<Suspense fallback={<PageLoader />}><AboutUs /></Suspense>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

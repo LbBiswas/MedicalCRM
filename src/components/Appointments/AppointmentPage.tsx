@@ -23,7 +23,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
   const [pageSize, setPageSize] = useState(20);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [searchTimeout, setSearchTimeout] = useState<number | null>(null);
   const [performanceMetrics, setPerformanceMetrics] = useState<{
     loadTime: number;
     recordCount: number;
@@ -52,7 +51,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
         loadedMonthsRef.current.clear();
         setAppointmentCounts({});
         setAppointmentCountsByStatus({});
-        loadAppointments();
       }
     };
 
@@ -63,7 +61,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
         loadedMonthsRef.current.clear();
         setAppointmentCounts({});
         setAppointmentCountsByStatus({});
-        loadAppointments();
       }
     };
 
@@ -239,7 +236,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     } finally {
       setLoadingCounts(false);
     }
-  }, [hospitalId]);
+  }, [hospitalId, loadingCounts]);
 
   useEffect(() => {
     if (viewMode === 'calendar' && hospitalId) {
@@ -253,50 +250,32 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
         setStatusFilter('all');
       }
     }
-  }, [viewMode, hospitalId]); 
-
-  useEffect(() => {
-    if (viewMode === 'calendar' && hospitalId && Object.keys(appointmentCounts).length === 0) {
-      loadAppointmentCounts(currentMonth, false); 
-      
-      const today = new Date();
-      const todayStr = today.toISOString().split('T')[0];
-      setSelectedDate(today);
-      setDateFilter(todayStr);
-      setStatusFilter('all');
-    }
-  }, [viewMode, hospitalId]);
+  }, [viewMode, hospitalId, currentMonth, selectedDate, dateFilter, appointmentCounts, loadAppointmentCounts]); 
 
   useEffect(() => {
     if (viewMode === 'calendar' && hospitalId) {
       loadAppointmentCounts(currentMonth, true); 
     }
-  }, [currentMonth]);
+  }, [currentMonth, hospitalId, loadAppointmentCounts, viewMode]);
 
   useEffect(() => {
     if (!hospitalId) return;
-    
-    if (searchTimeout) {
-      clearTimeout(searchTimeout);
-    }
     
     const timeout = setTimeout(() => {
       setCurrentPage(0); 
       loadAppointments(0, pageSize);
     }, 300);
-    
-    setSearchTimeout(timeout);
-    
+
     return () => {
-      if (timeout) clearTimeout(timeout);
+      clearTimeout(timeout);
     };
-  }, [searchTerm, statusFilter, dateFilter, hospitalId, pageSize]);
+  }, [searchTerm, statusFilter, dateFilter, hospitalId, pageSize, loadAppointments]);
 
   useEffect(() => {
     if (!hospitalId) return;
     setCurrentPage(0);
     loadAppointments(0, pageSize);
-  }, [hospitalId]);
+  }, [hospitalId, loadAppointments, pageSize]);
 
 
   const clearDateFilter = () => {

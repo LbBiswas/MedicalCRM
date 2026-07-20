@@ -134,8 +134,7 @@ export default function PatientForm({ patient, onSave, onCancel }: PatientFormPr
         alert('Failed to fetch blood type options.');
       });
 
-
-  }, []);
+  }, [getValues, patient?.gender, setValue]);
 
   const queryClient = useQueryClient();
 

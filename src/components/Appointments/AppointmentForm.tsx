@@ -147,55 +147,7 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
     loadHospitalName();
   }, [hospitalId, hospitalName]);
 
-  useEffect(() => {
-    if (appointment?.id) {
-      loadAppointmentDetails();
-    } else if (appointment && !appointment.id) {
-    
-      const appointmentData = {
-        patientId: appointment.patientId || '',
-        doctorId: appointment.doctorId || '',
-        appointmentDate: appointment.appointmentDate || '',
-        appointmentTime: appointment.appointmentTime || '',
-        appointmentStatusCode: appointment.status || 'pending',
-        reason: appointment.reason || '',
-        notes: appointment.notes || '',
-        hospitalId,
-      };
-      
-      reset(appointmentData);
-
-      if (appointment.patient) {
-        setSelectedPatient({
-          id: appointment.patient.id,
-          firstName: appointment.patient.firstName,
-          lastName: appointment.patient.lastName,
-          fullName: `${appointment.patient.firstName} ${appointment.patient.lastName}`,
-          email: appointment.patient.email,
-          phone: appointment.patient.phone,
-          dateOfBirth: appointment.patient.dateOfBirth,
-          gender: appointment.patient.gender,
-        });
-      }
-
-      if (appointment.doctor) {
-        setSelectedDoctor({
-          id: appointment.doctor.id,
-          firstName: appointment.doctor.firstName,
-          lastName: appointment.doctor.lastName,
-          nameSpecilization: appointment.doctor.nameSpecilization,
-          specialization: appointment.doctor.specialization,
-          email: appointment.doctor.email,
-          phone: appointment.doctor.phone,
-          experience: appointment.doctor.experience,
-          consultationCharge: appointment.doctor.consultationCharge,
-          department: appointment.doctor.department?.name || '',
-        });
-      }
-    }
-  }, [appointment, reset, hospitalId]);
-
-  const loadAppointmentDetails = async () => {
+  const loadAppointmentDetails = useCallback(async () => {
     if (!appointment?.id) return;
     
     try {
@@ -249,7 +201,55 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
     } catch (error) {
       toast.error('Failed to load appointment details');
     }
-  };
+  }, [appointment?.id, hospitalId, reset]);
+
+  useEffect(() => {
+    if (appointment?.id) {
+      loadAppointmentDetails();
+    } else if (appointment && !appointment.id) {
+    
+      const appointmentData = {
+        patientId: appointment.patientId || '',
+        doctorId: appointment.doctorId || '',
+        appointmentDate: appointment.appointmentDate || '',
+        appointmentTime: appointment.appointmentTime || '',
+        appointmentStatusCode: appointment.status || 'pending',
+        reason: appointment.reason || '',
+        notes: appointment.notes || '',
+        hospitalId,
+      };
+      
+      reset(appointmentData);
+
+      if (appointment.patient) {
+        setSelectedPatient({
+          id: appointment.patient.id,
+          firstName: appointment.patient.firstName,
+          lastName: appointment.patient.lastName,
+          fullName: `${appointment.patient.firstName} ${appointment.patient.lastName}`,
+          email: appointment.patient.email,
+          phone: appointment.patient.phone,
+          dateOfBirth: appointment.patient.dateOfBirth,
+          gender: appointment.patient.gender,
+        });
+      }
+
+      if (appointment.doctor) {
+        setSelectedDoctor({
+          id: appointment.doctor.id,
+          firstName: appointment.doctor.firstName,
+          lastName: appointment.doctor.lastName,
+          nameSpecilization: appointment.doctor.nameSpecilization,
+          specialization: appointment.doctor.specialization,
+          email: appointment.doctor.email,
+          phone: appointment.doctor.phone,
+          experience: appointment.doctor.experience,
+          consultationCharge: appointment.doctor.consultationCharge,
+          department: appointment.doctor.department?.name || '',
+        });
+      }
+    }
+  }, [appointment, reset, hospitalId, loadAppointmentDetails]);
 
 
   const searchPatients = useCallback(async (query: string) => {

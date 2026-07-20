@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X, Save, Building2, ChevronDown, Check } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
@@ -133,7 +133,10 @@ export default function DepartmentForm({ department, onSave, onCancel }: Departm
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const doctors: DoctorOption[] = doctorsData?.content || doctorsData?.data?.content || doctorsData?.data || [];
+  const doctors: DoctorOption[] = useMemo(
+    () => doctorsData?.content || doctorsData?.data?.content || doctorsData?.data || [],
+    [doctorsData]
+  );
 
   // Handle doctor selection
   const handleDoctorSelect = (doctor: DoctorOption) => {

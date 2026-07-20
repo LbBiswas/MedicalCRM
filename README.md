@@ -94,11 +94,24 @@ Build the frontend:
 npm run build
 ```
 
+Run frontend lint:
+
+```bash
+npm run lint
+```
+
 Run backend verification from `backend/`:
 
 ```bash
 npm run verify
 ```
+
+## Release Candidate Documentation
+
+- `DEPLOYMENT.md` - production deployment prerequisites and commands.
+- `RELEASE_NOTES_RC1.md` - RC1 scope, validation notes, and supported modules.
+- `KNOWN_LIMITATIONS.md` - accepted RC1 limitations and future work.
+- `CHANGELOG.md` - release history.
 
 ## Project Structure
 
