@@ -37,8 +37,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-100 flex items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md min-w-0 mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8">
         <div className="mb-8">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Hospital Portal</p>
           <h1 className="text-3xl font-bold text-slate-900 mt-2">Sign in</h1>

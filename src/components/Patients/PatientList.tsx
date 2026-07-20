@@ -162,15 +162,15 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
   }, [isPatientError, patientError]);
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+    <div className="w-full max-w-full overflow-x-hidden p-4 sm:p-6 space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900">Patients</h1>
           <p className="text-gray-600">Manage patient records and information</p>
         </div>
         <button
           onClick={onAddPatient}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          className="w-full sm:w-auto shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center justify-center space-x-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           <span>Add Patient</span>
@@ -179,8 +179,8 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
 
       {/* Search and Filters */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1 relative">
+        <div className="flex flex-col gap-4 md:flex-row">
+          <div className="min-w-0 flex-1 relative">
             <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
             <input
               type="text"
@@ -190,11 +190,11 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
               className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
-          <div className="flex items-center space-x-2">
-            <Filter className="w-5 h-5 text-gray-400" />
+          <div className="flex min-w-0 items-center gap-2">
+            <Filter className="w-5 h-5 shrink-0 text-gray-400" />
             <select
               onChange={(e) => setFilterGender(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="min-w-0 flex-1 md:flex-none border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={filterGender}
             >
               <option value="all">All Genders</option>
@@ -210,13 +210,13 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
 
 
       {/* Patients Table with React Query states */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="w-full max-w-full bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         {isLoading ? (
           <div className="text-center py-12 text-gray-500">Loading patients...</div>
         ) : isError ? (
           <div className="text-center py-12 text-red-500">Failed to load patients.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="w-full max-w-full overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -319,7 +319,7 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
       </div>
 
       {/* Pagination */}
-      <div className="flex justify-end items-center mt-4 space-x-2">
+      <div className="flex flex-wrap justify-end items-center mt-4 gap-2">
         <button
           onClick={() => setPage((p) => Math.max(0, p - 1))}
           disabled={page === 0}
@@ -338,13 +338,13 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
         <select
           value={size}
           onChange={e => setSize(Number(e.target.value))}
-          className="ml-2 border border-gray-300 rounded px-2 py-1"
+          className="border border-gray-300 rounded px-2 py-1"
         >
           {[5, 10, 20, 50].map(s => (
             <option key={s} value={s}>{s} / page</option>
           ))}
         </select>
-        <span className="text-xs text-gray-500 ml-2">Total: {totalElements}</span>
+        <span className="text-xs text-gray-500">Total: {totalElements}</span>
       </div>
 
       {/* Patient Details Modal */}
