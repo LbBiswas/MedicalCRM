@@ -13,6 +13,39 @@ enum PrescriptionStatus {
   CANCELLED
 }
 
+enum LabTestCategory {
+  BLOOD
+  URINE
+  IMAGING
+  CARDIAC
+  NEUROLOGICAL
+  OTHER
+}
+
+enum LabOrderStatus {
+  ORDERED
+  SAMPLE_COLLECTED
+  SAMPLE_RECEIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum LabOrderItemStatus {
+  ORDERED
+  SAMPLE_COLLECTED
+  SAMPLE_RECEIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum LabPriority {
+  ROUTINE
+  URGENT
+  STAT
+}
+
 enum NumberSequenceEntity {
   PATIENT
   APPOINTMENT
@@ -27,36 +60,51 @@ enum NumberSequenceEntity {
 }
 
 model User {
-  id               String     @id @default(uuid()) @db.Uuid
-  username         String     @unique @db.VarChar(80)
-  email            String     @unique @db.VarChar(255)
-  phone            String?    @db.VarChar(20)
-  passwordHash     String     @map("password_hash")
-  fullName         String     @map("full_name") @db.VarChar(200)
-  status           String     @default("active") @db.VarChar(30)
-  emailVerifiedAt  DateTime?  @map("email_verified_at") @db.Timestamptz(6)
-  phoneVerifiedAt  DateTime?  @map("phone_verified_at") @db.Timestamptz(6)
-  lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(6)
-  failedLoginCount Int        @default(0) @map("failed_login_count")
-  lockedUntil      DateTime?  @map("locked_until") @db.Timestamptz(6)
-  provider         String     @default("local") @db.VarChar(30)
-  providerSubject  String?    @map("provider_subject") @db.VarChar(255)
-  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  id               String    @id @default(uuid()) @db.Uuid
+  username         String    @unique @db.VarChar(80)
+  email            String    @unique @db.VarChar(255)
+  phone            String?   @db.VarChar(20)
+  passwordHash     String    @map("password_hash")
+  fullName         String    @map("full_name") @db.VarChar(200)
+  status           String    @default("active") @db.VarChar(30)
+  emailVerifiedAt  DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt  DateTime? @map("phone_verified_at") @db.Timestamptz(6)
+  lastLoginAt      DateTime? @map("last_login_at") @db.Timestamptz(6)
+  failedLoginCount Int       @default(0) @map("failed_login_count")
+  lockedUntil      DateTime? @map("locked_until") @db.Timestamptz(6)
+  provider         String    @default("local") @db.VarChar(30)
+  providerSubject  String?   @map("provider_subject") @db.VarChar(255)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  refreshTokens RefreshToken[]
-  memberships   UserHospital[]
-  staffProfiles StaffProfile[]
-  doctorProfiles DoctorProfile[]
-  createdPatients Patient[] @relation("PatientCreatedBy")
-  updatedPatients Patient[] @relation("PatientUpdatedBy")
+  refreshTokens            RefreshToken[]
+  memberships              UserHospital[]
+  staffProfiles            StaffProfile[]
+  doctorProfiles           DoctorProfile[]
+  createdPatients          Patient[]         @relation("PatientCreatedBy")
+  updatedPatients          Patient[]         @relation("PatientUpdatedBy")
   verifiedPatientDocuments PatientDocument[] @relation("PatientDocumentVerifiedBy")
-  cancelledAppointments Appointment[] @relation("AppointmentCancelledBy")
-  createdMedicalRecords MedicalRecord[] @relation("MedicalRecordCreatedBy")
-  createdPrescriptions Prescription[] @relation("PrescriptionCreatedBy")
-  cancelledPrescriptions Prescription[] @relation("PrescriptionCancelledBy")
-  deletedPrescriptions Prescription[] @relation("PrescriptionDeletedBy")
+  cancelledAppointments    Appointment[]     @relation("AppointmentCancelledBy")
+  createdMedicalRecords    MedicalRecord[]   @relation("MedicalRecordCreatedBy")
+  createdPrescriptions     Prescription[]    @relation("PrescriptionCreatedBy")
+  cancelledPrescriptions   Prescription[]    @relation("PrescriptionCancelledBy")
+  deletedPrescriptions     Prescription[]    @relation("PrescriptionDeletedBy")
+  createdLabTests          LabTest[]         @relation("LabTestCreatedBy")
+  updatedLabTests          LabTest[]         @relation("LabTestUpdatedBy")
+  deletedLabTests          LabTest[]         @relation("LabTestDeletedBy")
+  createdLabOrders         LabOrder[]        @relation("LabOrderCreatedBy")
+  updatedLabOrders         LabOrder[]        @relation("LabOrderUpdatedBy")
+  cancelledLabOrders       LabOrder[]        @relation("LabOrderCancelledBy")
+  deletedLabOrders         LabOrder[]        @relation("LabOrderDeletedBy")
+  sampleCollectedLabItems  LabOrderItem[]    @relation("LabOrderItemSampleCollectedBy")
+  sampleReceivedLabItems   LabOrderItem[]    @relation("LabOrderItemSampleReceivedBy")
+  updatedLabOrderItems     LabOrderItem[]    @relation("LabOrderItemUpdatedBy")
+  cancelledLabOrderItems   LabOrderItem[]    @relation("LabOrderItemCancelledBy")
+  enteredLabResults        LabResult[]       @relation("LabResultEnteredBy")
+  updatedLabResults        LabResult[]       @relation("LabResultUpdatedBy")
+  verifiedLabResults       LabResult[]       @relation("LabResultVerifiedBy")
+  deletedLabResults        LabResult[]       @relation("LabResultDeletedBy")
 
   @@index([status])
   @@index([deletedAt])
@@ -84,20 +132,22 @@ model Hospital {
   updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  memberships UserHospital[]
-  masters     CommonMaster[]
-  taxes       Tax[]
-  departments Department[]
-  specializations Specialization[]
-  staffProfiles StaffProfile[]
-  doctorProfiles DoctorProfile[]
-  patients Patient[]
+  memberships      UserHospital[]
+  masters          CommonMaster[]
+  taxes            Tax[]
+  departments      Department[]
+  specializations  Specialization[]
+  staffProfiles    StaffProfile[]
+  doctorProfiles   DoctorProfile[]
+  patients         Patient[]
   patientDocuments PatientDocument[]
-  appointments Appointment[]
-  encounters Encounter[]
-  medicalRecords MedicalRecord[]
-  prescriptions Prescription[]
-  numberSequences NumberSequence[]
+  appointments     Appointment[]
+  encounters       Encounter[]
+  medicalRecords   MedicalRecord[]
+  prescriptions    Prescription[]
+  numberSequences  NumberSequence[]
+  labTests         LabTest[]
+  labOrders        LabOrder[]
 
   @@index([status])
   @@index([deletedAt])
@@ -164,7 +214,8 @@ model Department {
   specializations Specialization[]
   staffProfiles   StaffProfile[]
   doctorProfiles  DoctorProfile[]  @relation("DoctorDepartment")
-  appointments     Appointment[]
+  appointments    Appointment[]
+  labTests        LabTest[]
 
   @@unique([hospitalId, deptCode])
   @@unique([hospitalId, name])
@@ -237,18 +288,19 @@ model DoctorProfile {
   updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  hospital         Hospital               @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
-  user             User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
-  department       Department             @relation("DoctorDepartment", fields: [departmentId], references: [id], onDelete: Restrict)
-  headedDepartments Department[]          @relation("DepartmentHeadDoctor")
-  degrees          DoctorDegree[]
-  specializations  DoctorSpecialization[]
-  availability     DoctorAvailability[]
-  leaves           DoctorLeave[]
-  appointments     Appointment[]
-  encounters       Encounter[]
-  medicalRecords   MedicalRecord[]
+  hospital          Hospital               @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  user              User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department        Department             @relation("DoctorDepartment", fields: [departmentId], references: [id], onDelete: Restrict)
+  headedDepartments Department[]           @relation("DepartmentHeadDoctor")
+  degrees           DoctorDegree[]
+  specializations   DoctorSpecialization[]
+  availability      DoctorAvailability[]
+  leaves            DoctorLeave[]
+  appointments      Appointment[]
+  encounters        Encounter[]
+  medicalRecords    MedicalRecord[]
   prescriptions     Prescription[]
+  labOrders         LabOrder[]
 
   @@unique([hospitalId, email])
   @@unique([hospitalId, doctorCode])
@@ -285,13 +337,13 @@ model DoctorSpecialization {
 }
 
 model DoctorAvailability {
-  id          String   @id @default(uuid()) @db.Uuid
-  doctorId    String   @map("doctor_id") @db.Uuid
-  dayOfWeek   Int      @map("day_of_week")
-  startTime   String   @map("start_time") @db.VarChar(8)
-  endTime     String   @map("end_time") @db.VarChar(8)
-  slotMinutes Int      @default(15) @map("slot_minutes")
-  active      Boolean  @default(true)
+  id          String  @id @default(uuid()) @db.Uuid
+  doctorId    String  @map("doctor_id") @db.Uuid
+  dayOfWeek   Int     @map("day_of_week")
+  startTime   String  @map("start_time") @db.VarChar(8)
+  endTime     String  @map("end_time") @db.VarChar(8)
+  slotMinutes Int     @default(15) @map("slot_minutes")
+  active      Boolean @default(true)
 
   doctor DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
@@ -336,14 +388,15 @@ model Patient {
   createdBy        String?   @map("created_by") @db.Uuid
   updatedBy        String?   @map("updated_by") @db.Uuid
 
-  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
-  creator  User?    @relation("PatientCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
-  updater  User?    @relation("PatientUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
-  documents PatientDocument[]
-  appointments Appointment[]
-  encounters Encounter[]
+  hospital       Hospital          @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  creator        User?             @relation("PatientCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+  updater        User?             @relation("PatientUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
+  documents      PatientDocument[]
+  appointments   Appointment[]
+  encounters     Encounter[]
   medicalRecords MedicalRecord[]
-  prescriptions Prescription[]
+  prescriptions  Prescription[]
+  labOrders      LabOrder[]
 
   @@unique([hospitalId, patientId])
   @@index([hospitalId, phone])
@@ -430,12 +483,13 @@ model Encounter {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  hospital       Hospital       @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
-  patient        Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
-  doctor         DoctorProfile? @relation(fields: [doctorId], references: [id], onDelete: SetNull)
-  appointment    Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  hospital       Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  patient        Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor         DoctorProfile?  @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  appointment    Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
   medicalRecords MedicalRecord[]
   prescriptions  Prescription[]
+  labOrders      LabOrder[]
 
   @@unique([hospitalId, encounterNumber])
   @@index([hospitalId, patientId])
@@ -466,14 +520,14 @@ model MedicalRecord {
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  hospital     Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
-  patient      Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
-  doctor       DoctorProfile   @relation(fields: [doctorId], references: [id], onDelete: Restrict)
-  appointment  Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
-  encounter    Encounter?      @relation(fields: [encounterId], references: [id], onDelete: SetNull)
-  creator      User            @relation("MedicalRecordCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
-  parentRecord MedicalRecord?  @relation("MedicalRecordAmendments", fields: [parentRecordId], references: [id], onDelete: Restrict)
-  amendments   MedicalRecord[] @relation("MedicalRecordAmendments")
+  hospital      Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  patient       Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor        DoctorProfile   @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  appointment   Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  encounter     Encounter?      @relation(fields: [encounterId], references: [id], onDelete: SetNull)
+  creator       User            @relation("MedicalRecordCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  parentRecord  MedicalRecord?  @relation("MedicalRecordAmendments", fields: [parentRecordId], references: [id], onDelete: Restrict)
+  amendments    MedicalRecord[] @relation("MedicalRecordAmendments")
   prescriptions Prescription[]
 
   @@index([hospitalId, patientId])
@@ -546,10 +600,183 @@ model PrescriptionItem {
 
   prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
 
+  @@unique([prescriptionId, lineNumber])
   @@index([prescriptionId])
   @@index([medicineName])
-  @@unique([prescriptionId, lineNumber])
   @@map("prescription_items")
+}
+
+model LabTest {
+  id              String          @id @default(uuid()) @db.Uuid
+  hospitalId      String          @map("hospital_id") @db.Uuid
+  testCode        String          @map("test_code") @db.VarChar(60)
+  name            String          @db.VarChar(200)
+  categoryCode    LabTestCategory @map("category_code")
+  description     String?
+  price           Decimal         @db.Decimal(12, 2)
+  durationMinutes Int?            @map("duration_minutes")
+  preparation     String?
+  departmentId    String?         @map("department_id") @db.Uuid
+  active          Boolean         @default(true)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  createdBy       String          @map("created_by") @db.Uuid
+  updatedBy       String?         @map("updated_by") @db.Uuid
+  deletedBy       String?         @map("deleted_by") @db.Uuid
+  version         Int             @default(1)
+
+  hospital   Hospital       @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  department Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  creator    User           @relation("LabTestCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater    User?          @relation("LabTestUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
+  deleter    User?          @relation("LabTestDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
+  orderItems LabOrderItem[]
+
+  @@unique([hospitalId, testCode])
+  @@index([hospitalId])
+  @@index([hospitalId, name])
+  @@index([hospitalId, categoryCode])
+  @@index([hospitalId, active])
+  @@index([departmentId])
+  @@index([deletedAt])
+  @@map("lab_tests")
+}
+
+model LabOrder {
+  id                 String         @id @default(uuid()) @db.Uuid
+  hospitalId         String         @map("hospital_id") @db.Uuid
+  orderNumber        String         @map("order_number") @db.VarChar(60)
+  patientId          String         @map("patient_id") @db.Uuid
+  doctorId           String?        @map("doctor_id") @db.Uuid
+  encounterId        String?        @map("encounter_id") @db.Uuid
+  status             LabOrderStatus @default(ORDERED)
+  sourceType         String?        @map("source_type") @db.VarChar(40)
+  sourceReference    String?        @map("source_reference") @db.VarChar(120)
+  priority           LabPriority    @default(ROUTINE)
+  orderDate          DateTime       @default(now()) @map("order_date") @db.Timestamptz(6)
+  scheduledAt        DateTime?      @map("scheduled_at") @db.Timestamptz(6)
+  sampleCollectedAt  DateTime?      @map("sample_collected_at") @db.Timestamptz(6)
+  sampleReceivedAt   DateTime?      @map("sample_received_at") @db.Timestamptz(6)
+  testingStartedAt   DateTime?      @map("testing_started_at") @db.Timestamptz(6)
+  completedAt        DateTime?      @map("completed_at") @db.Timestamptz(6)
+  publishedAt        DateTime?      @map("published_at") @db.Timestamptz(6)
+  notes              String?
+  cancellationReason String?        @map("cancellation_reason")
+  cancelledAt        DateTime?      @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy        String?        @map("cancelled_by") @db.Uuid
+  createdBy          String         @map("created_by") @db.Uuid
+  updatedBy          String?        @map("updated_by") @db.Uuid
+  deletedBy          String?        @map("deleted_by") @db.Uuid
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt          DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  version            Int            @default(1)
+
+  hospital  Hospital       @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  patient   Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor    DoctorProfile? @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  encounter Encounter?     @relation(fields: [encounterId], references: [id], onDelete: SetNull)
+  creator   User           @relation("LabOrderCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater   User?          @relation("LabOrderUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
+  canceller User?          @relation("LabOrderCancelledBy", fields: [cancelledBy], references: [id], onDelete: SetNull)
+  deleter   User?          @relation("LabOrderDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
+  items     LabOrderItem[]
+
+  @@unique([hospitalId, orderNumber])
+  @@index([hospitalId])
+  @@index([hospitalId, patientId, orderDate])
+  @@index([hospitalId, patientId, status])
+  @@index([hospitalId, doctorId, orderDate])
+  @@index([hospitalId, doctorId, status])
+  @@index([hospitalId, status, orderDate])
+  @@index([hospitalId, priority])
+  @@index([hospitalId, orderDate])
+  @@index([hospitalId, scheduledAt])
+  @@index([hospitalId, completedAt])
+  @@index([hospitalId, cancelledAt])
+  @@index([encounterId])
+  @@index([deletedAt])
+  @@map("lab_orders")
+}
+
+model LabOrderItem {
+  id                 String             @id @default(uuid()) @db.Uuid
+  labOrderId         String             @map("lab_order_id") @db.Uuid
+  labTestId          String             @map("lab_test_id") @db.Uuid
+  lineNumber         Int                @map("line_number")
+  status             LabOrderItemStatus @default(ORDERED)
+  priceSnapshot      Decimal            @map("price_snapshot") @db.Decimal(12, 2)
+  testCodeSnapshot   String             @map("test_code_snapshot") @db.VarChar(60)
+  testNameSnapshot   String             @map("test_name_snapshot") @db.VarChar(200)
+  categorySnapshot   LabTestCategory    @map("category_snapshot")
+  sampleRequired     Boolean            @default(true) @map("sample_required")
+  sampleCollectedAt  DateTime?          @map("sample_collected_at") @db.Timestamptz(6)
+  sampleCollectedById String?           @map("sample_collected_by") @db.Uuid
+  sampleReceivedAt   DateTime?          @map("sample_received_at") @db.Timestamptz(6)
+  sampleReceivedById String?            @map("sample_received_by") @db.Uuid
+  testingStartedAt   DateTime?          @map("testing_started_at") @db.Timestamptz(6)
+  completedAt        DateTime?          @map("completed_at") @db.Timestamptz(6)
+  cancellationReason String?            @map("cancellation_reason")
+  cancelledAt        DateTime?          @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy        String?            @map("cancelled_by") @db.Uuid
+  updatedBy          String?            @map("updated_by") @db.Uuid
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version            Int                @default(1)
+
+  labOrder  LabOrder   @relation(fields: [labOrderId], references: [id], onDelete: Cascade)
+  labTest   LabTest    @relation(fields: [labTestId], references: [id], onDelete: Restrict)
+  collector User?      @relation("LabOrderItemSampleCollectedBy", fields: [sampleCollectedById], references: [id], onDelete: SetNull)
+  receiver  User?      @relation("LabOrderItemSampleReceivedBy", fields: [sampleReceivedById], references: [id], onDelete: SetNull)
+  updater   User?      @relation("LabOrderItemUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
+  canceller User?      @relation("LabOrderItemCancelledBy", fields: [cancelledBy], references: [id], onDelete: SetNull)
+  result    LabResult?
+
+  @@unique([labOrderId, lineNumber])
+  @@unique([labOrderId, labTestId])
+  @@index([labOrderId])
+  @@index([labTestId])
+  @@index([status])
+  @@index([labOrderId, status])
+  @@index([completedAt])
+  @@index([cancelledAt])
+  @@map("lab_order_items")
+}
+
+model LabResult {
+  id                String    @id @default(uuid()) @db.Uuid
+  labOrderItemId    String    @unique @map("lab_order_item_id") @db.Uuid
+  resultText        String?   @map("result_text")
+  resultJson        Json?     @map("result_json")
+  abnormalFlag      Boolean   @default(false) @map("abnormal_flag")
+  referenceRange    String?   @map("reference_range") @db.VarChar(120)
+  unit              String?   @db.VarChar(60)
+  interpretation    String?
+  fileId            String?   @map("file_id") @db.Uuid
+  enteredBy         String    @map("entered_by") @db.Uuid
+  updatedBy         String?   @map("updated_by") @db.Uuid
+  verifiedBy        String?   @map("verified_by") @db.Uuid
+  verifiedAt        DateTime? @map("verified_at") @db.Timestamptz(6)
+  verificationNotes String?   @map("verification_notes")
+  publishedAt       DateTime? @map("published_at") @db.Timestamptz(6)
+  deletedBy         String?   @map("deleted_by") @db.Uuid
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version           Int       @default(1)
+
+  labOrderItem LabOrderItem @relation(fields: [labOrderItemId], references: [id], onDelete: Restrict)
+  entrant      User         @relation("LabResultEnteredBy", fields: [enteredBy], references: [id], onDelete: Restrict)
+  updater      User?        @relation("LabResultUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
+  verifier     User?        @relation("LabResultVerifiedBy", fields: [verifiedBy], references: [id], onDelete: SetNull)
+  deleter      User?        @relation("LabResultDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
+
+  @@index([verifiedAt])
+  @@index([publishedAt])
+  @@index([abnormalFlag])
+  @@index([deletedAt])
+  @@map("lab_results")
 }
 
 model NumberSequence {
@@ -584,10 +811,10 @@ model Role {
 }
 
 model Permission {
-  id          String @id @default(uuid()) @db.Uuid
-  code        String @unique @db.VarChar(100)
-  module      String @db.VarChar(60)
-  action      String @db.VarChar(40)
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique @db.VarChar(100)
+  module      String  @db.VarChar(60)
+  action      String  @db.VarChar(40)
   description String?
 
   roles RolePermission[]

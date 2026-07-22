@@ -1,0 +1,9 @@
+export { default as LabTestCatalogPage } from './LabTestCatalogPage';
+export { default as LabTestCreatePage } from './LabTestCreatePage';
+export { default as LabTestEditPage } from './LabTestEditPage';
+export { default as LabOrdersPage } from './LabOrdersPage';
+export { default as LabOrderCreatePage } from './LabOrderCreatePage';
+export { default as LabOrderDetailsPage } from './LabOrderDetailsPage';
+export { default as PatientLabHistoryPage } from './PatientLabHistoryPage';
+export { default as ResultEntryPage } from './ResultEntryPage';
+export { default as ResultVerificationPage } from './ResultVerificationPage';

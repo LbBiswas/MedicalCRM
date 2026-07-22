@@ -1,6 +1,17 @@
 import type { PrescriptionSearchParams } from '../types/api';
 
+export const createFeatureQueryKeys = <const TFeature extends string>(feature: TFeature) => ({
+  all: [feature] as const,
+  lists: () => [feature, 'list'] as const,
+  list: (filters: Record<string, unknown> = {}) => [feature, 'list', filters] as const,
+  details: () => [feature, 'detail'] as const,
+  detail: (id: string) => [feature, 'detail', id] as const,
+});
+
 export const queryKeys = {
+  features: {
+    create: createFeatureQueryKeys,
+  },
   prescriptions: {
     all: ['prescriptions'] as const,
     lists: () => [...queryKeys.prescriptions.all, 'list'] as const,

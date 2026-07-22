@@ -1133,6 +1133,271 @@ export const openApiDocument = {
           "500": { description: "Unexpected server error" }
         }
       }
+    },
+    "/lab-tests/search": {
+      post: {
+        summary: "Search lab tests",
+        description: "Permission required: lab_tests.read. Foundation endpoint uses tenant hospital context.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { example: { page: 0, size: 20 } } } },
+        responses: {
+          "200": { description: "Lab tests loaded" },
+          "400": { description: "Invalid request" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/lab-tests/{id}": {
+      get: {
+        summary: "Get lab test",
+        description: "Permission required: lab_tests.read.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Lab test loaded" }, "404": { description: "Lab test not found" } }
+      },
+      put: {
+        summary: "Update lab test",
+        description: "Permission required: lab_tests.update. Workflow body requires expectedVersion.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { expectedVersion: 1, name: "CBC" } } } },
+        responses: { "200": { description: "Lab test updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-tests": {
+      post: {
+        summary: "Create lab test",
+        description: "Permission required: lab_tests.create.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { testCode: "CBC", name: "Complete Blood Count", categoryCode: "BLOOD", price: 250 }
+            }
+          }
+        },
+        responses: { "201": { description: "Lab test created" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-tests/{id}/activate": {
+      patch: {
+        summary: "Activate lab test",
+        description: "Permission required: lab_tests.update.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { expectedVersion: 1 } } } },
+        responses: { "200": { description: "Lab test activated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-tests/{id}/deactivate": {
+      patch: {
+        summary: "Deactivate lab test",
+        description: "Permission required: lab_tests.update.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { expectedVersion: 1 } } } },
+        responses: { "200": { description: "Lab test deactivated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-orders/search": {
+      post: {
+        summary: "Search lab orders",
+        description: "Permission required: lab_orders.read. List responses avoid result payload PHI.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { example: { page: 0, size: 20 } } } },
+        responses: { "200": { description: "Lab orders loaded" } }
+      }
+    },
+    "/lab-orders/{id}": {
+      get: {
+        summary: "Get lab order",
+        description: "Permission required: lab_orders.read.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Lab order loaded" }, "404": { description: "Lab order not found" } }
+      }
+    },
+    "/lab-orders": {
+      post: {
+        summary: "Create lab order",
+        description: "Permission required: lab_orders.create. Workflow implemented in Sprint 5B.3.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { patientId: "uuid", priority: "ROUTINE", items: [{ labTestId: "uuid", lineNumber: 1 }] }
+            }
+          }
+        },
+        responses: { "201": { description: "Lab order created" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-orders/{id}/status": {
+      patch: {
+        summary: "Update lab order status",
+        description: "Permission required: lab_orders.update_status.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { status: "SAMPLE_COLLECTED", expectedVersion: 1 } } } },
+        responses: { "200": { description: "Lab order status updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-orders/{id}/cancel": {
+      post: {
+        summary: "Cancel lab order",
+        description: "Permission required: lab_orders.cancel.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { cancellationReason: "Duplicate order", expectedVersion: 1 } } } },
+        responses: { "200": { description: "Lab order cancelled" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-order-items/{id}": {
+      get: {
+        summary: "Get lab order item",
+        description: "Permission required: lab_orders.read.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Lab order item loaded" }, "404": { description: "Lab order item not found" } }
+      }
+    },
+    "/lab-order-items/{id}/status": {
+      patch: {
+        summary: "Update lab order item status",
+        description: "Permission required: lab_orders.update_status.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { status: "SAMPLE_RECEIVED", expectedVersion: 1 } } } },
+        responses: { "200": { description: "Lab order item status updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-order-items/{id}/results": {
+      post: {
+        summary: "Enter lab result",
+        description: "Permission required: lab_results.create.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { resultText: "Normal", abnormalFlag: false } } } },
+        responses: { "201": { description: "Lab result entered" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-results/{id}": {
+      get: {
+        summary: "Get lab result",
+        description: "Permission required: lab_results.read.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Lab result loaded" }, "404": { description: "Lab result not found" } }
+      },
+      put: {
+        summary: "Update lab result",
+        description: "Permission required: lab_results.update.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { resultText: "Normal", expectedVersion: 1 } } } },
+        responses: { "200": { description: "Lab result updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/lab-results/{id}/verify": {
+      post: {
+        summary: "Verify lab result",
+        description: "Permission required: lab_results.verify.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: { required: true, content: { "application/json": { example: { verificationNotes: "Reviewed", expectedVersion: 1 } } } },
+        responses: { "200": { description: "Lab result verified" }, "501": { description: "Implemented in Sprint 5B.3" } }
+      }
+    },
+    "/patients/{patientId}/lab-results": {
+      get: {
+        summary: "Get patient lab history",
+        description:
+          "Permission required: lab_results.read. Returns only verified and published lab results for the tenant-scoped patient. Response intentionally excludes audit actor ids, verification notes, deleted fields, and version.",
+        tags: ["Laboratory"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "patientId", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date-time" } },
+          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date-time" } },
+          { name: "categoryCode", in: "query", required: false, schema: { type: "string", enum: ["BLOOD", "URINE", "IMAGING", "CARDIAC", "NEUROLOGICAL", "OTHER"] } },
+          { name: "doctorId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          { name: "abnormalFlag", in: "query", required: false, schema: { type: "boolean" } },
+          { name: "sortBy", in: "query", required: false, schema: { type: "string", enum: ["verifiedAt", "publishedAt", "orderDate", "testName"], default: "verifiedAt" } },
+          { name: "sortDirection", in: "query", required: false, schema: { type: "string", enum: ["asc", "desc"], default: "desc" } },
+          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
+          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+        ],
+        responses: {
+          "200": {
+            description: "Patient lab history loaded",
+            content: {
+              "application/json": {
+                example: {
+                  success: true,
+                  message: "Patient lab history loaded",
+                  data: {
+                    content: [
+                      {
+                        resultId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+                        labOrderId: "99999999-9999-4999-8999-999999999999",
+                        labOrderItemId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                        orderNumber: "LAB2026000001",
+                        orderDate: "2026-07-20T09:00:00.000Z",
+                        testName: "Complete Blood Count",
+                        testCode: "CBC",
+                        category: "BLOOD",
+                        doctor: {
+                          id: "77777777-7777-4777-8777-777777777777",
+                          doctorCode: "DOC001",
+                          firstName: "Doc",
+                          lastName: "One"
+                        },
+                        verifiedAt: "2026-07-20T12:00:00.000Z",
+                        publishedAt: "2026-07-20T12:05:00.000Z",
+                        resultText: "Normal",
+                        resultJson: null,
+                        unit: "g/dL",
+                        referenceRange: "13-17",
+                        interpretation: "Within normal limits",
+                        abnormalFlag: false
+                      }
+                    ],
+                    page: 0,
+                    size: 20,
+                    totalElements: 1,
+                    totalPages: 1
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid patient id, query filter, pagination, sort, or date range" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient not found" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
     }
   },
   components: {

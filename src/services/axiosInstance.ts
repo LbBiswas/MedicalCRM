@@ -1,7 +1,12 @@
-import axios from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { API_BASE_URL, API_BASE_URLN } from "./config";
 import { getCurrentHospitalId } from "../utils/hospitalManager";
 import { refreshTokenRequest } from "./auth";
+import { normalizeApiError } from "./apiError";
+
+type RetriableRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+};
 
 // Main API instance
 const axiosInstance = axios.create({
@@ -14,15 +19,13 @@ const axiosInstanceN = axios.create({
 });
 
 // Request Interceptor (shared)
-const requestInterceptor = async (config) => {
+const requestInterceptor = async (config: InternalAxiosRequestConfig) => {
   const token = localStorage.getItem('authToken');
   if (token) {
-    config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${token}`;
   }
   const hospitalId = getCurrentHospitalId();
   if (hospitalId) {
-    config.headers = config.headers || {};
     config.headers['X-Hospital-Id'] = hospitalId;
   }
   return config;
@@ -54,8 +57,8 @@ const refreshAccessToken = async (): Promise<string | null> => {
   return nextAccessToken;
 };
 
-const responseInterceptor = async (error) => {
-  const originalRequest = error.config;
+const responseInterceptor = async (error: AxiosError) => {
+  const originalRequest = error.config as RetriableRequestConfig | undefined;
   if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
     originalRequest._retry = true;
     try {
@@ -63,7 +66,6 @@ const responseInterceptor = async (error) => {
       const nextToken = await refreshPromise;
       refreshPromise = null;
       if (nextToken) {
-        originalRequest.headers = originalRequest.headers || {};
         originalRequest.headers.Authorization = `Bearer ${nextToken}`;
         return axiosInstance(originalRequest);
       }
@@ -72,7 +74,7 @@ const responseInterceptor = async (error) => {
       clearAuthState();
     }
   }
-  return Promise.reject(error);
+  return Promise.reject(normalizeApiError(error));
 };
 axiosInstance.interceptors.response.use((response) => response, responseInterceptor);
 axiosInstanceN.interceptors.response.use((response) => response, responseInterceptor);

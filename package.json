@@ -8,6 +8,7 @@
     "dev:server": "node server/server.cjs",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test src/__tests__/foundation.test.mjs",
     "preview": "vite preview",
     "start:server": "node server/server.cjs"
   },
@@ -20,7 +21,8 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.62.0",
     "react-router-dom": "^7.18.1",
-    "react-toastify": "^11.0.5"
+    "react-toastify": "^11.0.5",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",
