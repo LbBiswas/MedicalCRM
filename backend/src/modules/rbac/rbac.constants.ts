@@ -38,6 +38,7 @@ export const PERMISSIONS = {
   SPECIALIZATIONS_READ: "specializations.read",
   SPECIALIZATIONS_CREATE: "specializations.create",
   SPECIALIZATIONS_UPDATE: "specializations.update",
+  SPECIALIZATIONS_DELETE: "specializations.delete",
   STAFF_READ: "staff.read",
   STAFF_CREATE: "staff.create",
   STAFF_UPDATE: "staff.update",

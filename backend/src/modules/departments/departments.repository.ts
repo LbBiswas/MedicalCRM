@@ -8,7 +8,10 @@ export class DepartmentsRepository {
     readonly active?: boolean;
     readonly skip: number;
     readonly take: number;
+    readonly sortBy?: "name" | "deptCode" | "code" | "createdAt";
+    readonly sortDirection?: "asc" | "desc";
   }) {
+    const orderField = input.sortBy === "code" ? "deptCode" : (input.sortBy ?? "name");
     const where: Prisma.DepartmentWhereInput = {
       hospitalId: input.hospitalId,
       deletedAt: null,
@@ -27,7 +30,7 @@ export class DepartmentsRepository {
         where,
         skip: input.skip,
         take: input.take,
-        orderBy: { name: "asc" }
+        orderBy: { [orderField]: input.sortDirection ?? "asc" }
       }),
       prisma.department.count({ where })
     ]);
@@ -45,17 +48,29 @@ export class DepartmentsRepository {
     return prisma.department.findFirst({ where: { id, hospitalId, deletedAt: null } });
   }
 
+  public findByCode(hospitalId: string, deptCode: string) {
+    return prisma.department.findFirst({ where: { hospitalId, deptCode, deletedAt: null } });
+  }
+
+  public findByName(hospitalId: string, name: string) {
+    return prisma.department.findFirst({ where: { hospitalId, name, deletedAt: null } });
+  }
+
+  public countDoctorReferences(hospitalId: string, id: string) {
+    return prisma.doctorProfile.count({ where: { hospitalId, departmentId: id, deletedAt: null } });
+  }
+
   public create(data: Prisma.DepartmentCreateInput) {
     return prisma.department.create({ data });
   }
 
-  public update(id: string, data: Prisma.DepartmentUpdateInput) {
-    return prisma.department.update({ where: { id }, data });
+  public update(hospitalId: string, id: string, data: Prisma.DepartmentUpdateInput) {
+    return prisma.department.update({ where: { id, hospitalId }, data });
   }
 
-  public softDelete(id: string) {
+  public softDelete(hospitalId: string, id: string) {
     return prisma.department.update({
-      where: { id },
+      where: { id, hospitalId },
       data: { deletedAt: new Date(), active: false }
     });
   }

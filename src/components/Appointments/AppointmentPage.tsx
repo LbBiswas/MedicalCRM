@@ -196,11 +196,11 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
       
       const response = await getAppointmentByYearMonth(hospitalId, year, monthNum + 1);
       
-      if (response && response.data) {
+      if (Array.isArray(response)) {
         const counts: Record<string, number> = {};
         const statusCounts: Record<string, Record<string, number>> = {};
        
-        response.data.forEach((dayData: any) => {
+        response.forEach((dayData: any) => {
           const date = dayData.date;
           let totalCount = 0;
           

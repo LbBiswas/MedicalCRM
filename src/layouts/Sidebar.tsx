@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Activity, Building2, Calendar, ClipboardList, FileText, Home, TestTube2, User, Users } from 'lucide-react';
+import { Activity, Building2, Calendar, ClipboardList, FileText, Home, Stethoscope, TestTube2, User, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { hasAnyPermission } from '../utils/permissions';
@@ -36,6 +36,7 @@ const navigationItems: readonly NavigationItem[] = [
     permissions: [LABORATORY_PERMISSIONS.LAB_ORDERS_READ],
   },
   { id: 'departments', label: 'Departments', icon: Building2, path: '/departments', permissions: ['departments.read'] },
+  { id: 'specializations', label: 'Doctor Specializations', icon: Stethoscope, path: '/specializations', permissions: ['specializations.read'] },
   { id: 'about', label: 'About Us', icon: Building2, path: '/about' },
 ];
 

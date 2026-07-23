@@ -1,10 +1,11 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Save, User, Loader2, ChevronDown, Check, Plus, Minus, Calendar } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
-import { Doctor } from '../../types';
-import { createDoctor, updateDoctor, getDepartmentByHospitalId, getSpecialization } from '../../services/api';
+import type { Doctor } from '../../types';
+import type { DepartmentDto, DoctorDto, SpecializationDto } from '../../types/api';
+import { createDoctor, updateDoctor, searchDepartments, searchSpecializations } from '../../services/api';
 import { getCurrentHospitalId } from '../../utils/hospitalManager';
 
 interface DoctorFormData {
@@ -26,58 +27,53 @@ interface DoctorFormData {
   }[];
 }
 
-interface DepartmentData {
-  deptId: string;
-  hospitalId: string;
-  name: string;
-  description: string;
-  location: string;
-  phone: string;
-  headDoctorId: string | null;
-}
+type DoctorFormDoctor = Partial<Doctor> & Partial<DoctorDto>;
 
-interface DepartmentResponse {
-  message: string;
-  success: boolean;
-  data: DepartmentData[];
-}
-
-interface SpecializationData {
-  id: string;
-  hospitalId: string;
-  speciality: string;
-  departmentDTO: {
+type SpecializationOption = SpecializationDto & {
+  departmentDTO?: {
     id: string;
-    hospitalId: string;
     name: string;
-    description: string;
-    location: string;
-    phone: string;
     active: boolean;
-  };
-}
+  } | null;
+};
 
-interface SpecializationResponse {
-  message: string;
-  success: boolean;
-  data: {
-    content: SpecializationData[];
-    page: number;
-    size: number;
-    totalElements: number;
-    totalPages: number;
-    first: boolean;
-    last: boolean;
-    hasNext: boolean;
-    hasPrevious: boolean;
+type DoctorPayload = {
+  hospitalId: string;
+  departmentId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  experienceYears: number;
+  consultationCharge: number;
+  degrees: DoctorFormData['degrees'];
+  specializationIds: string[];
+  active: boolean;
+};
+
+type ApiErrorLike = {
+  readonly response?: {
+    readonly data?: {
+      readonly message?: string;
+      readonly error?: string;
+    };
   };
-}
+  readonly message?: string;
+};
 
 interface DoctorFormProps {
-  doctor?: Doctor;
+  doctor?: DoctorFormDoctor;
   onSave: (doctor: Partial<Doctor>) => void;
   onCancel: () => void;
 }
+
+const getSpecializationLabel = (specialization: Pick<SpecializationDto, 'speciality' | 'name' | 'nameSpecialization' | 'nameSpecilization'>): string =>
+  specialization.speciality || specialization.name || specialization.nameSpecialization || specialization.nameSpecilization || 'Unnamed Specialization';
+
+const getErrorMessage = (error: unknown, fallback: string): string => {
+  const apiError = error as ApiErrorLike;
+  return apiError.response?.data?.message ?? apiError.response?.data?.error ?? apiError.message ?? fallback;
+};
 
 export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps) {
   const queryClient = useQueryClient();
@@ -85,6 +81,12 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [hospitalCode, setHospitalCode] = useState<string>('');
   const [openYearPicker, setOpenYearPicker] = useState<number | null>(null);
+
+  const doctorDepartmentId =
+    typeof doctor?.department === 'object'
+      ? doctor.department.id
+      : doctor?.departmentId || doctor?.departmentDTO?.id || (typeof doctor?.department === 'string' ? doctor.department : '');
+  const doctorExperience = doctor?.experienceYears ?? doctor?.experience ?? 0;
 
   const [degrees, setDegrees] = useState<{
     degreeName: string;
@@ -109,9 +111,6 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     }
   }, [doctor]);
 
-  const page = 0;
-  const size = 1000;
-  
   useEffect(() => {
     const code = getCurrentHospitalId() || '';
     setHospitalCode(code);
@@ -126,38 +125,27 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       }
     };
 
-    // Cast to any to handle TypeScript event listener typing
-    window.addEventListener('hospitalChange', handleHospitalChange as any);
+    window.addEventListener('hospitalChange', handleHospitalChange as EventListener);
     
     return () => {
-      window.removeEventListener('hospitalChange', handleHospitalChange as any);
+      window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
     };
   }, [hospitalCode]);
-
-  const queryBody = {
-    page,
-    size,
-    hospitalId: hospitalCode,
-  };
 
   const {
     data: departmentData,
     isLoading: departmentLoading,
-    isError: departmentError
-  } = useQuery<DepartmentResponse>({
-    queryKey: ['departments', hospitalCode],
-    queryFn: () => getDepartmentByHospitalId(hospitalCode),
-    staleTime: 1000 * 60,
-    enabled: !!hospitalCode,
-  });
-
-  const {
-    data: specializationData,
-    isLoading: specializationLoading,
-    isError: specializationError
-  } = useQuery<SpecializationResponse>({
-    queryKey: ['specializations', hospitalCode],
-    queryFn: () => getSpecialization(queryBody),
+    isError: departmentError,
+    refetch: refetchDepartments
+  } = useQuery({
+    queryKey: ['departments', 'mdm', 'doctor-form', hospitalCode],
+    queryFn: () => searchDepartments({
+      status: 'ACTIVE',
+      page: 0,
+      size: 100,
+      sortBy: 'name',
+      sortDirection: 'asc'
+    }),
     staleTime: 1000 * 60,
     enabled: !!hospitalCode,
   });
@@ -195,8 +183,8 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       phone: doctor?.phone || '',
       specializations: doctor?.specializations?.map(spec => spec.id) || [],
       licenseNumber: doctor?.degrees?.[0]?.licenseCode || '',
-      department: typeof doctor?.department === 'object' ? doctor.department.id : doctor?.department || '',
-      experience: doctor?.experience || 0,
+      department: doctorDepartmentId,
+      experience: doctorExperience,
       consultationCharge: doctor?.consultationCharge || 0,
       hospitalId: hospitalCode,
       degrees: doctor?.degrees?.length ? doctor.degrees.map(degree => ({
@@ -213,6 +201,66 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     },
     mode: 'onChange'
   });
+
+  const selectedDepartmentId = watch('department');
+  const watchedSpecializations = watch('specializations');
+
+  const activeDepartments = useMemo(() => departmentData?.content ?? [], [departmentData?.content]);
+  const currentDoctorDepartment =
+    doctorDepartmentId && doctor?.departmentDTO && !activeDepartments.some((department) => department.id === doctorDepartmentId)
+      ? ({
+          id: doctor.departmentDTO.id,
+          hospitalId: doctor.hospitalId ?? hospitalCode,
+          deptCode: '',
+          name: doctor.departmentDTO.name,
+          description: null,
+          location: null,
+          phone: null,
+          headDoctorId: null,
+          active: doctor.departmentDTO.active,
+          status: doctor.departmentDTO.active ? 'ACTIVE' : 'INACTIVE'
+        } satisfies DepartmentDto)
+      : null;
+  const departments = useMemo(() => {
+    if (!currentDoctorDepartment) return activeDepartments;
+    return [currentDoctorDepartment, ...activeDepartments.filter((department) => department.id !== currentDoctorDepartment.id)];
+  }, [activeDepartments, currentDoctorDepartment]);
+
+  const {
+    data: specializationData,
+    isLoading: specializationLoading,
+    isError: specializationError,
+    refetch: refetchSpecializations
+  } = useQuery({
+    queryKey: ['specializations', 'mdm', 'doctor-form', selectedDepartmentId],
+    queryFn: () => searchSpecializations({
+      departmentId: selectedDepartmentId,
+      status: 'ACTIVE',
+      page: 0,
+      size: 100,
+      sortBy: 'name',
+      sortDirection: 'asc'
+    }),
+    staleTime: 1000 * 60,
+    enabled: !!selectedDepartmentId,
+  });
+
+  const activeSpecializations = useMemo<SpecializationOption[]>(() => specializationData?.content ?? [], [specializationData?.content]);
+  const currentDoctorSpecializations = useMemo<SpecializationOption[]>(() => {
+    if (!doctor?.specializations?.length) return [];
+    return doctor.specializations
+      .filter((specialization) => !activeSpecializations.some((activeSpecialization) => activeSpecialization.id === specialization.id))
+      .map((specialization) => ({
+        ...specialization,
+        hospitalId: doctor.hospitalId ?? hospitalCode,
+        departmentId: doctorDepartmentId,
+        speciality: getSpecializationLabel(specialization),
+      }));
+  }, [activeSpecializations, doctor?.hospitalId, doctor?.specializations, doctorDepartmentId, hospitalCode]);
+  const specializations = useMemo(
+    () => [...currentDoctorSpecializations, ...activeSpecializations],
+    [activeSpecializations, currentDoctorSpecializations]
+  );
 
   useEffect(() => {
     register('specializations', { 
@@ -231,8 +279,8 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
         phone: doctor.phone || '',
         specializations: doctor.specializations?.map(spec => spec.id) || [],
         licenseNumber: doctor.degrees?.[0]?.licenseCode || '',
-        department: typeof doctor.department === 'object' ? doctor.department.id : doctor.department || '',
-        experience: doctor.experience || 0,
+        department: doctorDepartmentId,
+        experience: doctorExperience,
         consultationCharge: doctor.consultationCharge || 0,
         hospitalId: hospitalCode,
         degrees: doctor.degrees?.length ? doctor.degrees.map(degree => ({
@@ -250,13 +298,10 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       
       reset(formData);
     }
-  }, [doctor, reset, hospitalCode]);
+  }, [doctor, reset, hospitalCode, doctorDepartmentId, doctorExperience]);
 
-  const watchedSpecializations = watch('specializations');
-
- 
   const createDoctorMutation = useMutation({
-    mutationFn: (data: DoctorFormData) => createDoctor(data),
+    mutationFn: (data: DoctorPayload) => createDoctor(data),
     onSuccess: (response) => {
       
     
@@ -265,23 +310,15 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       queryClient.invalidateQueries({ queryKey: ['doctors'] });
       
       setTimeout(() => {
-        onSave(response?.data || response);
+        onSave(response);
       }, 1500); 
     },
-    onError: (error: any) => {
-
-      const errorMessage = error?.response?.data?.message || 
-                          error?.response?.data?.error || 
-                          error?.message || 
-                          'Failed to register doctor. Please try again.';
-      
-      toast.error(errorMessage);
-    },
+    onError: (error: unknown) => toast.error(getErrorMessage(error, 'Failed to register doctor. Please try again.')),
   });
 
   // Update doctor mutation
   const updateDoctorMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: DoctorFormData }) => updateDoctor(id, data),
+    mutationFn: ({ id, data }: { id: string; data: DoctorPayload }) => updateDoctor(id, data),
     onSuccess: (response) => {
       
     
@@ -292,19 +329,21 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       queryClient.invalidateQueries({ queryKey: ['doctor', doctor?.id] });
 
       setTimeout(() => {
-        onSave(response?.data || response);
+        onSave(response);
       }, 1500);
     },
-    onError: (error: any) => {
-
-      const errorMessage = error?.response?.data?.message || 
-                          error?.response?.data?.error || 
-                          error?.message || 
-                          'Failed to update doctor. Please try again.';
-      
-      toast.error(errorMessage);
-    },
+    onError: (error: unknown) => toast.error(getErrorMessage(error, 'Failed to update doctor. Please try again.')),
   });
+
+  const previousDepartmentRef = useRef(selectedDepartmentId);
+
+  useEffect(() => {
+    if (previousDepartmentRef.current && previousDepartmentRef.current !== selectedDepartmentId) {
+      setValue('specializations', [], { shouldDirty: true, shouldValidate: true });
+      setIsSpecializationDropdownOpen(false);
+    }
+    previousDepartmentRef.current = selectedDepartmentId;
+  }, [selectedDepartmentId, setValue]);
 
   const onSubmit = (data: DoctorFormData) => {
     if (!hospitalCode) {
@@ -312,12 +351,17 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       return;
     }
     
-    const payload = {
-      ...data,
+    const payload: DoctorPayload = {
       hospitalId: hospitalCode,
-
-      specializations: Array.isArray(data.specializations) ? data.specializations : [data.specializations].filter(Boolean),
-    
+      departmentId: data.department,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      phone: data.phone,
+      experienceYears: Number(data.experience) || 0,
+      consultationCharge: Number(data.consultationCharge) || 0,
+      specializationIds: Array.isArray(data.specializations) ? data.specializations : [data.specializations].filter(Boolean),
+      active: true,
       degrees: data.degrees.filter(degree => 
         degree.degreeName.trim() !== '' || 
         degree.institute.trim() !== '' || 
@@ -351,8 +395,8 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   };
 
   const getSpecializationName = (specializationId: string): string => {
-    const specialization = specializationData?.data?.content?.find(spec => spec.id === specializationId);
-    return specialization?.speciality || specializationId;
+    const specialization = specializations.find(spec => spec.id === specializationId);
+    return specialization ? getSpecializationLabel(specialization) : specializationId;
   };
 
   const addDegreeRow = () => {
@@ -498,9 +542,13 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                   {/* Custom Multi-Select Dropdown */}
                   <div
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 cursor-pointer bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent min-h-[42px] flex items-center justify-between"
-                    onClick={() => setIsSpecializationDropdownOpen(!isSpecializationDropdownOpen)}
+                    onClick={() => {
+                      if (selectedDepartmentId) {
+                        setIsSpecializationDropdownOpen(!isSpecializationDropdownOpen);
+                      }
+                    }}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
+                      if ((e.key === 'Enter' || e.key === ' ') && selectedDepartmentId) {
                         e.preventDefault();
                         setIsSpecializationDropdownOpen(!isSpecializationDropdownOpen);
                       }
@@ -514,7 +562,9 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                     aria-haspopup="listbox"
                   >
                     <div className="flex flex-wrap gap-1">
-                      {watchedSpecializations && watchedSpecializations.length > 0 ? (
+                      {!selectedDepartmentId ? (
+                        <span className="text-gray-500">Select a department first</span>
+                      ) : watchedSpecializations && watchedSpecializations.length > 0 ? (
                         watchedSpecializations.map((specId, index) => (
                           <span
                             key={index}
@@ -558,10 +608,17 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                         </div>
                       ) : specializationError ? (
                         <div className="px-3 py-2 text-sm text-red-600">
-                          Error loading specializations
+                          <div>Error loading specializations</div>
+                          <button type="button" className="mt-1 font-medium underline" onClick={() => refetchSpecializations()}>
+                            Retry
+                          </button>
+                        </div>
+                      ) : specializations.length === 0 ? (
+                        <div className="px-3 py-2 text-sm text-gray-500">
+                          No specializations available for the selected department.
                         </div>
                       ) : (
-                        specializationData?.data?.content?.map((spec: SpecializationData) => (
+                        specializations.map((spec) => (
                           <label
                             key={spec.id}
                             className="flex items-center px-3 py-2 hover:bg-gray-50 cursor-pointer transition-colors"
@@ -577,9 +634,10 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                               tabIndex={-1}
                             />
                             <div className="flex-1">
-                              <span className="text-sm text-gray-900">{spec.speciality}</span>
+                              <span className="text-sm text-gray-900">{getSpecializationLabel(spec)}</span>
                               <div className="text-xs text-gray-500">
-                                {spec.departmentDTO.name}
+                                {spec.departmentDTO?.name || departments.find((department) => department.id === spec.departmentId)?.name || 'Not Assigned'}
+                                {spec.active === false && ' (inactive)'}
                               </div>
                             </div>
                             {watchedSpecializations?.includes(spec.id) && (
@@ -597,6 +655,9 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 {watchedSpecializations && watchedSpecializations.length === 0 && (
                   <p className="text-red-500 text-xs mt-1">Please select at least one specialization</p>
                 )}
+                {!selectedDepartmentId && (
+                  <p className="text-gray-500 text-xs mt-1">Select a department to load available specializations.</p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -610,9 +671,9 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                   <option value="">
                     {departmentLoading ? 'Loading departments...' : 'Select Department'}
                   </option>
-                  {departmentData?.data?.map((dept: DepartmentData) => (
-                    <option key={dept.deptId} value={dept.deptId}>
-                      {dept.name}
+                  {departments.map((dept) => (
+                    <option key={dept.id} value={dept.id} disabled={dept.active === false && dept.id !== doctorDepartmentId}>
+                      {dept.name}{dept.active === false ? ' (inactive)' : ''}
                     </option>
                   ))}
                 </select>
@@ -620,7 +681,15 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                   <p className="text-blue-500 text-xs mt-1">Loading departments...</p>
                 )}
                 {departmentError && (
-                  <p className="text-red-500 text-xs mt-1">Failed to load departments</p>
+                  <p className="text-red-500 text-xs mt-1">
+                    Failed to load departments.{' '}
+                    <button type="button" className="font-medium underline" onClick={() => refetchDepartments()}>
+                      Retry
+                    </button>
+                  </p>
+                )}
+                {!departmentLoading && !departmentError && departments.length === 0 && (
+                  <p className="text-amber-600 text-xs mt-1">No departments available.</p>
                 )}
                 {errors.department && (
                   <p className="text-red-500 text-xs mt-1">{errors.department.message}</p>

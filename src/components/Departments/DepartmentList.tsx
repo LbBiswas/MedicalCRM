@@ -1,447 +1,468 @@
-import { useState, useEffect, useRef } from 'react';
-import { Plus, Search, Building2, User, Phone, MapPin, Edit, Trash2, X, Loader2 } from 'lucide-react';
-import { useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
-import { Department } from '../../types';
-import { getDepartments, deleteDepartment } from '../../services/api';
-import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Edit, Plus, RefreshCw, Search, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  ConfirmDialog,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Input,
+  Pagination,
+  Select,
+  Skeleton,
+  notifyError,
+  notifySuccess,
+} from '../shared';
+import type { DataTableColumn } from '../shared/DataTable';
+import { useAuth } from '../../context/useAuth';
+import { hasPermission } from '../../utils/permissions';
+import {
+  createDepartmentMaster,
+  deleteDepartmentMaster,
+  searchDepartments,
+  updateDepartmentMaster,
+  updateDepartmentStatus,
+} from '../../services/api';
+import type {
+  CreateDepartmentPayload,
+  DepartmentDto,
+  DepartmentSearchParams,
+  DepartmentStatus,
+  UpdateDepartmentPayload,
+} from '../../types/api';
 import DepartmentForm from './DepartmentForm';
 
-const mockHeadDoctors: Record<string, string> = {};
+const DEPARTMENT_PERMISSIONS = {
+  READ: 'departments.read',
+  CREATE: 'departments.create',
+  UPDATE: 'departments.update',
+  DELETE: 'departments.delete',
+} as const;
 
-interface DepartmentSearchParams {
-  hospitalId: string;
-  page: number;
-  size: number;
-  sort?: string[];
-  search?: string;
+type SortField = NonNullable<DepartmentSearchParams['sortBy']>;
+type SortDirection = NonNullable<DepartmentSearchParams['sortDirection']>;
+
+interface ConfirmState {
+  readonly type: 'status' | 'delete';
+  readonly department: DepartmentDto;
 }
 
-interface ExtendedDepartment extends Department {
-  deptId: string;
-  doctorCount?: number;
-  patientCount?: number;
-  patientCountToday?: number;
+interface ApiErrorLike {
+  readonly response?: {
+    readonly data?: {
+      readonly message?: string;
+      readonly code?: string;
+    };
+  };
+  readonly message?: string;
 }
+
+const getErrorMessage = (error: unknown, fallback: string): string => {
+  const apiError = error as ApiErrorLike;
+  return apiError.response?.data?.message ?? apiError.message ?? fallback;
+};
+
+const getDepartmentCode = (department: DepartmentDto): string => department.code ?? department.deptCode;
+const getDepartmentStatus = (department: DepartmentDto): DepartmentStatus =>
+  department.status ?? (department.active ? 'ACTIVE' : 'INACTIVE');
+const formatDate = (value?: string): string => (value ? new Date(value).toLocaleDateString() : '-');
+
+const buildQueryKey = (params: DepartmentSearchParams) => ['departments', 'mdm', params] as const;
 
 export default function DepartmentList() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const canRead = hasPermission(user, DEPARTMENT_PERMISSIONS.READ);
+  const canCreate = hasPermission(user, DEPARTMENT_PERMISSIONS.CREATE);
+  const canUpdate = hasPermission(user, DEPARTMENT_PERMISSIONS.UPDATE);
+  const canDelete = hasPermission(user, DEPARTMENT_PERMISSIONS.DELETE);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState<ExtendedDepartment | null>(null);
-  const [showDepartmentForm, setShowDepartmentForm] = useState(false);
-  const [editingDepartment, setEditingDepartment] = useState<ExtendedDepartment | null>(null);
-  const [hospitalId, setHospitalId] = useState(() => getCurrentHospitalId() || '');
-  
-  // Ref for infinite scroll
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  
-  const queryClient = useQueryClient();
+  const [statusFilter, setStatusFilter] = useState<DepartmentStatus | ''>('');
+  const [page, setPage] = useState(0);
+  const [size] = useState(10);
+  const [sortBy, setSortBy] = useState<SortField>('name');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingDepartment, setEditingDepartment] = useState<DepartmentDto | null>(null);
+  const [formError, setFormError] = useState<string | undefined>();
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
 
-  // Listen for hospital change events
   useEffect(() => {
-    const handleHospitalChange = (event: CustomEvent) => {
-      const newHospitalCode = event.detail?.hospitalCode;
-      if (newHospitalCode && newHospitalCode !== hospitalId) {
-        setHospitalId(newHospitalCode);
-      }
-    };
-
-    // Cast to any to handle TypeScript event listener typing
-    window.addEventListener('hospitalChange', handleHospitalChange as EventListener);
-    
-    return () => {
-      window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
-    };
-  }, [hospitalId, queryClient]);
-
-  // Sync with sessionStorage when hospital context changes
-  useEffect(() => {
-    setCurrentHospitalId(hospitalId);
-  }, [hospitalId]);
-
-  // Debounce search term
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearchTerm(searchTerm);
-    }, 500);
-
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm.trim());
+      setPage(0);
+    }, 350);
+    return () => window.clearTimeout(timer);
   }, [searchTerm]);
 
-  const {
-    data: departmentsData,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isLoading,
-    error,
-    refetch
-  } = useInfiniteQuery({
-    queryKey: ['departments', hospitalId, debouncedSearchTerm],
-    queryFn: ({ pageParam = 0 }) => {
-      const searchParams: DepartmentSearchParams = {
-        hospitalId,
-        page: pageParam,
-        size: 10, 
-        search: debouncedSearchTerm || undefined
-      };
-      return getDepartments(searchParams);
-    },
-    getNextPageParam: (lastPage, pages) => {
-      const totalPages = lastPage?.totalPages || 0;
-      if (pages.length >= totalPages) return undefined;
-      return pages.length; 
-    },
-    initialPageParam: 0,
+  const queryParams = useMemo<DepartmentSearchParams>(
+    () => ({
+      page,
+      size,
+      sortBy,
+      sortDirection,
+      search: debouncedSearchTerm || undefined,
+      status: statusFilter || undefined,
+    }),
+    [debouncedSearchTerm, page, size, sortBy, sortDirection, statusFilter]
+  );
+
+  const departmentsQuery = useQuery({
+    queryKey: buildQueryKey(queryParams),
+    queryFn: () => searchDepartments(queryParams),
+    enabled: canRead,
   });
 
-  const allDepartments = departmentsData?.pages
-    ?.flatMap(page => {
-      const content = page?.content || [];
-      return Array.isArray(content) ? content : [];
-    })
-    ?.filter(dept => dept && (dept.id || dept.deptId)) || [];
-  
-  const totalElements = departmentsData?.pages?.[0]?.totalElements || 
-                       allDepartments.length;
+  const invalidateDepartmentQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['departments'] });
+  };
 
-  useEffect(() => {
-    if (!loadMoreRef.current || !hasNextPage || isFetchingNextPage) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setIsLoadingMore(true);
-          fetchNextPage().finally(() => setIsLoadingMore(false));
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(loadMoreRef.current);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  useEffect(() => {
-    refetch();
-  }, [debouncedSearchTerm, refetch]);
-
-  const deleteDepartmentMutation = useMutation({
-    mutationFn: deleteDepartment,
+  const createMutation = useMutation({
+    mutationFn: createDepartmentMaster,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['departments'] });
-      toast.success('Department deleted successfully');
+      notifySuccess('Department created successfully');
+      setFormOpen(false);
+      setFormError(undefined);
+      invalidateDepartmentQueries();
     },
-    onError: (error: unknown) => {
-      const message =
-        error && typeof error === 'object' && 'response' in error
-          ? (error as { response?: { data?: { message?: string } } }).response?.data?.message
-          : undefined;
-      toast.error(message || 'Failed to delete department');
-    },
+    onError: (error) => setFormError(getErrorMessage(error, 'Failed to create department')),
   });
 
-  const handleDeleteDepartment = (departmentId: string) => {
-    if (window.confirm('Are you sure you want to delete this department?')) {
-      deleteDepartmentMutation.mutate(departmentId);
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { readonly id: string; readonly payload: UpdateDepartmentPayload }) =>
+      updateDepartmentMaster(id, payload),
+    onSuccess: () => {
+      notifySuccess('Department updated successfully');
+      setFormOpen(false);
+      setEditingDepartment(null);
+      setFormError(undefined);
+      invalidateDepartmentQueries();
+    },
+    onError: (error) => setFormError(getErrorMessage(error, 'Failed to update department')),
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: ({ id, status }: { readonly id: string; readonly status: DepartmentStatus }) =>
+      updateDepartmentStatus(id, { status }),
+    onSuccess: () => {
+      notifySuccess('Department status updated');
+      setConfirmState(null);
+      invalidateDepartmentQueries();
+    },
+    onError: (error) => notifyError(getErrorMessage(error, 'Failed to update department status')),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteDepartmentMaster,
+    onSuccess: () => {
+      notifySuccess('Department deleted successfully');
+      setConfirmState(null);
+      invalidateDepartmentQueries();
+    },
+    onError: (error) => notifyError(getErrorMessage(error, 'Failed to delete department')),
+  });
+
+  const handleSort = useCallback((field: SortField) => {
+    setPage(0);
+    if (sortBy === field) {
+      setSortDirection((current) => (current === 'asc' ? 'desc' : 'asc'));
+      return;
     }
+    setSortBy(field);
+    setSortDirection('asc');
+  }, [sortBy]);
+
+  const renderSortableHeader = useCallback((label: string, field: SortField) => (
+    <button
+      type="button"
+      onClick={() => handleSort(field)}
+      className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-600 hover:text-gray-900"
+      aria-label={`Sort by ${label}`}
+    >
+      {label}
+      {sortBy === field && <span aria-hidden="true">{sortDirection === 'asc' ? '↑' : '↓'}</span>}
+    </button>
+  ), [handleSort, sortBy, sortDirection]);
+
+  const columns = useMemo<readonly DataTableColumn<DepartmentDto>[]>(
+    () => [
+      {
+        id: 'code',
+        header: renderSortableHeader('Department Code', 'code'),
+        cell: (department) => <span className="font-medium text-gray-900">{getDepartmentCode(department)}</span>,
+      },
+      {
+        id: 'name',
+        header: renderSortableHeader('Department Name', 'name'),
+        cell: (department) => department.name,
+      },
+      {
+        id: 'description',
+        header: 'Description',
+        cell: (department) => department.description || '-',
+      },
+      {
+        id: 'status',
+        header: 'Status',
+        cell: (department) => {
+          const status = getDepartmentStatus(department);
+          return <Badge variant={status === 'ACTIVE' ? 'success' : 'warning'}>{status}</Badge>;
+        },
+      },
+      {
+        id: 'createdAt',
+        header: renderSortableHeader('Created Date', 'createdAt'),
+        cell: (department) => formatDate(department.createdAt),
+      },
+      {
+        id: 'updatedAt',
+        header: 'Updated Date',
+        cell: (department) => formatDate(department.updatedAt),
+      },
+    ],
+    [renderSortableHeader]
+  );
+
+  const handleFormSubmit = (payload: CreateDepartmentPayload | UpdateDepartmentPayload) => {
+    setFormError(undefined);
+    if (editingDepartment) {
+      updateMutation.mutate({ id: editingDepartment.id, payload });
+      return;
+    }
+    createMutation.mutate(payload as CreateDepartmentPayload);
   };
 
-  const handleEditDepartment = (department: ExtendedDepartment) => {
-    setEditingDepartment(department);
-    setShowDepartmentForm(true);
+  const handleConfirm = () => {
+    if (!confirmState) {
+      return;
+    }
+    if (confirmState.type === 'delete') {
+      deleteMutation.mutate(confirmState.department.id);
+      return;
+    }
+    const currentStatus = getDepartmentStatus(confirmState.department);
+    statusMutation.mutate({
+      id: confirmState.department.id,
+      status: currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
+    });
   };
 
-  if (isLoading) {
+  const resetFilters = () => {
+    setSearchTerm('');
+    setDebouncedSearchTerm('');
+    setStatusFilter('');
+    setSortBy('name');
+    setSortDirection('asc');
+    setPage(0);
+  };
+
+  if (!canRead) {
     return (
       <div className="p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <div className="text-gray-600">Loading departments...</div>
-          </div>
-        </div>
+        <ErrorState title="Access denied" message="You do not have permission to view departments." />
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="p-6">
-        <div className="text-center py-12">
-          <div className="text-red-500 mb-4">Error loading departments: {error.message}</div>
-          <div className="text-sm text-gray-500 mb-4">Check console for more details</div>
-          <button 
-            onClick={() => queryClient.invalidateQueries({ queryKey: ['departments'] })}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const pageData = departmentsQuery.data;
+  const departments = pageData?.content ?? [];
+  const totalPages = pageData?.totalPages ?? 1;
+  const totalElements = pageData?.totalElements ?? 0;
+  const formLoading = createMutation.isPending || updateMutation.isPending;
+  const confirmLoading = statusMutation.isPending || deleteMutation.isPending;
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 p-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
+          <p className="text-sm font-medium text-gray-500">Administration / Master Data</p>
           <h1 className="text-2xl font-bold text-gray-900">Departments</h1>
-          <p className="text-gray-600">Manage hospital departments and their information</p>
+          <p className="text-gray-600">Manage hospital department master records.</p>
         </div>
-        <button
-          onClick={() => setShowDepartmentForm(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          <span>Add Department</span>
-        </button>
+        {canCreate && (
+          <Button
+            onClick={() => {
+              setEditingDepartment(null);
+              setFormError(undefined);
+              setFormOpen(true);
+            }}
+            leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+          >
+            Create Department
+          </Button>
+        )}
       </div>
 
-      {/* Search */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-        <div className="relative">
-          <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search departments by name, description, or location..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      <Card>
+        <CardBody>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(220px,1fr)_180px_160px_160px_auto]">
+            <Input
+              label="Search"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Code or name"
+              prefix={<Search className="h-4 w-4" aria-hidden="true" />}
+            />
+            <Select
+              label="Status"
+              value={statusFilter}
+              onChange={(event) => {
+                setStatusFilter(event.target.value as DepartmentStatus | '');
+                setPage(0);
+              }}
+              placeholder="All statuses"
+              options={[
+                { value: 'ACTIVE', label: 'Active' },
+                { value: 'INACTIVE', label: 'Inactive' },
+              ]}
+            />
+            <Select
+              label="Sort By"
+              value={sortBy}
+              onChange={(event) => {
+                setSortBy(event.target.value as SortField);
+                setPage(0);
+              }}
+              options={[
+                { value: 'name', label: 'Name' },
+                { value: 'code', label: 'Code' },
+                { value: 'createdAt', label: 'Created Date' },
+              ]}
+            />
+            <Select
+              label="Direction"
+              value={sortDirection}
+              onChange={(event) => {
+                setSortDirection(event.target.value as SortDirection);
+                setPage(0);
+              }}
+              options={[
+                { value: 'asc', label: 'Ascending' },
+                { value: 'desc', label: 'Descending' },
+              ]}
+            />
+            <div className="flex items-end">
+              <Button variant="secondary" onClick={resetFilters} leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}>
+                Reset
+              </Button>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardBody className="space-y-4">
+          <DataTable
+            columns={columns}
+            data={departments}
+            getRowKey={(department) => department.id}
+            loading={departmentsQuery.isLoading}
+            loadingContent={<Skeleton lines={6} />}
+            emptyContent={<EmptyState title="No departments found." description="Try adjusting search or status filters." />}
+            errorContent={
+              departmentsQuery.error ? (
+                <ErrorState
+                  title="Departments unavailable"
+                  message={getErrorMessage(departmentsQuery.error, 'Unable to load departments.')}
+                  onRetry={() => departmentsQuery.refetch()}
+                />
+              ) : undefined
+            }
+            rowActions={(department) => (
+              <div className="flex justify-end gap-2">
+                {canUpdate && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setEditingDepartment(department);
+                        setFormError(undefined);
+                        setFormOpen(true);
+                      }}
+                      leftIcon={<Edit className="h-4 w-4" aria-hidden="true" />}
+                      aria-label={`Edit ${department.name}`}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setConfirmState({ type: 'status', department })}
+                      leftIcon={
+                        getDepartmentStatus(department) === 'ACTIVE' ? (
+                          <ToggleLeft className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <ToggleRight className="h-4 w-4" aria-hidden="true" />
+                        )
+                      }
+                      aria-label={`${getDepartmentStatus(department) === 'ACTIVE' ? 'Deactivate' : 'Activate'} ${department.name}`}
+                    >
+                      {getDepartmentStatus(department) === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                    </Button>
+                  </>
+                )}
+                {canDelete && (
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    onClick={() => setConfirmState({ type: 'delete', department })}
+                    leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+                    aria-label={`Delete ${department.name}`}
+                  >
+                    Delete
+                  </Button>
+                )}
+              </div>
+            )}
           />
-        </div>
-      </div>
 
-      {/* Departments Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {allDepartments.map((department: ExtendedDepartment, index: number) => {
-          const stats = {
-            doctors: department.doctorCount || 0,
-            patients: department.patientCount || 0,
-            appointments: department.patientCountToday || 0
-          };
-          const headDoctor = department.headDoctorId ? mockHeadDoctors[department.headDoctorId] : null;
-          const deptId = department.deptId || department.id;
-          
-          return (
-            <div
-              key={`${deptId}-${index}`}
-              className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer"
-              onClick={() => setSelectedDepartment(department)}
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center space-x-3">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Building2 className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{department?.name || 'N/A'}</h3>
-                    <p className="text-sm text-gray-500 flex items-center">
-                      <MapPin className="w-3 h-3 mr-1" />
-                      {department?.location || 'N/A'}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleEditDepartment(department);
-                    }}
-                    className="text-gray-400 hover:text-blue-600 p-1 rounded transition-colors"
-                  >
-                    <Edit className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteDepartment(deptId);
-                    }}
-                    className="text-gray-400 hover:text-red-600 p-1 rounded transition-colors"
-                    disabled={deleteDepartmentMutation.isPending}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <p className="text-sm text-gray-600 mb-4 line-clamp-2">{department?.description || 'No description available'}</p>
-
-              {headDoctor && (
-                <div className="flex items-center text-sm text-gray-600 mb-4">
-                  <User className="w-4 h-4 mr-2" />
-                  <span>Head: {headDoctor}</span>
-                </div>
-              )}
-
-              <div className="flex items-center text-sm text-gray-600 mb-4">
-                <Phone className="w-4 h-4 mr-2" />
-                <span>{department?.phone || 'N/A'}</span>
-              </div>
-
-              {/* Department Stats */}
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-gray-200">
-                <div className="text-center">
-                  <div className="text-lg font-semibold text-gray-900">{stats.doctors}</div>
-                  <div className="text-xs text-gray-500">Doctors</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg font-semibold text-gray-900">{stats.patients}</div>
-                  <div className="text-xs text-gray-500">Patients</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg font-semibold text-gray-900">{stats.appointments}</div>
-                  <div className="text-xs text-gray-500">Today</div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Infinite Scroll Trigger */}
-      {hasNextPage && (
-        <div 
-          ref={loadMoreRef} 
-          className="flex justify-center py-4"
-        >
-          {(isFetchingNextPage || isLoadingMore) && (
-            <div className="flex items-center space-x-2">
-              <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-              <span className="text-gray-600">Loading more departments...</span>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* No More Data Message */}
-      {/* {!hasNextPage && allDepartments.length > 0 && (
-        <div className="text-center py-4">
-          <p className="text-gray-500">You've reached the end of the list</p>
-          <p className="text-sm text-gray-400">Showing all {allDepartments.length} departments</p>
-        </div>
-      )} */}
-
-      {allDepartments.length === 0 && !isLoading && (
-        <div className="text-center py-12">
-          <Building2 className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <div className="text-gray-500 mb-4">No departments found matching your search.</div>
-          <div className="text-sm text-gray-400">
-            {debouncedSearchTerm ? `Search term: "${debouncedSearchTerm}"` : 'Try adjusting your search terms'}
+          <div className="flex flex-col gap-3 border-t border-gray-200 pt-4 md:flex-row md:items-center md:justify-between">
+            <p className="text-sm text-gray-600">
+              Showing {departments.length} of {totalElements} departments
+            </p>
+            <Pagination
+              currentPage={page}
+              totalPages={Math.max(1, totalPages)}
+              onPageChange={setPage}
+              disabled={departmentsQuery.isFetching}
+            />
           </div>
-        </div>
-      )}
+        </CardBody>
+      </Card>
 
-      {/* Results Summary */}
-      {allDepartments.length > 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <div className="text-center">
-            <div className="text-sm text-gray-600">
-              Showing {allDepartments.length} of {totalElements} departments
-              {debouncedSearchTerm && (
-                <span className="ml-2 text-blue-600">(filtered)</span>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <DepartmentForm
+        open={formOpen}
+        department={editingDepartment}
+        loading={formLoading}
+        serverError={formError}
+        onSubmit={handleFormSubmit}
+        onCancel={() => {
+          setFormOpen(false);
+          setEditingDepartment(null);
+          setFormError(undefined);
+        }}
+      />
 
-      {/* Department Detail Modal */}
-      {selectedDepartment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <Building2 className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold text-gray-900">{selectedDepartment?.name || 'N/A'}</h2>
-                  <p className="text-sm text-gray-500">Department Details</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedDepartment(null)}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-6">
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-3">Department Information</h3>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">Description</label>
-                    <p className="text-sm text-gray-900 mt-1">{selectedDepartment?.description || 'No description available'}</p>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Location</label>
-                      <p className="text-sm text-gray-900 mt-1 flex items-center">
-                        <MapPin className="w-4 h-4 mr-2 text-gray-400" />
-                        {selectedDepartment?.location || 'N/A'}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Phone</label>
-                      <p className="text-sm text-gray-900 mt-1 flex items-center">
-                        <Phone className="w-4 h-4 mr-2 text-gray-400" />
-                        {selectedDepartment?.phone || 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                  {selectedDepartment?.headDoctorId && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Head of Department</label>
-                      <p className="text-sm text-gray-900 mt-1 flex items-center">
-                        <User className="w-4 h-4 mr-2 text-gray-400" />
-                        {mockHeadDoctors[selectedDepartment.headDoctorId] || 'N/A'}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-3">Department Statistics</h3>
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="bg-gray-50 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-gray-900">{selectedDepartment?.doctorCount || 0}</div>
-                    <div className="text-sm text-gray-500">Doctors</div>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-gray-900">{selectedDepartment?.patientCount || 0}</div>
-                    <div className="text-sm text-gray-500">Total Patients</div>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-gray-900">{selectedDepartment?.patientCountToday || 0}</div>
-                    <div className="text-sm text-gray-500">Today's Patients</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Department Form */}
-      {showDepartmentForm && (
-        <DepartmentForm
-          department={editingDepartment || undefined}
-          onSave={() => {
-            setShowDepartmentForm(false);
-            setEditingDepartment(null);
-            queryClient.invalidateQueries({ queryKey: ['departments'] });
-          }}
-          onCancel={() => {
-            setShowDepartmentForm(false);
-            setEditingDepartment(null);
-          }}
-        />
-      )}
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.type === 'delete' ? 'Delete department?' : 'Update department status?'}
+        description={
+          confirmState?.type === 'delete'
+            ? 'This will soft delete the department. Departments referenced by doctors cannot be deleted.'
+            : `This will ${getDepartmentStatus(confirmState?.department ?? ({} as DepartmentDto)) === 'ACTIVE' ? 'deactivate' : 'activate'} the department.`
+        }
+        confirmText={confirmState?.type === 'delete' ? 'Delete' : 'Confirm'}
+        loading={confirmLoading}
+        onCancel={() => setConfirmState(null)}
+        onConfirm={handleConfirm}
+      />
     </div>
   );
 }

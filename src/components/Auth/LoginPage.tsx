@@ -20,14 +20,32 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const nextErrors: { username?: string; password?: string } = {};
+    const trimmedUsername = username.trim();
+
+    if (!trimmedUsername) {
+      nextErrors.username = 'Username is required.';
+    }
+
+    if (!password.trim()) {
+      nextErrors.password = 'Password is required.';
+    }
+
+    if (nextErrors.username || nextErrors.password) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+
+    setFieldErrors({});
     setIsSubmitting(true);
 
     try {
-      await login(username, password);
+      await login(trimmedUsername, password);
       toast.success('Logged in successfully');
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -53,11 +71,25 @@ export default function LoginPage() {
             <input
               id="username"
               value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              onChange={(event) => {
+                setUsername(event.target.value);
+                if (fieldErrors.username) {
+                  setFieldErrors((current) => ({ ...current, username: undefined }));
+                }
+              }}
+              className={`w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                fieldErrors.username ? 'border-red-300 bg-red-50' : 'border-slate-300'
+              }`}
               placeholder="Enter your username"
               autoComplete="username"
+              aria-invalid={Boolean(fieldErrors.username)}
+              aria-describedby={fieldErrors.username ? 'username-error' : undefined}
             />
+            {fieldErrors.username && (
+              <p id="username-error" className="mt-1 text-sm text-red-600">
+                {fieldErrors.username}
+              </p>
+            )}
           </div>
 
           <div>
@@ -68,11 +100,25 @@ export default function LoginPage() {
               id="password"
               type="password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="w-full border border-slate-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (fieldErrors.password) {
+                  setFieldErrors((current) => ({ ...current, password: undefined }));
+                }
+              }}
+              className={`w-full border rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                fieldErrors.password ? 'border-red-300 bg-red-50' : 'border-slate-300'
+              }`}
               placeholder="Enter your password"
               autoComplete="current-password"
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? 'password-error' : undefined}
             />
+            {fieldErrors.password && (
+              <p id="password-error" className="mt-1 text-sm text-red-600">
+                {fieldErrors.password}
+              </p>
+            )}
           </div>
 
           <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-600">

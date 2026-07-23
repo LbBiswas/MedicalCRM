@@ -81,7 +81,7 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
     onSuccess: (response) => {
       toast.success('Appointment created successfully');
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
-      onSave(response.data);
+      onSave(response);
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to create appointment');
@@ -93,7 +93,7 @@ export default function AppointmentForm({ appointment, onSave, onCancel, viewMod
     onSuccess: (response) => {
       toast.success('Appointment updated successfully');
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
-      onSave(response.data);
+      onSave(response);
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to update appointment');

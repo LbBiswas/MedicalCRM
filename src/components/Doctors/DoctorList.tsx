@@ -1,49 +1,23 @@
 import { useState, useEffect, useRef } from 'react';
 import { Plus, Search, Filter, User, Phone, Mail, Edit, Trash2, Eye, Stethoscope, Award, DollarSign, X, Loader2 } from 'lucide-react';
 import { useQuery, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
-import { Doctor } from '../../types';
-import { getDoctors, getSpecialization, doctorStats } from '../../services/api';
+import type { ApiPage, DoctorDto, SpecializationDto } from '../../types/api';
+import { getDoctors, searchSpecializations, doctorStats } from '../../services/api';
 import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
 
-interface SpecializationData {
-  id: string;
-  hospitalId: string;
-  speciality: string;
-  departmentDTO: {
+type SpecializationOption = SpecializationDto & {
+  departmentDTO?: {
     id: string;
-    hospitalId: string;
     name: string;
-    description: string;
-    location: string;
-    phone: string;
     active: boolean;
-  };
-}
+  } | null;
+};
 
-interface SpecializationResponse {
-  message: string;
-  success: boolean;
-  data: {
-    content: SpecializationData[];
-    page: number;
-    size: number;
-    totalElements: number;
-    totalPages: number;
-    first: boolean;
-    last: boolean;
-    hasNext: boolean;
-  };
-}
-
-interface DoctorStatsResponse {
-  message: string;
-  success: boolean;
-  data: {
-    totalDoctors: number;
-    totalSpecializations: number;
-    averageExperienceYears: number;
-    averageConsultationCharge: number;
-  };
+interface DoctorStats {
+  totalDoctors: number;
+  totalSpecializations: number;
+  averageExperienceYears: number;
+  averageConsultationCharge: number;
 }
 
 interface DoctorListProps {
@@ -55,7 +29,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [specializationFilter, setSpecializationFilter] = useState('all');
-  const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<DoctorDto | null>(null);
   const [hospitalId, setHospitalId] = useState(() => getCurrentHospitalId() || '');
   
   // Ref for infinite scroll
@@ -93,23 +67,25 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const { data: specializationResponse } = useQuery<SpecializationResponse>({
-    queryKey: ['specializations', hospitalId],
-    queryFn: () => getSpecialization({
+  const { data: specializationResponse } = useQuery<ApiPage<SpecializationOption>>({
+    queryKey: ['specializations', 'mdm', 'doctor-list-filter', hospitalId],
+    queryFn: () => searchSpecializations({
+      status: 'ACTIVE',
       page: 0,
       size: 100,
-      hospitalId
+      sortBy: 'name',
+      sortDirection: 'asc'
     }),
+    enabled: !!hospitalId,
   });
 
-  const { data: statsResponse } = useQuery<DoctorStatsResponse>({
+  const { data: stats } = useQuery<DoctorStats>({
     queryKey: ['doctorStats', hospitalId],
     queryFn: () => doctorStats(hospitalId),
     enabled: !!hospitalId,
   });
 
-  const specializations = specializationResponse?.data?.content || [];
-  const stats = statsResponse?.data;
+  const specializations = specializationResponse?.content || [];
 
   const {
     data: doctorsData,
@@ -230,7 +206,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Consultation</p>
               <p className="text-2xl font-bold text-orange-600">
-                ₹{stats?.averageConsultationCharge ? Math.round(stats.averageConsultationCharge) : (allDoctors.length > 0 ? Math.round(allDoctors.filter(d => d?.consultationCharge).reduce((sum: number, d: Doctor) => sum + (d.consultationCharge || 0), 0) / allDoctors.filter(d => d?.consultationCharge).length) : 0)}
+                ₹{stats?.averageConsultationCharge ? Math.round(stats.averageConsultationCharge) : (allDoctors.length > 0 ? Math.round(allDoctors.filter(d => d?.consultationCharge).reduce((sum: number, d: DoctorDto) => sum + (d.consultationCharge || 0), 0) / allDoctors.filter(d => d?.consultationCharge).length) : 0)}
               </p>
             </div>
             <DollarSign className="w-8 h-8 text-orange-600" />
@@ -262,7 +238,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
                 className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Specializations</option>
-                {specializations.map((spec: SpecializationData) => (
+                {specializations.map((spec) => (
                   <option key={spec.id} value={spec.id}>{spec.speciality}</option>
                 ))}
               </select>
@@ -273,7 +249,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
 
       {/* Doctors Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {allDoctors.map((doctor: Doctor, index: number) => (
+        {allDoctors.map((doctor: DoctorDto, index: number) => (
           <div
             key={`${doctor.id}-${index}`}
             className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow"
@@ -326,7 +302,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
               </div>
               <div className="flex items-center text-sm text-gray-600">
                 <Award className="w-4 h-4 mr-2" />
-                <span>{doctor?.experience || 0} years experience</span>
+                <span>{doctor?.experienceYears || 0} years experience</span>
               </div>
               <div className="flex items-center text-sm text-gray-600">
                 <DollarSign className="w-4 h-4 mr-2" />
@@ -340,7 +316,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
                   License: {doctor?.degrees?.[0]?.licenseCode || 'N/A'}
                 </span>
                 <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
-                  {doctor?.department?.name || 'N/A'}
+                  {doctor?.departmentDTO?.name || 'Not Assigned'}
                 </span>
               </div>
             </div>
@@ -433,8 +409,8 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
                     <p><span className="font-medium">Specializations:</span> 
                       {selectedDoctor.specializations?.map(spec => spec.speciality).join(', ') || 'N/A'}
                     </p>
-                    <p><span className="font-medium">Department:</span> {selectedDoctor.department.name}</p>
-                    <p><span className="font-medium">Experience:</span> {selectedDoctor.experience} years</p>
+                    <p><span className="font-medium">Department:</span> {selectedDoctor.departmentDTO?.name || 'Not Assigned'}</p>
+                    <p><span className="font-medium">Experience:</span> {selectedDoctor.experienceYears} years</p>
                     <p><span className="font-medium">Consultation Charge:</span> <span className="text-green-600 font-semibold">₹{selectedDoctor.consultationCharge}</span></p>
                   </div>
                 </div>

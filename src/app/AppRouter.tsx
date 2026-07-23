@@ -27,6 +27,7 @@ const PrescriptionDetailsPage = lazy(() => import('../components/Prescriptions/P
 const PrescriptionList = lazy(() => import('../components/Prescriptions/PrescriptionList'));
 const PrescriptionRoutePlaceholder = lazy(() => import('../components/Prescriptions/PrescriptionRoutePlaceholder'));
 const DepartmentList = lazy(() => import('../components/Departments/DepartmentList'));
+const SpecializationList = lazy(() => import('../components/Specializations/SpecializationList'));
 const MedicineList = lazy(() => import('../components/Medicine/MedicineList'));
 const ICUList = lazy(() => import('../components/ICU/ICUList'));
 const NonICUList = lazy(() => import('../components/NonICU/NonICUList'));
@@ -86,7 +87,7 @@ function DoctorFormWrapper({
 
   return (
     <DoctorForm
-      doctor={doctorId ? doctorData?.data : undefined}
+      doctor={doctorId ? doctorData : undefined}
       onSave={onSave}
       onCancel={onCancel}
     />
@@ -143,6 +144,7 @@ export function AppRouter() {
             <Route path="patients/:patientId/prescriptions" element={<Suspense fallback={<RouteLoader />}><PrescriptionDetailsPage /></Suspense>} />
             <Route path="doctors" element={<Suspense fallback={<RouteLoader />}><DoctorList onAddDoctor={() => setShowDoctorForm(true)} onEditDoctor={handleEditDoctor} /></Suspense>} />
             <Route path="departments" element={<Suspense fallback={<RouteLoader />}><DepartmentList onAddDepartment={() => undefined} /></Suspense>} />
+            <Route path="specializations" element={<Suspense fallback={<RouteLoader />}><SpecializationList /></Suspense>} />
             <Route path={toRoutePath(LABORATORY_ROUTES.LAB_TESTS)} element={<Suspense fallback={<RouteLoader />}><LabTestCatalogPage /></Suspense>} />
             <Route path={toRoutePath(LABORATORY_ROUTES.LAB_TEST_CREATE)} element={<Suspense fallback={<RouteLoader />}><LabTestCreatePage /></Suspense>} />
             <Route path={toRoutePath(LABORATORY_ROUTES.LAB_TEST_EDIT(':id'))} element={<Suspense fallback={<RouteLoader />}><LabTestEditPage /></Suspense>} />

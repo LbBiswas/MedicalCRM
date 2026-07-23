@@ -89,18 +89,95 @@ export interface DepartmentDto {
   id: string;
   hospitalId: string;
   deptCode: string;
+  code?: string;
   name: string;
   description: string | null;
   location: string | null;
   phone: string | null;
   headDoctorId: string | null;
   active: boolean;
+  status?: 'ACTIVE' | 'INACTIVE';
+  createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string | null;
+}
+
+export type DepartmentStatus = 'ACTIVE' | 'INACTIVE';
+
+export interface DepartmentSearchParams {
+  search?: string;
+  status?: DepartmentStatus;
+  page?: number;
+  size?: number;
+  sortBy?: 'code' | 'deptCode' | 'name' | 'createdAt';
+  sortDirection?: 'asc' | 'desc';
+}
+
+export interface CreateDepartmentPayload {
+  code: string;
+  name: string;
+  description?: string;
+  status?: DepartmentStatus;
+}
+
+export interface UpdateDepartmentPayload {
+  code?: string;
+  name?: string;
+  description?: string;
+  status?: DepartmentStatus;
+}
+
+export interface UpdateDepartmentStatusPayload {
+  status: DepartmentStatus;
 }
 
 export interface SpecializationDto {
   id: string;
   hospitalId: string;
+  departmentId: string;
+  code?: string;
+  name?: string;
   speciality: string;
+  nameSpecialization?: string;
+  nameSpecilization?: string;
+  description?: string | null;
+  active?: boolean;
+  status?: DepartmentStatus;
+  createdAt?: string;
+  updatedAt?: string;
+  departmentDTO?: { id: string; name: string; active: boolean } | null;
+}
+
+export type SpecializationStatus = DepartmentStatus;
+
+export interface SpecializationSearchParams {
+  search?: string;
+  departmentId?: string;
+  status?: SpecializationStatus;
+  page?: number;
+  size?: number;
+  sortBy?: 'code' | 'name' | 'speciality' | 'createdAt';
+  sortDirection?: 'asc' | 'desc';
+}
+
+export interface CreateSpecializationPayload {
+  departmentId: string;
+  code: string;
+  name: string;
+  description?: string;
+  status?: SpecializationStatus;
+}
+
+export interface UpdateSpecializationPayload {
+  departmentId?: string;
+  code?: string;
+  name?: string;
+  description?: string;
+  status?: SpecializationStatus;
+}
+
+export interface UpdateSpecializationStatusPayload {
+  status: SpecializationStatus;
 }
 
 export interface DoctorDto {
