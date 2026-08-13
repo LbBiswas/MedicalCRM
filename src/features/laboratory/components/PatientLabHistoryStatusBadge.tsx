@@ -5,5 +5,7 @@ interface PatientLabHistoryStatusBadgeProps {
 }
 
 export function PatientLabHistoryStatusBadge({ abnormal }: PatientLabHistoryStatusBadgeProps) {
-  return <Badge variant={abnormal ? 'danger' : 'success'}>{abnormal ? 'Abnormal' : 'Normal'}</Badge>;
+  return (
+    <Badge variant={abnormal ? 'danger' : 'success'}>{abnormal ? 'Abnormal' : 'Normal'}</Badge>
+  );
 }

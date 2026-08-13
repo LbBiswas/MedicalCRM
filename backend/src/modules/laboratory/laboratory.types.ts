@@ -9,8 +9,7 @@ import type {
 
 export type LabTestCategory = (typeof LAB_TEST_CATEGORY)[keyof typeof LAB_TEST_CATEGORY];
 export type LabOrderStatus = (typeof LAB_ORDER_STATUS)[keyof typeof LAB_ORDER_STATUS];
-export type LabOrderItemStatus =
-  (typeof LAB_ORDER_ITEM_STATUS)[keyof typeof LAB_ORDER_ITEM_STATUS];
+export type LabOrderItemStatus = (typeof LAB_ORDER_ITEM_STATUS)[keyof typeof LAB_ORDER_ITEM_STATUS];
 export type LabPriority = (typeof LAB_PRIORITY)[keyof typeof LAB_PRIORITY];
 export type LaboratorySortField =
   (typeof LABORATORY_SORT_FIELDS)[keyof typeof LABORATORY_SORT_FIELDS];
@@ -58,6 +57,9 @@ export interface PatientLabHistoryFilters extends PaginationInput {
   readonly categoryCode?: LabTestCategory;
   readonly doctorId?: string;
   readonly abnormalFlag?: boolean;
-  readonly sortBy?: Extract<LaboratorySortField, "verifiedAt" | "publishedAt" | "orderDate" | "testName">;
+  readonly sortBy?: Extract<
+    LaboratorySortField,
+    "verifiedAt" | "publishedAt" | "orderDate" | "testName"
+  >;
   readonly sortDirection?: LaboratorySortDirection;
 }

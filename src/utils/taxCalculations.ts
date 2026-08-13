@@ -68,7 +68,7 @@ export const calculateBillTotals = (
   let totalIgst = 0;
   let totalServiceTax = 0;
 
-  items.forEach(item => {
+  items.forEach((item) => {
     const itemTotal = item.quantity * item.unitPrice;
     subtotal += itemTotal;
 
@@ -115,7 +115,9 @@ export const calculateBillTotals = (
 
 export const generatePatientId = (): string => {
   const year = new Date().getFullYear();
-  const randomNum = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  const randomNum = Math.floor(Math.random() * 10000)
+    .toString()
+    .padStart(4, '0');
   return `PAT${year}${randomNum}`;
 };
 

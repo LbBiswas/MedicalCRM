@@ -88,6 +88,12 @@ Use credentials assigned through the backend IAM system or development seed proc
 
 ## Validation
 
+Run the full frontend quality gate:
+
+```bash
+npm run verify
+```
+
 Build the frontend:
 
 ```bash
@@ -98,6 +104,24 @@ Run frontend lint:
 
 ```bash
 npm run lint
+```
+
+Run frontend typecheck:
+
+```bash
+npm run typecheck
+```
+
+Run frontend tests:
+
+```bash
+npm test
+```
+
+Run end-to-end tests:
+
+```bash
+npm run test:e2e
 ```
 
 Run backend verification from `backend/`:
@@ -117,6 +141,8 @@ npm run verify
 
 ```text
 src/
+  app/
+  config/
   components/
     Auth/
     Layout/
@@ -127,9 +153,16 @@ src/
     Appointments/
     MedicalRecords/
   context/
+  hooks/
+  layouts/
+  lib/
+  providers/
   services/
+  test/
   types/
   utils/
+tests/
+  e2e/
 backend/
   src/
   prisma/
@@ -142,3 +175,20 @@ backend/
 - Do not expose development credentials in UI copy or documentation.
 - Do not enable unsupported modules in navigation until backend support exists.
 - Do not change approved backend API contracts or Prisma schema without approval.
+
+## Billing Frontend Sprint 0 Foundation
+
+Sprint 0 adds reusable engineering infrastructure only. It does not add Billing business screens, Billing workflows, Billing routes, or Billing API functions.
+
+Foundation coverage includes:
+
+- Configuration, EditorConfig, Prettier, Husky, and lint-staged
+- TypeScript path aliases
+- Theme, auth, permission, query, toast, and error-boundary providers
+- Axios API client foundation with token injection, refresh handling, timeout, and error mapping
+- TanStack Query defaults, retry rules, query keys, and invalidation helpers
+- Shared UI primitives and form helpers
+- Utility/config/logger foundations
+- Vitest, React Testing Library, and Playwright configuration
+
+Sprint 0 decisions are documented in `docs/BILLING_FRONTEND_SPRINT_0_DECISIONS.md`.

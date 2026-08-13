@@ -1,5 +1,15 @@
 import React from 'react';
-import { X, Download, Send, CreditCard, Calendar, User, Phone, MapPin, Receipt } from 'lucide-react';
+import {
+  X,
+  Download,
+  Send,
+  CreditCard,
+  Calendar,
+  User,
+  Phone,
+  MapPin,
+  Receipt,
+} from 'lucide-react';
 import { Bill } from '../../types';
 
 interface BillDetailsProps {
@@ -10,37 +20,58 @@ interface BillDetailsProps {
 export default function BillDetails({ bill, onClose }: BillDetailsProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'draft': return 'bg-gray-100 text-gray-800';
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'paid': return 'bg-green-100 text-green-800';
-      case 'partially-paid': return 'bg-blue-100 text-blue-800';
-      case 'overdue': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'draft':
+        return 'bg-gray-100 text-gray-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'paid':
+        return 'bg-green-100 text-green-800';
+      case 'partially-paid':
+        return 'bg-blue-100 text-blue-800';
+      case 'overdue':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getPaymentMethodIcon = (method?: string) => {
     switch (method) {
-      case 'card': return <CreditCard className="w-4 h-4" />;
-      case 'cash': return <Receipt className="w-4 h-4" />;
-      case 'insurance': return <Receipt className="w-4 h-4" />;
-      case 'bank-transfer': return <CreditCard className="w-4 h-4" />;
-      default: return <CreditCard className="w-4 h-4" />;
+      case 'card':
+        return <CreditCard className="w-4 h-4" />;
+      case 'cash':
+        return <Receipt className="w-4 h-4" />;
+      case 'insurance':
+        return <Receipt className="w-4 h-4" />;
+      case 'bank-transfer':
+        return <CreditCard className="w-4 h-4" />;
+      default:
+        return <CreditCard className="w-4 h-4" />;
     }
   };
 
   const getServiceTypeLabel = (type: string) => {
     switch (type) {
-      case 'consultation': return 'OPD Consultation';
-      case 'emergency': return 'Emergency';
-      case 'surgery': return 'Surgery';
-      case 'diagnostic': return 'Diagnostic Test';
-      case 'medicine': return 'Medicine';
-      case 'bed': return 'Bed Charges';
-      case 'test': return 'Medical Test';
-      case 'procedure': return 'Medical Procedure';
-      case 'other': return 'Other Services';
-      default: return type.charAt(0).toUpperCase() + type.slice(1);
+      case 'consultation':
+        return 'OPD Consultation';
+      case 'emergency':
+        return 'Emergency';
+      case 'surgery':
+        return 'Surgery';
+      case 'diagnostic':
+        return 'Diagnostic Test';
+      case 'medicine':
+        return 'Medicine';
+      case 'bed':
+        return 'Bed Charges';
+      case 'test':
+        return 'Medical Test';
+      case 'procedure':
+        return 'Medical Procedure';
+      case 'other':
+        return 'Other Services';
+      default:
+        return type.charAt(0).toUpperCase() + type.slice(1);
     }
   };
 
@@ -59,24 +90,27 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
       });
     }
   };
 
   // Group items by date
-  const itemsByDate = bill.items.reduce((acc, item) => {
-    const date = item.date;
-    if (!acc[date]) {
-      acc[date] = [];
-    }
-    acc[date].push(item);
-    return acc;
-  }, {} as Record<string, typeof bill.items>);
+  const itemsByDate = bill.items.reduce(
+    (acc, item) => {
+      const date = item.date;
+      if (!acc[date]) {
+        acc[date] = [];
+      }
+      acc[date].push(item);
+      return acc;
+    },
+    {} as Record<string, typeof bill.items>
+  );
 
   // Sort dates in descending order
-  const sortedDates = Object.keys(itemsByDate).sort((a, b) => 
-    new Date(b).getTime() - new Date(a).getTime()
+  const sortedDates = Object.keys(itemsByDate).sort(
+    (a, b) => new Date(b).getTime() - new Date(a).getTime()
   );
 
   return (
@@ -94,7 +128,9 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(bill.status)}`}>
+            <span
+              className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(bill.status)}`}
+            >
               {bill.status.replace('-', ' ').toUpperCase()}
             </span>
             <button
@@ -147,7 +183,8 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
                   {bill.patient?.address}
                 </p>
                 <p className="text-gray-600">
-                  Blood Type: <span className="font-medium text-red-600">{bill.patient?.bloodType}</span>
+                  Blood Type:{' '}
+                  <span className="font-medium text-red-600">{bill.patient?.bloodType}</span>
                 </p>
               </div>
             </div>
@@ -164,7 +201,7 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
                     {new Date(bill.billDate).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'long',
-                      day: 'numeric'
+                      day: 'numeric',
                     })}
                   </p>
                 </div>
@@ -179,7 +216,7 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
                     {new Date(bill.dueDate).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'long',
-                      day: 'numeric'
+                      day: 'numeric',
                     })}
                   </p>
                 </div>
@@ -195,7 +232,7 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
                       {new Date(bill.paidDate).toLocaleDateString('en-US', {
                         year: 'numeric',
                         month: 'long',
-                        day: 'numeric'
+                        day: 'numeric',
                       })}
                     </p>
                   </div>
@@ -208,7 +245,7 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
           <div>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Services & Items</h3>
             <div className="space-y-4">
-              {sortedDates.map(date => (
+              {sortedDates.map((date) => (
                 <div key={date} className="border border-gray-200 rounded-lg overflow-hidden">
                   <div className="bg-gray-50 px-4 py-2 border-b border-gray-200">
                     <h4 className="font-medium text-gray-900">{formatDateLabel(date)}</h4>
@@ -217,12 +254,24 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
                     <table className="w-full">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Service</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Qty</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Rate</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Tax</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Service
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Description
+                          </th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Qty
+                          </th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Rate
+                          </th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Tax
+                          </th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Amount
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
@@ -232,17 +281,31 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
                               {getServiceTypeLabel(item.type)}
                             </td>
                             <td className="px-4 py-3 text-sm text-gray-600">{item.description}</td>
-                            <td className="px-4 py-3 text-sm text-gray-900 text-right">{item.quantity}</td>
-                            <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{item.unitPrice.toFixed(2)}</td>
+                            <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                              {item.quantity}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                              ₹{item.unitPrice.toFixed(2)}
+                            </td>
                             <td className="px-4 py-3 text-sm text-gray-600 text-right">
                               <div className="text-xs">
-                                {item.sgstAmount > 0 && <div>SGST: ₹{item.sgstAmount.toFixed(2)}</div>}
-                                {item.cgstAmount > 0 && <div>CGST: ₹{item.cgstAmount.toFixed(2)}</div>}
-                                {item.igstAmount > 0 && <div>IGST: ₹{item.igstAmount.toFixed(2)}</div>}
-                                {item.serviceTaxAmount > 0 && <div>Service: ₹{item.serviceTaxAmount.toFixed(2)}</div>}
+                                {item.sgstAmount > 0 && (
+                                  <div>SGST: ₹{item.sgstAmount.toFixed(2)}</div>
+                                )}
+                                {item.cgstAmount > 0 && (
+                                  <div>CGST: ₹{item.cgstAmount.toFixed(2)}</div>
+                                )}
+                                {item.igstAmount > 0 && (
+                                  <div>IGST: ₹{item.igstAmount.toFixed(2)}</div>
+                                )}
+                                {item.serviceTaxAmount > 0 && (
+                                  <div>Service: ₹{item.serviceTaxAmount.toFixed(2)}</div>
+                                )}
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-sm font-medium text-gray-900 text-right">₹{item.totalPrice.toFixed(2)}</td>
+                            <td className="px-4 py-3 text-sm font-medium text-gray-900 text-right">
+                              ₹{item.totalPrice.toFixed(2)}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -264,8 +327,16 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
                 </div>
                 {bill.discount > 0 && (
                   <div className="flex justify-between text-green-600">
-                    <span>Discount ({bill.discountType === 'percentage' ? `${bill.discount}%` : '₹'}):</span>
-                    <span>-₹{(bill.discountType === 'percentage' ? (bill.subtotal * bill.discount / 100) : bill.discount).toFixed(2)}</span>
+                    <span>
+                      Discount ({bill.discountType === 'percentage' ? `${bill.discount}%` : '₹'}):
+                    </span>
+                    <span>
+                      -₹
+                      {(bill.discountType === 'percentage'
+                        ? (bill.subtotal * bill.discount) / 100
+                        : bill.discount
+                      ).toFixed(2)}
+                    </span>
                   </div>
                 )}
                 {bill.totalSgst > 0 && (
@@ -328,7 +399,9 @@ export default function BillDetails({ bill, onClose }: BillDetailsProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-gray-600">Payment Method</p>
-                  <p className="font-medium text-gray-900 capitalize">{bill.paymentMethod.replace('-', ' ')}</p>
+                  <p className="font-medium text-gray-900 capitalize">
+                    {bill.paymentMethod.replace('-', ' ')}
+                  </p>
                 </div>
                 {bill.paidDate && (
                   <div>

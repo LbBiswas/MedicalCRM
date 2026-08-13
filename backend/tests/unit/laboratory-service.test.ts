@@ -1,4 +1,12 @@
-import type { Encounter, LabOrder, LabOrderItem, LabResult, LabTest, Patient, Prisma } from "@prisma/client";
+import type {
+  Encounter,
+  LabOrder,
+  LabOrderItem,
+  LabResult,
+  LabTest,
+  Patient,
+  Prisma
+} from "@prisma/client";
 import type { TransactionClient } from "../../src/database/transaction";
 import { BusinessRuleError, ConflictError, NotFoundError } from "../../src/shared/errors/app-error";
 import {
@@ -7,7 +15,10 @@ import {
   LAB_TEST_CATEGORY
 } from "../../src/modules/laboratory/laboratory.constants";
 import { LaboratoryService } from "../../src/modules/laboratory/laboratory.service";
-import type { LaboratoryRepository } from "../../src/modules/laboratory/laboratory.repository.interface";
+import type {
+  LaboratoryRepository,
+  LabOrderItemWithOrder
+} from "../../src/modules/laboratory/laboratory.repository.interface";
 import type { LaboratoryServiceContext } from "../../src/modules/laboratory/laboratory.types";
 
 const hospitalId = "11111111-1111-4111-8111-111111111111";
@@ -134,8 +145,15 @@ function labOrderItemWithOrder(overrides: Partial<LabOrderItem> = {}) {
     labOrder: {
       id: labOrderId,
       hospitalId,
+      patientId,
+      orderNumber: "LAB2026000001",
       status: LAB_ORDER_STATUS.ORDERED,
       deletedAt: null
+    },
+    labTest: {
+      id: labTestId,
+      testCode: "CBC",
+      departmentId
     }
   };
 }
@@ -254,14 +272,20 @@ function repositoryMock(
     createLabOrder: jest.fn().mockResolvedValue(labOrder()),
     updateLabOrder: jest.fn().mockResolvedValue(labOrder({ version: 2 })),
     findLabOrderById: jest.fn().mockResolvedValue(labOrder()),
+    findLabOrderByNumber: jest.fn().mockResolvedValue(labOrder()),
     searchLabOrders: jest.fn().mockResolvedValue({ content: [labOrder()], totalElements: 1 }),
     findLabOrderItemById: jest.fn().mockResolvedValue(labOrderItemWithOrder()),
     updateLabOrderItem: jest.fn(),
+    findPatientChargeBySourceReference: jest.fn().mockResolvedValue(null),
+    findActiveBillingConfigurations: jest.fn().mockResolvedValue([]),
+    findApprovedBillingServiceVersion: jest.fn().mockResolvedValue(null),
     createLabResult: jest.fn().mockResolvedValue(labResult()),
     updateLabResult: jest.fn(),
     findLabResultById: jest.fn().mockResolvedValue(labResultWithOrderItem()),
     findLabResultByOrderItemId: jest.fn().mockResolvedValue(null),
-    searchPatientLabHistory: jest.fn().mockResolvedValue({ content: [patientLabHistoryRecord()], totalElements: 1 }),
+    searchPatientLabHistory: jest
+      .fn()
+      .mockResolvedValue({ content: [patientLabHistoryRecord()], totalElements: 1 }),
     ...overrides
   };
 }
@@ -296,8 +320,31 @@ function serviceFixture(
     transactionSpy();
     return operation(transactionClient);
   };
-  const service = new LaboratoryService(repositoryFactory, numberGenerator, references, transactionRunner);
-  return { service, repository, references, repositoryFactory, numberGenerator, transactionSpy, transactionClient };
+  const laboratoryChargeAutomation = {
+    provisionForSampleReceivedItem: jest.fn().mockResolvedValue({ status: "created" })
+  };
+  const identifierResolver = {
+    resolvePatientId: jest.fn().mockResolvedValue({ id: patientId })
+  };
+  const service = new LaboratoryService(
+    repositoryFactory,
+    numberGenerator,
+    references,
+    transactionRunner,
+    laboratoryChargeAutomation,
+    identifierResolver
+  );
+  return {
+    service,
+    repository,
+    references,
+    repositoryFactory,
+    numberGenerator,
+    transactionSpy,
+    transactionClient,
+    laboratoryChargeAutomation,
+    identifierResolver
+  };
 }
 
 describe("laboratory lab test catalog service", () => {
@@ -328,8 +375,14 @@ describe("laboratory lab test catalog service", () => {
   });
 
   it("creates a lab order in one transaction using shared number generation", async () => {
-    const { service, repository, repositoryFactory, numberGenerator, transactionSpy, transactionClient } =
-      serviceFixture();
+    const {
+      service,
+      repository,
+      repositoryFactory,
+      numberGenerator,
+      transactionSpy,
+      transactionClient
+    } = serviceFixture();
 
     const result = await service.createLabOrder(context, {
       patientId,
@@ -356,6 +409,38 @@ describe("laboratory lab test catalog service", () => {
       status: LAB_ORDER_STATUS.ORDERED,
       priority: LAB_PRIORITY.URGENT
     });
+  });
+
+  it("resolves a lab order by business number inside the current hospital scope", async () => {
+    const repository = repositoryMock({
+      findLabOrderByNumber: jest.fn().mockResolvedValue(labOrder({ orderNumber: "LAB2026000001" }))
+    });
+    const { service } = serviceFixture(repository);
+
+    const result = await service.getLabOrderByNumber(context, "LAB2026000001");
+
+    expect(result.orderNumber).toBe("LAB2026000001");
+    expect(repository.findLabOrderByNumber.mock.calls).toContainEqual([
+      hospitalId,
+      "LAB2026000001"
+    ]);
+    expect(repository.findLabOrderById.mock.calls).toHaveLength(0);
+  });
+
+  it("does not resolve a lab order business number outside the current hospital scope", async () => {
+    const repository = repositoryMock({
+      findLabOrderByNumber: jest.fn().mockResolvedValue(null)
+    });
+    const { service } = serviceFixture(repository);
+
+    await expect(
+      service.getLabOrderByNumber({ ...context, hospitalId: otherHospitalId }, "LAB2026000001")
+    ).rejects.toBeInstanceOf(NotFoundError);
+
+    expect(repository.findLabOrderByNumber.mock.calls).toContainEqual([
+      otherHospitalId,
+      "LAB2026000001"
+    ]);
   });
 
   it("validates lab order references and duplicate tests", async () => {
@@ -427,7 +512,9 @@ describe("laboratory lab test catalog service", () => {
   it("updates lab order status through approved transitions with optimistic locking", async () => {
     const repository = repositoryMock({
       findLabOrderById: jest.fn().mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.ORDERED })),
-      updateLabOrder: jest.fn().mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.SAMPLE_COLLECTED, version: 2 }))
+      updateLabOrder: jest
+        .fn()
+        .mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.SAMPLE_COLLECTED, version: 2 }))
     });
     const { service } = serviceFixture(repository);
 
@@ -460,7 +547,9 @@ describe("laboratory lab test catalog service", () => {
   it("cancels a lab order from allowed states and prevents duplicate cancellation", async () => {
     const repository = repositoryMock({
       findLabOrderById: jest.fn().mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.ORDERED })),
-      updateLabOrder: jest.fn().mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.CANCELLED, version: 2 }))
+      updateLabOrder: jest
+        .fn()
+        .mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.CANCELLED, version: 2 }))
     });
     const { service } = serviceFixture(repository);
 
@@ -478,7 +567,11 @@ describe("laboratory lab test catalog service", () => {
 
     await expect(
       serviceFixture(
-        repositoryMock({ findLabOrderById: jest.fn().mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.CANCELLED })) })
+        repositoryMock({
+          findLabOrderById: jest
+            .fn()
+            .mockResolvedValue(labOrder({ status: LAB_ORDER_STATUS.CANCELLED }))
+        })
       ).service.cancelLabOrder(context, labOrderId, {
         cancellationReason: "Duplicate order",
         expectedVersion: 1
@@ -501,10 +594,14 @@ describe("laboratory lab test catalog service", () => {
     });
     const { service: collectService } = serviceFixture(collectRepository);
 
-    const collected = await collectService.updateLabOrderItemStatus(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
-      status: LAB_ORDER_STATUS.SAMPLE_COLLECTED,
-      expectedVersion: 1
-    });
+    const collected = await collectService.updateLabOrderItemStatus(
+      context,
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      {
+        status: LAB_ORDER_STATUS.SAMPLE_COLLECTED,
+        expectedVersion: 1
+      }
+    );
 
     expect(collected.status).toBe(LAB_ORDER_STATUS.SAMPLE_COLLECTED);
     expect(collectRepository.updateLabOrderItem.mock.calls[0]?.[2]).toMatchObject({
@@ -531,12 +628,17 @@ describe("laboratory lab test catalog service", () => {
         })
       )
     });
-    const { service: receiveService } = serviceFixture(receiveRepository);
+    const { service: receiveService, laboratoryChargeAutomation } =
+      serviceFixture(receiveRepository);
 
-    const received = await receiveService.updateLabOrderItemStatus(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
-      status: LAB_ORDER_STATUS.SAMPLE_RECEIVED,
-      expectedVersion: 1
-    });
+    const received = await receiveService.updateLabOrderItemStatus(
+      context,
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      {
+        status: LAB_ORDER_STATUS.SAMPLE_RECEIVED,
+        expectedVersion: 1
+      }
+    );
 
     expect(received.status).toBe(LAB_ORDER_STATUS.SAMPLE_RECEIVED);
     expect(receiveRepository.updateLabOrderItem.mock.calls[0]?.[2]).toMatchObject({
@@ -544,6 +646,31 @@ describe("laboratory lab test catalog service", () => {
       receiver: { connect: { id: userId } },
       updater: { connect: { id: userId } }
     });
+    const chargeAutomationCalls = laboratoryChargeAutomation.provisionForSampleReceivedItem.mock
+      .calls as readonly [LaboratoryServiceContext, LabOrderItemWithOrder][];
+    expect(chargeAutomationCalls[0]?.[0]).toBe(context);
+    expect(chargeAutomationCalls[0]?.[1]).toMatchObject({
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      status: LAB_ORDER_STATUS.SAMPLE_RECEIVED
+    });
+    expect(chargeAutomationCalls[0]?.[1].labOrder.orderNumber).toBe("LAB2026000001");
+  });
+
+  it("does not trigger laboratory charge automation for non-billable item status transitions", async () => {
+    const repository = repositoryMock({
+      findLabOrderItemById: jest.fn().mockResolvedValue(labOrderItemWithOrder()),
+      updateLabOrderItem: jest
+        .fn()
+        .mockResolvedValue(labOrderItem({ status: LAB_ORDER_STATUS.SAMPLE_COLLECTED }))
+    });
+    const { service, laboratoryChargeAutomation } = serviceFixture(repository);
+
+    await service.updateLabOrderItemStatus(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
+      status: LAB_ORDER_STATUS.SAMPLE_COLLECTED,
+      expectedVersion: 1
+    });
+
+    expect(laboratoryChargeAutomation.provisionForSampleReceivedItem).not.toHaveBeenCalled();
   });
 
   it("rejects duplicate sample collection and receive before collection", async () => {
@@ -564,19 +691,27 @@ describe("laboratory lab test catalog service", () => {
     ).rejects.toBeInstanceOf(ConflictError);
 
     await expect(
-      serviceFixture().service.updateLabOrderItemStatus(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
-        status: LAB_ORDER_STATUS.SAMPLE_RECEIVED,
-        expectedVersion: 1
-      })
+      serviceFixture().service.updateLabOrderItemStatus(
+        context,
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        {
+          status: LAB_ORDER_STATUS.SAMPLE_RECEIVED,
+          expectedVersion: 1
+        }
+      )
     ).rejects.toBeInstanceOf(BusinessRuleError);
   });
 
   it("rejects invalid item transitions, cancelled parent orders, and version conflicts", async () => {
     await expect(
-      serviceFixture().service.updateLabOrderItemStatus(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
-        status: LAB_ORDER_STATUS.COMPLETED,
-        expectedVersion: 1
-      })
+      serviceFixture().service.updateLabOrderItemStatus(
+        context,
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        {
+          status: LAB_ORDER_STATUS.COMPLETED,
+          expectedVersion: 1
+        }
+      )
     ).rejects.toBeInstanceOf(BusinessRuleError);
 
     await expect(
@@ -584,7 +719,12 @@ describe("laboratory lab test catalog service", () => {
         repositoryMock({
           findLabOrderItemById: jest.fn().mockResolvedValue({
             ...labOrderItemWithOrder(),
-            labOrder: { id: labOrderId, hospitalId, status: LAB_ORDER_STATUS.CANCELLED, deletedAt: null }
+            labOrder: {
+              id: labOrderId,
+              hospitalId,
+              status: LAB_ORDER_STATUS.CANCELLED,
+              deletedAt: null
+            }
           })
         })
       ).service.updateLabOrderItemStatus(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
@@ -594,10 +734,14 @@ describe("laboratory lab test catalog service", () => {
     ).rejects.toBeInstanceOf(BusinessRuleError);
 
     await expect(
-      serviceFixture().service.updateLabOrderItemStatus(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
-        status: LAB_ORDER_STATUS.SAMPLE_COLLECTED,
-        expectedVersion: 99
-      })
+      serviceFixture().service.updateLabOrderItemStatus(
+        context,
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        {
+          status: LAB_ORDER_STATUS.SAMPLE_COLLECTED,
+          expectedVersion: 99
+        }
+      )
     ).rejects.toBeInstanceOf(ConflictError);
   });
 
@@ -611,9 +755,12 @@ describe("laboratory lab test catalog service", () => {
         })
       ),
       createLabResult: jest.fn().mockResolvedValue(labResult({ resultText: "Hemoglobin normal" })),
-      updateLabOrderItem: jest.fn().mockResolvedValue(labOrderItem({ status: LAB_ORDER_STATUS.COMPLETED }))
+      updateLabOrderItem: jest
+        .fn()
+        .mockResolvedValue(labOrderItem({ status: LAB_ORDER_STATUS.COMPLETED }))
     });
-    const { service, repositoryFactory, transactionSpy, transactionClient } = serviceFixture(repository);
+    const { service, repositoryFactory, transactionSpy, transactionClient } =
+      serviceFixture(repository);
 
     const result = await service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
       resultText: "Hemoglobin normal",
@@ -643,7 +790,9 @@ describe("laboratory lab test catalog service", () => {
 
   it("enters JSON and combined text plus JSON lab results", async () => {
     const repository = repositoryMock({
-      findLabOrderItemById: jest.fn().mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.IN_PROGRESS })),
+      findLabOrderItemById: jest
+        .fn()
+        .mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.IN_PROGRESS })),
       createLabResult: jest.fn().mockResolvedValue(
         labResult({
           resultText: "CBC panel",
@@ -682,13 +831,17 @@ describe("laboratory lab test catalog service", () => {
 
   it("rejects duplicate result entry", async () => {
     const repository = repositoryMock({
-      findLabOrderItemById: jest.fn().mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.IN_PROGRESS })),
+      findLabOrderItemById: jest
+        .fn()
+        .mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.IN_PROGRESS })),
       findLabResultByOrderItemId: jest.fn().mockResolvedValue(labResult())
     });
     const { service } = serviceFixture(repository);
 
     await expect(
-      service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", { resultText: "Normal" })
+      service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
+        resultText: "Normal"
+      })
     ).rejects.toBeInstanceOf(BusinessRuleError);
 
     expect(repository.createLabResult.mock.calls).toHaveLength(0);
@@ -704,9 +857,13 @@ describe("laboratory lab test catalog service", () => {
     await expect(
       serviceFixture(
         repositoryMock({
-          findLabOrderItemById: jest.fn().mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.CANCELLED }))
+          findLabOrderItemById: jest
+            .fn()
+            .mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.CANCELLED }))
         })
-      ).service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", { resultText: "Normal" })
+      ).service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
+        resultText: "Normal"
+      })
     ).rejects.toBeInstanceOf(BusinessRuleError);
 
     await expect(
@@ -714,23 +871,34 @@ describe("laboratory lab test catalog service", () => {
         repositoryMock({
           findLabOrderItemById: jest.fn().mockResolvedValue({
             ...labOrderItemWithOrder({ status: LAB_ORDER_STATUS.IN_PROGRESS }),
-            labOrder: { id: labOrderId, hospitalId, status: LAB_ORDER_STATUS.CANCELLED, deletedAt: null }
+            labOrder: {
+              id: labOrderId,
+              hospitalId,
+              status: LAB_ORDER_STATUS.CANCELLED,
+              deletedAt: null
+            }
           })
         })
-      ).service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", { resultText: "Normal" })
+      ).service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
+        resultText: "Normal"
+      })
     ).rejects.toBeInstanceOf(BusinessRuleError);
   });
 
   it("propagates item completion failure so transaction can roll back result entry", async () => {
     const repository = repositoryMock({
-      findLabOrderItemById: jest.fn().mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.IN_PROGRESS })),
+      findLabOrderItemById: jest
+        .fn()
+        .mockResolvedValue(labOrderItemWithOrder({ status: LAB_ORDER_STATUS.IN_PROGRESS })),
       createLabResult: jest.fn().mockResolvedValue(labResult()),
       updateLabOrderItem: jest.fn().mockRejectedValue(new Error("item update failed"))
     });
     const { service, transactionSpy } = serviceFixture(repository);
 
     await expect(
-      service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", { resultText: "Normal" })
+      service.enterLabResult(context, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", {
+        resultText: "Normal"
+      })
     ).rejects.toThrow("item update failed");
 
     expect(transactionSpy).toHaveBeenCalledTimes(1);
@@ -801,7 +969,9 @@ describe("laboratory lab test catalog service", () => {
     const { service } = serviceFixture();
 
     await expect(
-      service.updateLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", { expectedVersion: 1 })
+      service.updateLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        expectedVersion: 1
+      })
     ).rejects.toBeInstanceOf(BusinessRuleError);
     await expect(
       service.updateLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
@@ -821,7 +991,9 @@ describe("laboratory lab test catalog service", () => {
     await expect(
       serviceFixture(
         repositoryMock({
-          findLabResultById: jest.fn().mockResolvedValue(labResultWithOrderItem({ verifiedBy: userId }))
+          findLabResultById: jest
+            .fn()
+            .mockResolvedValue(labResultWithOrderItem({ verifiedBy: userId }))
         })
       ).service.updateLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
         resultText: "Updated",
@@ -837,7 +1009,12 @@ describe("laboratory lab test catalog service", () => {
             labOrderItem: {
               id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
               status: LAB_ORDER_STATUS.COMPLETED,
-              labOrder: { id: labOrderId, hospitalId, status: LAB_ORDER_STATUS.CANCELLED, deletedAt: null }
+              labOrder: {
+                id: labOrderId,
+                hospitalId,
+                status: LAB_ORDER_STATUS.CANCELLED,
+                deletedAt: null
+              }
             }
           })
         })
@@ -855,7 +1032,12 @@ describe("laboratory lab test catalog service", () => {
             labOrderItem: {
               id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
               status: LAB_ORDER_STATUS.CANCELLED,
-              labOrder: { id: labOrderId, hospitalId, status: LAB_ORDER_STATUS.COMPLETED, deletedAt: null }
+              labOrder: {
+                id: labOrderId,
+                hospitalId,
+                status: LAB_ORDER_STATUS.COMPLETED,
+                deletedAt: null
+              }
             }
           })
         })
@@ -866,11 +1048,12 @@ describe("laboratory lab test catalog service", () => {
     ).rejects.toBeInstanceOf(ConflictError);
 
     await expect(
-      serviceFixture(repositoryMock({ findLabResultById: jest.fn().mockResolvedValue(null) }))
-        .service.updateLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
-          resultText: "Updated",
-          expectedVersion: 1
-        })
+      serviceFixture(
+        repositoryMock({ findLabResultById: jest.fn().mockResolvedValue(null) })
+      ).service.updateLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        resultText: "Updated",
+        expectedVersion: 1
+      })
     ).rejects.toBeInstanceOf(NotFoundError);
 
     await expect(
@@ -922,12 +1105,16 @@ describe("laboratory lab test catalog service", () => {
   it("rejects duplicate verification", async () => {
     const { service, repository } = serviceFixture(
       repositoryMock({
-        findLabResultById: jest.fn().mockResolvedValue(labResultWithOrderItem({ verifiedBy: userId }))
+        findLabResultById: jest
+          .fn()
+          .mockResolvedValue(labResultWithOrderItem({ verifiedBy: userId }))
       })
     );
 
     await expect(
-      service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", { expectedVersion: 1 })
+      service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        expectedVersion: 1
+      })
     ).rejects.toBeInstanceOf(ConflictError);
 
     expect(repository.updateLabResult.mock.calls).toHaveLength(0);
@@ -935,8 +1122,11 @@ describe("laboratory lab test catalog service", () => {
 
   it("rejects verification for missing, cancelled, and non-completed records", async () => {
     await expect(
-      serviceFixture(repositoryMock({ findLabResultById: jest.fn().mockResolvedValue(null) }))
-        .service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", { expectedVersion: 1 })
+      serviceFixture(
+        repositoryMock({ findLabResultById: jest.fn().mockResolvedValue(null) })
+      ).service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        expectedVersion: 1
+      })
     ).rejects.toBeInstanceOf(NotFoundError);
 
     await expect(
@@ -947,11 +1137,18 @@ describe("laboratory lab test catalog service", () => {
             labOrderItem: {
               id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
               status: LAB_ORDER_STATUS.COMPLETED,
-              labOrder: { id: labOrderId, hospitalId, status: LAB_ORDER_STATUS.CANCELLED, deletedAt: null }
+              labOrder: {
+                id: labOrderId,
+                hospitalId,
+                status: LAB_ORDER_STATUS.CANCELLED,
+                deletedAt: null
+              }
             }
           })
         })
-      ).service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", { expectedVersion: 1 })
+      ).service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        expectedVersion: 1
+      })
     ).rejects.toBeInstanceOf(ConflictError);
 
     await expect(
@@ -962,11 +1159,18 @@ describe("laboratory lab test catalog service", () => {
             labOrderItem: {
               id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
               status: LAB_ORDER_STATUS.CANCELLED,
-              labOrder: { id: labOrderId, hospitalId, status: LAB_ORDER_STATUS.COMPLETED, deletedAt: null }
+              labOrder: {
+                id: labOrderId,
+                hospitalId,
+                status: LAB_ORDER_STATUS.COMPLETED,
+                deletedAt: null
+              }
             }
           })
         })
-      ).service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", { expectedVersion: 1 })
+      ).service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        expectedVersion: 1
+      })
     ).rejects.toBeInstanceOf(ConflictError);
 
     await expect(
@@ -977,11 +1181,18 @@ describe("laboratory lab test catalog service", () => {
             labOrderItem: {
               id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
               status: LAB_ORDER_STATUS.IN_PROGRESS,
-              labOrder: { id: labOrderId, hospitalId, status: LAB_ORDER_STATUS.IN_PROGRESS, deletedAt: null }
+              labOrder: {
+                id: labOrderId,
+                hospitalId,
+                status: LAB_ORDER_STATUS.IN_PROGRESS,
+                deletedAt: null
+              }
             }
           })
         })
-      ).service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", { expectedVersion: 1 })
+      ).service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        expectedVersion: 1
+      })
     ).rejects.toBeInstanceOf(BusinessRuleError);
   });
 
@@ -989,13 +1200,17 @@ describe("laboratory lab test catalog service", () => {
     const { service } = serviceFixture();
 
     await expect(
-      service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", { expectedVersion: 99 })
+      service.verifyLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
+        expectedVersion: 99
+      })
     ).rejects.toBeInstanceOf(ConflictError);
 
     await expect(
       serviceFixture(
         repositoryMock({
-          findLabResultById: jest.fn().mockResolvedValue(labResultWithOrderItem({ verifiedAt: new Date() }))
+          findLabResultById: jest
+            .fn()
+            .mockResolvedValue(labResultWithOrderItem({ verifiedAt: new Date() }))
         })
       ).service.updateLabResult(context, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {
         resultText: "Should fail",
@@ -1005,7 +1220,9 @@ describe("laboratory lab test catalog service", () => {
   });
 
   it("prevents duplicate lab test codes within the same hospital", async () => {
-    const repository = repositoryMock({ findLabTestByCode: jest.fn().mockResolvedValue(labTest()) });
+    const repository = repositoryMock({
+      findLabTestByCode: jest.fn().mockResolvedValue(labTest())
+    });
     const { service } = serviceFixture(repository);
 
     await expect(
@@ -1091,13 +1308,15 @@ describe("laboratory lab test catalog service", () => {
 
   it("rejects repeated activate or deactivate operations", async () => {
     await expect(
-      serviceFixture(repositoryMock({ findLabTestById: jest.fn().mockResolvedValue(labTest({ active: true })) }))
-        .service.activateLabTest(context, labTestId, 1)
+      serviceFixture(
+        repositoryMock({ findLabTestById: jest.fn().mockResolvedValue(labTest({ active: true })) })
+      ).service.activateLabTest(context, labTestId, 1)
     ).rejects.toBeInstanceOf(BusinessRuleError);
 
     await expect(
-      serviceFixture(repositoryMock({ findLabTestById: jest.fn().mockResolvedValue(labTest({ active: false })) }))
-        .service.deactivateLabTest(context, labTestId, 1)
+      serviceFixture(
+        repositoryMock({ findLabTestById: jest.fn().mockResolvedValue(labTest({ active: false })) })
+      ).service.deactivateLabTest(context, labTestId, 1)
     ).rejects.toBeInstanceOf(BusinessRuleError);
   });
 
@@ -1130,11 +1349,18 @@ describe("laboratory lab test catalog service", () => {
   it("returns PHI-safe patient lab history with approved filters", async () => {
     const repository = repositoryMock({
       searchPatientLabHistory: jest.fn().mockResolvedValue({
-        content: [patientLabHistoryRecord({ resultText: "Normal", verifiedBy: userId, updatedBy: userId, version: 4 })],
+        content: [
+          patientLabHistoryRecord({
+            resultText: "Normal",
+            verifiedBy: userId,
+            updatedBy: userId,
+            version: 4
+          })
+        ],
         totalElements: 1
       })
     });
-    const { service, references } = serviceFixture(repository);
+    const { service, identifierResolver } = serviceFixture(repository);
 
     const result = await service.getPatientLabHistory(context, {
       patientId,
@@ -1149,7 +1375,7 @@ describe("laboratory lab test catalog service", () => {
       sortDirection: "desc"
     });
 
-    expect(references.patients.findById).toHaveBeenCalledWith(hospitalId, patientId);
+    expect(identifierResolver.resolvePatientId).toHaveBeenCalledWith(hospitalId, patientId);
     expect(repository.searchPatientLabHistory.mock.calls[0]?.[0]).toMatchObject({
       hospitalId,
       patientId,
@@ -1198,25 +1424,33 @@ describe("laboratory lab test catalog service", () => {
         encounters: { findById: jest.fn() }
       },
       async <TResult>(operation: (client: TransactionClient) => Promise<TResult>) =>
-        operation({} as TransactionClient)
+        operation({} as TransactionClient),
+      { provisionForSampleReceivedItem: jest.fn() },
+      { resolvePatientId: jest.fn().mockRejectedValue(new NotFoundError("Patient not found")) }
     );
 
     await expect(
-      missingPatientService.getPatientLabHistory({ ...context, hospitalId: otherHospitalId }, {
-        patientId,
-        page: 0,
-        size: 20
-      })
+      missingPatientService.getPatientLabHistory(
+        { ...context, hospitalId: otherHospitalId },
+        {
+          patientId,
+          page: 0,
+          size: 20
+        }
+      )
     ).rejects.toBeInstanceOf(NotFoundError);
 
     expect(repository.searchPatientLabHistory.mock.calls).toHaveLength(0);
-    await expect(service.getPatientLabHistory(context, { patientId, page: 0, size: 20 })).resolves.toBeDefined();
+    await expect(
+      service.getPatientLabHistory(context, { patientId, page: 0, size: 20 })
+    ).resolves.toBeDefined();
   });
 
   it("rejects missing lab tests and cross-hospital department references", async () => {
     await expect(
-      serviceFixture(repositoryMock({ findLabTestById: jest.fn().mockResolvedValue(null) }))
-        .service.getLabTest({ ...context, hospitalId: otherHospitalId }, labTestId)
+      serviceFixture(
+        repositoryMock({ findLabTestById: jest.fn().mockResolvedValue(null) })
+      ).service.getLabTest({ ...context, hospitalId: otherHospitalId }, labTestId)
     ).rejects.toBeInstanceOf(NotFoundError);
 
     await expect(

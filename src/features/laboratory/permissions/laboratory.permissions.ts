@@ -12,4 +12,5 @@ export const LABORATORY_PERMISSIONS = {
   LAB_RESULTS_VERIFY: 'lab_results.verify',
 } as const;
 
-export type LaboratoryPermission = (typeof LABORATORY_PERMISSIONS)[keyof typeof LABORATORY_PERMISSIONS];
+export type LaboratoryPermission =
+  (typeof LABORATORY_PERMISSIONS)[keyof typeof LABORATORY_PERMISSIONS];

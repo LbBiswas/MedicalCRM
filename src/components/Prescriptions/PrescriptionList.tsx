@@ -12,13 +12,16 @@ import {
   PRESCRIPTION_STATUS,
 } from '../../constants/prescriptions';
 import type { PrescriptionSearchParams, PrescriptionStatus } from '../../types/api';
+import type { DoctorDto, PatientDto } from '../../types/api';
 import { buildPrescriptionSearchParams } from '../../utils/prescriptionUtils';
 import { hasPermission } from '../../utils/permissions';
 import { useAuth } from '../../context/useAuth';
+import DoctorSelector from '../Common/DoctorSelector';
 import EmptyState from './EmptyState';
 import ErrorState from './ErrorState';
 import LoadingSkeleton from './LoadingSkeleton';
 import Pagination from './Pagination';
+import PatientSelector from '../Common/PatientSelector';
 import PrescriptionTable from './PrescriptionTable';
 
 const STATUS_FILTER_OPTIONS: Array<{ label: string; value: PrescriptionStatus | 'ALL' }> = [
@@ -32,8 +35,9 @@ export default function PrescriptionList() {
   const { user } = useAuth();
   const canRead = hasPermission(user, PRESCRIPTION_PERMISSIONS.READ);
   const canCreate = hasPermission(user, PRESCRIPTION_PERMISSIONS.CREATE);
-  const [patientId, setPatientId] = useState('');
-  const [doctorId, setDoctorId] = useState('');
+  const hospitalId = user?.hospitals?.[0]?.hospitalId ?? sessionStorage.getItem('hospitalId') ?? '';
+  const [selectedPatient, setSelectedPatient] = useState<PatientDto | null>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<DoctorDto | null>(null);
   const [status, setStatus] = useState<PrescriptionStatus | 'ALL'>('ALL');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -43,15 +47,15 @@ export default function PrescriptionList() {
   const searchParams = useMemo<PrescriptionSearchParams>(
     () =>
       buildPrescriptionSearchParams({
-        patientId: patientId.trim() || undefined,
-        doctorId: doctorId.trim() || undefined,
+        patientId: selectedPatient?.id,
+        doctorId: selectedDoctor?.id,
         status: status === 'ALL' ? undefined : status,
         dateFrom: dateFrom || undefined,
         dateTo: dateTo || undefined,
         page,
         size,
       }),
-    [dateFrom, dateTo, doctorId, page, patientId, size, status]
+    [dateFrom, dateTo, page, selectedDoctor?.id, selectedPatient?.id, size, status]
   );
 
   const {
@@ -70,11 +74,15 @@ export default function PrescriptionList() {
   const totalPages = prescriptionPage?.totalPages ?? 0;
   const totalElements = prescriptionPage?.totalElements ?? 0;
   const hasFilters =
-    patientId.trim() !== '' || doctorId.trim() !== '' || status !== 'ALL' || dateFrom !== '' || dateTo !== '';
+    selectedPatient !== null ||
+    selectedDoctor !== null ||
+    status !== 'ALL' ||
+    dateFrom !== '' ||
+    dateTo !== '';
 
   const resetFilters = () => {
-    setPatientId('');
-    setDoctorId('');
+    setSelectedPatient(null);
+    setSelectedDoctor(null);
     setStatus('ALL');
     setDateFrom('');
     setDateTo('');
@@ -118,32 +126,32 @@ export default function PrescriptionList() {
 
       <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-          <label className="min-w-0">
-            <span className="mb-1 block text-sm font-medium text-gray-700">Patient ID</span>
-            <input
-              type="text"
-              value={patientId}
-              onChange={(event) => handleFilterChange(() => setPatientId(event.target.value))}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-              placeholder="Patient UUID"
+          <div className="min-w-0">
+            <PatientSelector
+              value={selectedPatient}
+              onSelect={(patient) => handleFilterChange(() => setSelectedPatient(patient))}
+              hospitalId={hospitalId}
+              disabled={!hospitalId}
+              placeholder="Search patient ID or name"
             />
-          </label>
-          <label className="min-w-0">
-            <span className="mb-1 block text-sm font-medium text-gray-700">Doctor ID</span>
-            <input
-              type="text"
-              value={doctorId}
-              onChange={(event) => handleFilterChange(() => setDoctorId(event.target.value))}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-              placeholder="Doctor UUID"
+          </div>
+          <div className="min-w-0">
+            <DoctorSelector
+              value={selectedDoctor}
+              onSelect={(doctor) => handleFilterChange(() => setSelectedDoctor(doctor))}
+              hospitalId={hospitalId}
+              disabled={!hospitalId}
+              placeholder="Search doctor ID or name"
             />
-          </label>
+          </div>
           <label className="min-w-0">
             <span className="mb-1 block text-sm font-medium text-gray-700">Status</span>
             <select
               value={status}
               onChange={(event) =>
-                handleFilterChange(() => setStatus(event.target.value as PrescriptionStatus | 'ALL'))
+                handleFilterChange(() =>
+                  setStatus(event.target.value as PrescriptionStatus | 'ALL')
+                )
               }
               className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
             >

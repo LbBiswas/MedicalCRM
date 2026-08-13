@@ -14,6 +14,7 @@ const activeSlotStatuses = ["cancelled", "no_show"];
 export class AppointmentsRepository {
   public async search(input: {
     readonly hospitalId: string;
+    readonly patientId?: string;
     readonly appointmentDate?: Date;
     readonly status?: string;
     readonly search?: string;
@@ -23,6 +24,7 @@ export class AppointmentsRepository {
   }) {
     const where: Prisma.AppointmentWhereInput = {
       hospitalId: input.hospitalId,
+      patientId: input.patientId,
       deletedAt: null,
       appointmentDate: input.appointmentDate,
       status: input.status,
@@ -56,6 +58,13 @@ export class AppointmentsRepository {
   public findById(hospitalId: string, id: string) {
     return prisma.appointment.findFirst({
       where: { id, hospitalId, deletedAt: null },
+      include: appointmentInclude
+    });
+  }
+
+  public findByAppointmentNumber(hospitalId: string, appointmentNumber: string) {
+    return prisma.appointment.findFirst({
+      where: { appointmentNumber, hospitalId, deletedAt: null },
       include: appointmentInclude
     });
   }
@@ -109,10 +118,60 @@ export class AppointmentsRepository {
     });
   }
 
-  public findLastAppointmentNumber(hospitalId: string) {
+  public findPatientChargeBySourceReference(hospitalId: string, sourceReference: string) {
+    return prisma.patientCharge.findFirst({
+      where: {
+        hospitalId,
+        sourceModule: "APPOINTMENT",
+        sourceReference,
+        deletedAt: null
+      },
+      select: { id: true, chargeNumber: true, sourceReference: true }
+    });
+  }
+
+  public findActiveBillingConfigurations(
+    hospitalId: string,
+    configurationCodes: readonly string[]
+  ) {
+    const today = new Date();
+    return prisma.billingConfiguration.findMany({
+      where: {
+        hospitalId,
+        configurationCode: { in: [...configurationCodes] },
+        status: "ACTIVE",
+        OR: [{ effectiveFrom: null }, { effectiveFrom: { lte: today } }],
+        AND: [{ OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }]
+      },
+      orderBy: [{ effectiveFrom: "desc" }, { updatedAt: "desc" }]
+    });
+  }
+
+  public findApprovedBillingServiceVersion(hospitalId: string, serviceVersionId: string) {
+    const today = new Date();
+    return prisma.billingServiceVersion.findFirst({
+      where: {
+        id: serviceVersionId,
+        approvalStatus: "APPROVED",
+        effectiveFrom: { lte: today },
+        OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }],
+        service: {
+          hospitalId,
+          status: "ACTIVE",
+          deletedAt: null
+        }
+      },
+      select: { id: true }
+    });
+  }
+
+  public findLastAppointmentNumber(hospitalId: string, prefix?: string) {
     return prisma.appointment.findFirst({
-      where: { hospitalId },
-      orderBy: { createdAt: "desc" },
+      where: {
+        hospitalId,
+        appointmentNumber: prefix ? { startsWith: prefix } : undefined
+      },
+      orderBy: { appointmentNumber: "desc" },
       select: { appointmentNumber: true }
     });
   }

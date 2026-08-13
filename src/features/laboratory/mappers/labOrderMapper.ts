@@ -1,9 +1,16 @@
-import type { LabOrderItemResponseDto, LabOrderItemViewModel, LabOrderResponseDto, LabOrderViewModel } from '../types';
+import type {
+  LabOrderItemResponseDto,
+  LabOrderItemViewModel,
+  LabOrderResponseDto,
+  LabOrderViewModel,
+} from '../types';
 import { formatLabDateTime, formatPersonName } from '../utils';
 import { mapLabOrderItemStatus, mapLabOrderStatus } from './statusMapper';
 import { mapLabPriority } from './priorityMapper';
 
-export const mapLabOrderItemToViewModel = (item: LabOrderItemResponseDto): LabOrderItemViewModel => ({
+export const mapLabOrderItemToViewModel = (
+  item: LabOrderItemResponseDto
+): LabOrderItemViewModel => ({
   ...item,
   testDisplayName: `${item.testCodeSnapshot} - ${item.testNameSnapshot}`,
   statusDisplay: mapLabOrderItemStatus(item.status),

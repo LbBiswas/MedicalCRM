@@ -12,7 +12,7 @@ import {
   Download,
   Send,
   Phone,
-  Mail
+  Mail,
 } from 'lucide-react';
 import { Bill } from '../../types';
 import BillDetails from './BillDetails';
@@ -687,7 +687,8 @@ const mockBills: Bill[] = [
     dueDate: '2024-02-18',
     paidDate: '2024-01-20',
     paymentMethod: 'insurance',
-    notes: '5-day IPD stay: 2 days ICU + 3 days Private Room. Neurological condition with full recovery. Insurance claim processed.',
+    notes:
+      '5-day IPD stay: 2 days ICU + 3 days Private Room. Neurological condition with full recovery. Insurance claim processed.',
     createdAt: '2024-01-19T16:00:00Z',
     updatedAt: '2024-01-20T10:00:00Z',
     patient: {
@@ -725,33 +726,38 @@ export default function BillList() {
 
   // Group bills by patient
   const groupBillsByPatient = (bills: Bill[]) => {
-    const grouped = bills.reduce((acc, bill) => {
-      const patientId = bill.patientId;
-      if (!acc[patientId]) {
-        acc[patientId] = [];
-      }
-      acc[patientId].push(bill);
-      return acc;
-    }, {} as Record<string, Bill[]>);
+    const grouped = bills.reduce(
+      (acc, bill) => {
+        const patientId = bill.patientId;
+        if (!acc[patientId]) {
+          acc[patientId] = [];
+        }
+        acc[patientId].push(bill);
+        return acc;
+      },
+      {} as Record<string, Bill[]>
+    );
 
     return Object.entries(grouped).map(([, patientBills]) => ({
       patient: patientBills[0].patient!,
-      bills: patientBills.sort((a, b) => new Date(b.billDate).getTime() - new Date(a.billDate).getTime())
+      bills: patientBills.sort(
+        (a, b) => new Date(b.billDate).getTime() - new Date(a.billDate).getTime()
+      ),
     }));
   };
 
-  const filteredBills = bills.filter(bill => {
-    const matchesSearch = 
+  const filteredBills = bills.filter((bill) => {
+    const matchesSearch =
       bill.billNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       bill.patient?.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       bill.patient?.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       bill.patient?.email.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesStatus = statusFilter === 'all' || bill.status === statusFilter;
-    
+
     const matchesDateFrom = !dateFromFilter || bill.billDate >= dateFromFilter;
     const matchesDateTo = !dateToFilter || bill.billDate <= dateToFilter;
-    
+
     return matchesSearch && matchesStatus && matchesDateFrom && matchesDateTo;
   });
 
@@ -760,14 +766,14 @@ export default function BillList() {
   const getPatientStats = (patientBills: Bill[]) => {
     const totalAmount = patientBills.reduce((sum, bill) => sum + bill.totalAmount, 0);
     const paidAmount = patientBills.reduce((sum, bill) => sum + bill.paidAmount, 0);
-    const pendingCount = patientBills.filter(bill => bill.balanceAmount > 0).length;
-    
-    return { 
-      totalAmount, 
-      paidAmount, 
+    const pendingCount = patientBills.filter((bill) => bill.balanceAmount > 0).length;
+
+    return {
+      totalAmount,
+      paidAmount,
       pendingCount,
       totalBills: patientBills.length,
-      latestBillDate: patientBills[0]?.billDate
+      latestBillDate: patientBills[0]?.billDate,
     };
   };
 
@@ -839,9 +845,12 @@ export default function BillList() {
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {groupedBills.map(({ patient, bills: patientBills }) => {
           const stats = getPatientStats(patientBills);
-          
+
           return (
-            <div key={patient.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div
+              key={patient.id}
+              className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow"
+            >
               {/* Patient Header */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center space-x-3">
@@ -873,11 +882,15 @@ export default function BillList() {
                   <div className="text-xs text-blue-600">Total Bills</div>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 text-center">
-                  <div className="text-lg font-bold text-green-600">₹{stats.totalAmount.toFixed(0)}</div>
+                  <div className="text-lg font-bold text-green-600">
+                    ₹{stats.totalAmount.toFixed(0)}
+                  </div>
                   <div className="text-xs text-green-600">Total Amount</div>
                 </div>
                 <div className="bg-purple-50 rounded-lg p-3 text-center">
-                  <div className="text-lg font-bold text-purple-600">₹{stats.paidAmount.toFixed(0)}</div>
+                  <div className="text-lg font-bold text-purple-600">
+                    ₹{stats.paidAmount.toFixed(0)}
+                  </div>
                   <div className="text-xs text-purple-600">Paid Amount</div>
                 </div>
                 <div className="bg-red-50 rounded-lg p-3 text-center">
@@ -900,16 +913,28 @@ export default function BillList() {
                     <Eye className="w-3 h-3" />
                     <span>View Details</span>
                   </button>
-                  <button className="text-green-600 hover:text-green-900 p-1 rounded transition-colors" title="Edit">
+                  <button
+                    className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
+                    title="Edit"
+                  >
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button className="text-purple-600 hover:text-purple-900 p-1 rounded transition-colors" title="Download">
+                  <button
+                    className="text-purple-600 hover:text-purple-900 p-1 rounded transition-colors"
+                    title="Download"
+                  >
                     <Download className="w-4 h-4" />
                   </button>
-                  <button className="text-indigo-600 hover:text-indigo-900 p-1 rounded transition-colors" title="Send">
+                  <button
+                    className="text-indigo-600 hover:text-indigo-900 p-1 rounded transition-colors"
+                    title="Send"
+                  >
                     <Send className="w-4 h-4" />
                   </button>
-                  <button className="text-red-600 hover:text-red-900 p-1 rounded transition-colors" title="Delete">
+                  <button
+                    className="text-red-600 hover:text-red-900 p-1 rounded transition-colors"
+                    title="Delete"
+                  >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -927,12 +952,7 @@ export default function BillList() {
       )}
 
       {/* Bill Details Modal */}
-      {selectedBill && (
-        <BillDetails
-          bill={selectedBill}
-          onClose={() => setSelectedBill(null)}
-        />
-      )}
+      {selectedBill && <BillDetails bill={selectedBill} onClose={() => setSelectedBill(null)} />}
     </div>
   );
 }

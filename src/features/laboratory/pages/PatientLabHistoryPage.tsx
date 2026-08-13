@@ -4,7 +4,12 @@ import { Card, ErrorState } from '../../../components/shared';
 import { useAuth } from '../../../context/useAuth';
 import { hasPermission } from '../../../utils/permissions';
 import { LABORATORY_LIMITS, LABORATORY_ROUTES } from '../constants';
-import { PatientLabHistoryFilters, PatientLabHistoryHeader, PatientLabHistoryPagination, PatientLabHistoryTable } from '../components';
+import {
+  PatientLabHistoryFilters,
+  PatientLabHistoryHeader,
+  PatientLabHistoryPagination,
+  PatientLabHistoryTable,
+} from '../components';
 import { usePatientLabHistory } from '../hooks';
 import { LABORATORY_PERMISSIONS } from '../permissions';
 import type { PatientLabHistoryQueryDto } from '../types';
@@ -24,7 +29,11 @@ export default function PatientLabHistoryPage() {
   const [filters, setFilters] = useState<PatientLabHistoryQueryDto>(initialFilters);
 
   const canReadHistory = hasPermission(user, LABORATORY_PERMISSIONS.LAB_RESULTS_READ);
-  const historyQuery = usePatientLabHistory(patientId ?? '', filters, Boolean(patientId) && canReadHistory);
+  const historyQuery = usePatientLabHistory(
+    patientId ?? '',
+    filters,
+    Boolean(patientId) && canReadHistory
+  );
   const history = historyQuery.data?.content ?? [];
   const totalPages = historyQuery.data?.totalPages ?? 0;
 
@@ -63,7 +72,11 @@ export default function PatientLabHistoryPage() {
         <PatientLabHistoryTable
           history={history}
           loading={historyQuery.isLoading}
-          error={historyQuery.error ? getErrorMessage(historyQuery.error, 'Unable to load patient laboratory history') : undefined}
+          error={
+            historyQuery.error
+              ? getErrorMessage(historyQuery.error, 'Unable to load patient laboratory history')
+              : undefined
+          }
           onRetry={() => void historyQuery.refetch()}
           onViewResult={(record) => navigate(LABORATORY_ROUTES.LAB_RESULT_VERIFY(record.resultId))}
         />

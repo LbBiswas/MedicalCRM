@@ -1,0 +1,7 @@
+dist
+node_modules
+coverage
+backend/node_modules
+backend/dist
+zip
+*.log

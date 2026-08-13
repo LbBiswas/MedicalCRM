@@ -38,7 +38,8 @@ interface MedicalRecordFormProps {
 
 type BackendErrorBody = {
   message?: string;
-  errors?: Record<string, string | string[]> | Array<{ field?: string; message?: string; code?: string }>;
+  errors?:
+    Record<string, string | string[]> | Array<{ field?: string; message?: string; code?: string }>;
 };
 
 const getErrorMessage = (error: unknown, fallback: string) => {
@@ -53,7 +54,9 @@ const getErrorMessage = (error: unknown, fallback: string) => {
           .join(' ');
       }
       return Object.entries(data.errors)
-        .map(([field, message]) => `${field}: ${Array.isArray(message) ? message.join(', ') : message}`)
+        .map(
+          ([field, message]) => `${field}: ${Array.isArray(message) ? message.join(', ') : message}`
+        )
         .join(' ');
     }
     return data?.message || fallback;
@@ -64,14 +67,19 @@ const getErrorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
-const toInputDate = (value?: string) => (value ? value.split('T')[0] : new Date().toISOString().split('T')[0]);
+const toInputDate = (value?: string) =>
+  value ? value.split('T')[0] : new Date().toISOString().split('T')[0];
 
 const getPatientName = (patient: { firstName?: string; lastName?: string; patientId?: string }) => {
   const fullName = [patient.firstName, patient.lastName].filter(Boolean).join(' ').trim();
   return fullName || patient.patientId || 'Unnamed patient';
 };
 
-const getDoctorName = (doctor: DoctorDto) => doctor.fullName || [doctor.firstName, doctor.lastName].filter(Boolean).join(' ').trim() || doctor.doctorCode || 'Unnamed doctor';
+const getDoctorName = (doctor: DoctorDto) =>
+  doctor.fullName ||
+  [doctor.firstName, doctor.lastName].filter(Boolean).join(' ').trim() ||
+  doctor.doctorCode ||
+  'Unnamed doctor';
 
 export default function MedicalRecordForm({
   mode = 'create',
@@ -88,7 +96,7 @@ export default function MedicalRecordForm({
   const [formData, setFormData] = useState({
     patientId: record?.patientId || '',
     doctorId: record?.doctorId || '',
-    recordType: record?.recordType || 'opd' as RecordType,
+    recordType: record?.recordType || ('opd' as RecordType),
     diagnosis: record?.diagnosis || '',
     treatment: record?.treatment || '',
     notes: record?.notes || '',
@@ -173,7 +181,9 @@ export default function MedicalRecordForm({
     loadDoctors();
   }, [loadDoctors, loadPatients]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -274,7 +284,9 @@ export default function MedicalRecordForm({
 
           {disableClinicalFields && (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <p className="text-sm text-amber-800">Locked medical records are read-only. Create an amendment to make clinical changes.</p>
+              <p className="text-sm text-amber-800">
+                Locked medical records are read-only. Create an amendment to make clinical changes.
+              </p>
             </div>
           )}
 
@@ -292,14 +304,18 @@ export default function MedicalRecordForm({
                 disabled={!isCreateMode || isSaving || loadingPatients}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
               >
-                <option value="">{loadingPatients ? 'Loading patients...' : 'Select Patient'}</option>
+                <option value="">
+                  {loadingPatients ? 'Loading patients...' : 'Select Patient'}
+                </option>
                 {patients.map((patient) => (
                   <option key={patient.id} value={patient.id}>
                     {patient.label}
                   </option>
                 ))}
                 {!loadingPatients && patients.length === 0 && (
-                  <option value="" disabled>No patients available</option>
+                  <option value="" disabled>
+                    No patients available
+                  </option>
                 )}
               </select>
             </div>
@@ -323,7 +339,9 @@ export default function MedicalRecordForm({
                   </option>
                 ))}
                 {!loadingDoctors && doctors.length === 0 && (
-                  <option value="" disabled>No doctors available</option>
+                  <option value="" disabled>
+                    No doctors available
+                  </option>
                 )}
               </select>
             </div>
@@ -331,29 +349,25 @@ export default function MedicalRecordForm({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Record Date *
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Record Date *</label>
               <input
                 type="date"
                 name="recordDate"
                 value={formData.recordDate}
                 onChange={handleChange}
                 required
-                disabled={!isCreateMode && !isAmendMode || isSaving || disableClinicalFields}
+                disabled={(!isCreateMode && !isAmendMode) || isSaving || disableClinicalFields}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Record Type *
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Record Type *</label>
               <select
                 name="recordType"
                 value={formData.recordType}
                 onChange={handleChange}
                 required
-                disabled={!isCreateMode && !isAmendMode || isSaving || disableClinicalFields}
+                disabled={(!isCreateMode && !isAmendMode) || isSaving || disableClinicalFields}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
               >
                 <option value="opd">OPD</option>
@@ -364,9 +378,7 @@ export default function MedicalRecordForm({
 
           {!isCreateMode && !isAmendMode && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Status
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
               <select
                 name="status"
                 value={formData.status}
@@ -383,9 +395,7 @@ export default function MedicalRecordForm({
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Diagnosis *
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Diagnosis *</label>
               <input
                 type="text"
                 name="diagnosis"
@@ -397,11 +407,9 @@ export default function MedicalRecordForm({
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
               />
             </div>
-            
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Treatment *
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Treatment *</label>
               <textarea
                 name="treatment"
                 value={formData.treatment}
@@ -415,9 +423,7 @@ export default function MedicalRecordForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Prescription
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Prescription</label>
               <textarea
                 value="Prescription is not currently supported by the Medical Records backend."
                 disabled
@@ -457,7 +463,15 @@ export default function MedicalRecordForm({
               className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center space-x-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4" />
-              <span>{isSaving ? 'Saving...' : isAmendMode ? 'Create Amendment' : record ? 'Update Record' : 'Create Record'}</span>
+              <span>
+                {isSaving
+                  ? 'Saving...'
+                  : isAmendMode
+                    ? 'Create Amendment'
+                    : record
+                      ? 'Update Record'
+                      : 'Create Record'}
+              </span>
             </button>
           </div>
         </form>

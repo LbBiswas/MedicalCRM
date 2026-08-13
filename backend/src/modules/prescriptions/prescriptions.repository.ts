@@ -29,7 +29,10 @@ const prescriptionInclude = {
 export class PrismaPrescriptionsRepository implements PrescriptionsRepository {
   public constructor(
     private readonly client: TransactionCapableClient = prisma,
-    private readonly numberGenerator: Pick<NumberGeneratorService, "generate"> = new NumberGeneratorService()
+    private readonly numberGenerator: Pick<
+      NumberGeneratorService,
+      "generate"
+    > = new NumberGeneratorService()
   ) {}
 
   public create(data: Prisma.PrescriptionCreateInput): Promise<PrescriptionWithItems> {
@@ -169,9 +172,10 @@ export class PrismaPrescriptionsRepository implements PrescriptionsRepository {
       include: prescriptionInclude
     });
     const count = this.client.prescription.count({ where });
-    const [content, totalElements] = "$transaction" in this.client
-      ? await this.client.$transaction([findMany, count])
-      : await Promise.all([findMany, count]);
+    const [content, totalElements] =
+      "$transaction" in this.client
+        ? await this.client.$transaction([findMany, count])
+        : await Promise.all([findMany, count]);
 
     return { content, totalElements };
   }

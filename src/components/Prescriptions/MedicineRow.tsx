@@ -41,7 +41,11 @@ export default function MedicineRow({
       <div className="mb-4 flex items-center justify-between">
         <div>
           <span className="text-sm font-semibold text-gray-900">Medicine {lineNumber}</span>
-          <input type="hidden" value={lineNumber} {...register(`items.${index}.lineNumber`, { valueAsNumber: true })} />
+          <input
+            type="hidden"
+            value={lineNumber}
+            {...register(`items.${index}.lineNumber`, { valueAsNumber: true })}
+          />
         </div>
         <button
           type="button"
@@ -84,7 +88,9 @@ export default function MedicineRow({
             className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             placeholder="500 mg"
           />
-          {itemErrors?.dosage && <p className="mt-1 text-sm text-red-600">{itemErrors.dosage.message}</p>}
+          {itemErrors?.dosage && (
+            <p className="mt-1 text-sm text-red-600">{itemErrors.dosage.message}</p>
+          )}
         </label>
 
         <label>
@@ -103,7 +109,9 @@ export default function MedicineRow({
             className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             placeholder="10"
           />
-          {itemErrors?.quantity && <p className="mt-1 text-sm text-red-600">{itemErrors.quantity.message}</p>}
+          {itemErrors?.quantity && (
+            <p className="mt-1 text-sm text-red-600">{itemErrors.quantity.message}</p>
+          )}
         </label>
 
         <label>
@@ -116,7 +124,9 @@ export default function MedicineRow({
             className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             placeholder="Twice daily"
           />
-          {itemErrors?.frequency && <p className="mt-1 text-sm text-red-600">{itemErrors.frequency.message}</p>}
+          {itemErrors?.frequency && (
+            <p className="mt-1 text-sm text-red-600">{itemErrors.frequency.message}</p>
+          )}
         </label>
 
         <label>
@@ -129,7 +139,9 @@ export default function MedicineRow({
             className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             placeholder="5 days"
           />
-          {itemErrors?.duration && <p className="mt-1 text-sm text-red-600">{itemErrors.duration.message}</p>}
+          {itemErrors?.duration && (
+            <p className="mt-1 text-sm text-red-600">{itemErrors.duration.message}</p>
+          )}
         </label>
 
         <label className="md:col-span-2 xl:col-span-4">

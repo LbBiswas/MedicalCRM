@@ -19,7 +19,7 @@ export default function AboutUs() {
     'Laboratory Services',
     'Pharmacy Services',
     'Physiotherapy',
-    'Ambulance Services'
+    'Ambulance Services',
   ];
 
   const team = [
@@ -28,22 +28,25 @@ export default function AboutUs() {
       position: 'Chief Medical Officer & Founder',
       specialization: 'Cardiothoracic Surgery',
       experience: '25 years',
-      image: 'https://images.pexels.com/photos/5215024/pexels-photo-5215024.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'
+      image:
+        'https://images.pexels.com/photos/5215024/pexels-photo-5215024.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop',
     },
     {
       name: 'Dr. Priya Sharma',
       position: 'Head of Emergency Medicine',
       specialization: 'Emergency Medicine',
       experience: '15 years',
-      image: 'https://images.pexels.com/photos/5452293/pexels-photo-5452293.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'
+      image:
+        'https://images.pexels.com/photos/5452293/pexels-photo-5452293.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop',
     },
     {
       name: 'Dr. Rajesh Kumar',
       position: 'Chief of Pediatrics',
       specialization: 'Pediatric Medicine',
       experience: '18 years',
-      image: 'https://images.pexels.com/photos/6129967/pexels-photo-6129967.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop'
-    }
+      image:
+        'https://images.pexels.com/photos/6129967/pexels-photo-6129967.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop',
+    },
   ];
 
   return (
@@ -52,7 +55,8 @@ export default function AboutUs() {
       <div className="text-center">
         <h1 className="text-4xl font-bold text-gray-900 mb-4">About Gourab's Hospital</h1>
         <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-          Providing exceptional healthcare services with compassion, innovation, and excellence for over 25 years.
+          Providing exceptional healthcare services with compassion, innovation, and excellence for
+          over 25 years.
         </p>
       </div>
 
@@ -62,9 +66,10 @@ export default function AboutUs() {
           <div>
             <h2 className="text-3xl font-bold mb-4">Our Mission</h2>
             <p className="text-lg mb-6">
-              To provide world-class healthcare services that are accessible, affordable, and delivered with the highest 
-              standards of medical excellence and patient care. We are committed to improving the health and well-being 
-              of our community through innovative treatments and compassionate care.
+              To provide world-class healthcare services that are accessible, affordable, and
+              delivered with the highest standards of medical excellence and patient care. We are
+              committed to improving the health and well-being of our community through innovative
+              treatments and compassionate care.
             </p>
             <div className="flex items-center space-x-4">
               <div className="flex items-center">
@@ -74,9 +79,9 @@ export default function AboutUs() {
             </div>
           </div>
           <div className="text-center">
-            <img 
-              src="https://images.pexels.com/photos/263402/pexels-photo-263402.jpeg?auto=compress&cs=tinysrgb&w=500&h=300&fit=crop" 
-              alt="Hospital Building" 
+            <img
+              src="https://images.pexels.com/photos/263402/pexels-photo-263402.jpeg?auto=compress&cs=tinysrgb&w=500&h=300&fit=crop"
+              alt="Hospital Building"
               className="rounded-lg shadow-lg w-full h-64 object-cover"
             />
           </div>
@@ -86,7 +91,10 @@ export default function AboutUs() {
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, index) => (
-          <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center">
+          <div
+            key={index}
+            className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center"
+          >
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
               <stat.icon className="w-6 h-6 text-blue-600" />
             </div>
@@ -115,8 +123,8 @@ export default function AboutUs() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {team.map((member, index) => (
             <div key={index} className="text-center">
-              <img 
-                src={member.image} 
+              <img
+                src={member.image}
                 alt={member.name}
                 className="w-32 h-32 rounded-full mx-auto mb-4 object-cover shadow-lg"
               />
@@ -138,7 +146,9 @@ export default function AboutUs() {
               <MapPin className="w-5 h-5 text-blue-600" />
               <div>
                 <p className="font-medium text-gray-900">Address</p>
-                <p className="text-gray-600">123 Healthcare Avenue, Medical District, Kolkata - 700001</p>
+                <p className="text-gray-600">
+                  123 Healthcare Avenue, Medical District, Kolkata - 700001
+                </p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
@@ -175,21 +185,27 @@ export default function AboutUs() {
               <Award className="w-5 h-5 text-green-600 mt-1" />
               <div>
                 <p className="font-medium text-gray-900">Accredited Excellence</p>
-                <p className="text-gray-600 text-sm">NABH accredited hospital with international standards</p>
+                <p className="text-gray-600 text-sm">
+                  NABH accredited hospital with international standards
+                </p>
               </div>
             </div>
             <div className="flex items-start space-x-3">
               <Users className="w-5 h-5 text-green-600 mt-1" />
               <div>
                 <p className="font-medium text-gray-900">Expert Medical Team</p>
-                <p className="text-gray-600 text-sm">Highly qualified doctors and medical professionals</p>
+                <p className="text-gray-600 text-sm">
+                  Highly qualified doctors and medical professionals
+                </p>
               </div>
             </div>
             <div className="flex items-start space-x-3">
               <Heart className="w-5 h-5 text-green-600 mt-1" />
               <div>
                 <p className="font-medium text-gray-900">Patient-Centered Care</p>
-                <p className="text-gray-600 text-sm">Compassionate care tailored to individual needs</p>
+                <p className="text-gray-600 text-sm">
+                  Compassionate care tailored to individual needs
+                </p>
               </div>
             </div>
             <div className="flex items-start space-x-3">

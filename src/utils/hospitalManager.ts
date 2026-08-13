@@ -54,11 +54,14 @@ export const clearCurrentHospitalId = (): void => {
  * Dispatch a hospital change event
  * This will notify all listening components to refresh their data
  */
-export const dispatchHospitalChange = (hospitalCode: string | null, hospitalName?: string | null): void => {
+export const dispatchHospitalChange = (
+  hospitalCode: string | null,
+  hospitalName?: string | null
+): void => {
   const eventDetail: HospitalChangeEvent = {
     hospitalCode,
     hospitalName,
-    timestamp: Date.now()
+    timestamp: Date.now(),
   };
 
   try {
@@ -82,7 +85,7 @@ export const addHospitalChangeListener = (
 ): (() => void) => {
   const listener = callback as EventListener;
   window.addEventListener('hospitalChange', listener);
-  
+
   return () => {
     window.removeEventListener('hospitalChange', listener);
   };
@@ -95,7 +98,7 @@ export const addHospitalChangeListener = (
 export const changeHospital = (hospitalCode: string | null, hospitalName?: string | null): void => {
   setCurrentHospitalId(hospitalCode);
   dispatchHospitalChange(hospitalCode, hospitalName);
-  
+
   // Dispatch a secondary event after a small delay for reliability
   setTimeout(() => {
     dispatchHospitalChange(hospitalCode, hospitalName);

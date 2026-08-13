@@ -37,7 +37,12 @@ export class PrescriptionsController {
       serviceContext(request),
       request.body as CreatePrescriptionCommand
     );
-    sendSuccess(response, HTTP_STATUS.CREATED, "Prescription created", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.CREATED,
+      "Prescription created",
+      this.mapper.toDetailResponse(result)
+    );
   }
 
   public async list(request: Request, response: Response): Promise<void> {
@@ -45,12 +50,25 @@ export class PrescriptionsController {
       serviceContext(request),
       request.query as unknown as Parameters<PrescriptionService["listPrescriptions"]>[1]
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Prescriptions loaded", this.mapper.toListResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Prescriptions loaded",
+      this.mapper.toListResponse(result)
+    );
   }
 
   public async getById(request: Request, response: Response): Promise<void> {
-    const result = await this.service.getPrescription(serviceContext(request), param(request, "id"));
-    sendSuccess(response, HTTP_STATUS.OK, "Prescription loaded", this.mapper.toDetailResponse(result));
+    const result = await this.service.getPrescription(
+      serviceContext(request),
+      param(request, "id")
+    );
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Prescription loaded",
+      this.mapper.toDetailResponse(result)
+    );
   }
 
   public async getByNumber(request: Request, response: Response): Promise<void> {
@@ -58,7 +76,12 @@ export class PrescriptionsController {
       serviceContext(request),
       param(request, "prescriptionNumber")
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Prescription loaded", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Prescription loaded",
+      this.mapper.toDetailResponse(result)
+    );
   }
 
   public async patientHistory(request: Request, response: Response): Promise<void> {
@@ -69,8 +92,16 @@ export class PrescriptionsController {
       >),
       patientId: param(request, "patientId")
     };
-    const result = await this.service.getPatientPrescriptionHistory(serviceContext(request), filters);
-    sendSuccess(response, HTTP_STATUS.OK, "Patient prescriptions loaded", this.mapper.toListResponse(result));
+    const result = await this.service.getPatientPrescriptionHistory(
+      serviceContext(request),
+      filters
+    );
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Patient prescriptions loaded",
+      this.mapper.toListResponse(result)
+    );
   }
 
   public async update(request: Request, response: Response): Promise<void> {
@@ -79,7 +110,12 @@ export class PrescriptionsController {
       param(request, "id"),
       request.body as UpdatePrescriptionCommand
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Prescription updated", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Prescription updated",
+      this.mapper.toDetailResponse(result)
+    );
   }
 
   public async cancel(request: Request, response: Response): Promise<void> {
@@ -88,7 +124,12 @@ export class PrescriptionsController {
       param(request, "id"),
       request.body as CancelPrescriptionCommand
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Prescription cancelled", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Prescription cancelled",
+      this.mapper.toDetailResponse(result)
+    );
   }
 }
 

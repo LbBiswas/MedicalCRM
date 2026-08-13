@@ -10,7 +10,13 @@ const sizeClasses: Record<SpinnerSize, string> = {
 
 export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(
   ({ className = '', label = 'Loading', size = 'md', ...props }, ref) => (
-    <span ref={ref} role="status" aria-label={label} className={`inline-flex ${className}`} {...props}>
+    <span
+      ref={ref}
+      role="status"
+      aria-label={label}
+      className={`inline-flex ${className}`}
+      {...props}
+    >
       <Loader2 className={`animate-spin text-blue-600 ${sizeClasses[size]}`} aria-hidden="true" />
     </span>
   )

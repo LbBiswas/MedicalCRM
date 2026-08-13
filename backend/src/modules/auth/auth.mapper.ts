@@ -1,6 +1,8 @@
 import type { AuthUserRecord } from "./auth.repository";
 
 export function mapUserProfile(user: AuthUserRecord) {
+  const access = collectMembershipAccess(user);
+
   return {
     id: user.id,
     username: user.username,
@@ -9,6 +11,8 @@ export function mapUserProfile(user: AuthUserRecord) {
     fullName: user.fullName,
     status: user.status,
     lastLoginAt: user.lastLoginAt?.toISOString() ?? null,
+    roles: access.roles,
+    permissions: access.permissions,
     hospitals: user.memberships
       .filter(
         (membership) => membership.status === "active" && membership.hospital.status === "active"

@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { X, Save, Plus, Trash2, Receipt, Search, User, FileText, Calculator, AlertCircle } from 'lucide-react';
+import {
+  X,
+  Save,
+  Plus,
+  Trash2,
+  Receipt,
+  Search,
+  User,
+  FileText,
+  Calculator,
+  AlertCircle,
+} from 'lucide-react';
 import { Bill, BillItem, Patient, Doctor, Medicine, MedicalTest } from '../../types';
 import { calculateTax, calculateBillTotals } from '../../utils/taxCalculations';
 
@@ -61,7 +72,7 @@ const mockMedicines: Medicine[] = [
     category: 'Analgesic',
     dosage: '500mg',
     unit: 'Tablet',
-    price: 15.00,
+    price: 15.0,
     stock: 500,
     minStock: 50,
     expiryDate: '2025-12-31',
@@ -82,7 +93,7 @@ const mockMedicines: Medicine[] = [
     category: 'Antibiotic',
     dosage: '250mg',
     unit: 'Capsule',
-    price: 35.00,
+    price: 35.0,
     stock: 25,
     minStock: 30,
     expiryDate: '2025-06-30',
@@ -103,14 +114,12 @@ const mockMedicalTests: MedicalTest[] = [
     name: 'Complete Blood Count (CBC)',
     category: 'blood',
     description: 'Comprehensive blood analysis',
-    price: 1200.00,
+    price: 1200.0,
     duration: 30,
     preparation: 'No special preparation required',
     department: 'Laboratory',
     phone: '+91 98765 43210',
-    documents: [
-      { id: '1', type: 'aadhar', number: '1234 5678 9012', isVerified: true }
-    ],
+    documents: [{ id: '1', type: 'aadhar', number: '1234 5678 9012', isVerified: true }],
     createdAt: '2024-01-15T10:00:00Z',
     updatedAt: '2024-01-15T10:00:00Z',
   },
@@ -119,14 +128,12 @@ const mockMedicalTests: MedicalTest[] = [
     name: 'Chest X-Ray',
     category: 'imaging',
     description: 'Radiographic examination of chest',
-    price: 1500.00,
+    price: 1500.0,
     duration: 15,
     preparation: 'Remove jewelry and metal objects',
     department: 'Radiology',
     phone: '+91 98765 43210',
-    documents: [
-      { id: '2', type: 'pan', number: 'ABCDE1234F', isVerified: true }
-    ],
+    documents: [{ id: '2', type: 'pan', number: 'ABCDE1234F', isVerified: true }],
     createdAt: '2024-01-16T14:30:00Z',
     updatedAt: '2024-01-16T14:30:00Z',
   },
@@ -241,39 +248,41 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
       serviceTaxAmount: 0,
       totalPrice: 0,
       date: new Date().toISOString().split('T')[0],
-    }
+    },
   ]);
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
-    
+
     if (term.length >= 2) {
-      const results = mockPatients.filter(patient => {
+      const results = mockPatients.filter((patient) => {
         const searchLower = term.toLowerCase().replace(/\s/g, '');
-        
+
         // Search by name
-        const nameMatch = 
+        const nameMatch =
           patient.firstName.toLowerCase().includes(searchLower) ||
           patient.lastName.toLowerCase().includes(searchLower) ||
           `${patient.firstName} ${patient.lastName}`.toLowerCase().includes(term.toLowerCase());
-        
+
         // Search by phone (remove spaces and special characters)
-        const phoneMatch = patient.phone.replace(/[\s-()]/g, '').includes(term.replace(/[\s-()]/g, ''));
-        
+        const phoneMatch = patient.phone
+          .replace(/[\s-()]/g, '')
+          .includes(term.replace(/[\s-()]/g, ''));
+
         // Search by patient ID
         const patientIdMatch = patient.patientId.toLowerCase().includes(searchLower);
-        
+
         // Search by document number (remove spaces)
-        const documentMatch = patient.documents?.some(doc => 
+        const documentMatch = patient.documents?.some((doc) =>
           doc.number.replace(/\s/g, '').toLowerCase().includes(searchLower)
         );
-        
+
         // Search by email
         const emailMatch = patient.email.toLowerCase().includes(searchLower);
-        
+
         return nameMatch || phoneMatch || patientIdMatch || documentMatch || emailMatch;
       });
-      
+
       setSearchResults(results);
       setShowResults(true);
     } else {
@@ -290,19 +299,24 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!selectedPatient) {
       alert('Please select a patient');
       return;
     }
 
-    if (items.length === 0 || items.every(item => !item.description.trim())) {
+    if (items.length === 0 || items.every((item) => !item.description.trim())) {
       alert('Please add at least one bill item');
       return;
     }
-    
-    const billTotals = calculateBillTotals(items, formData.discount, formData.discountType, isInterState);
-    
+
+    const billTotals = calculateBillTotals(
+      items,
+      formData.discount,
+      formData.discountType,
+      isInterState
+    );
+
     const billData = {
       ...formData,
       patientId: selectedPatient.patientId,
@@ -318,26 +332,28 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
       balanceAmount: billTotals.totalAmount,
       patient: selectedPatient,
     };
-    
+
     onSave(billData);
   };
 
-  const handleChange = (e: React.TargetEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.TargetEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ 
-      ...prev, 
-      [name]: name === 'discount' ? Number(value) : value 
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === 'discount' ? Number(value) : value,
     }));
   };
 
   const handleItemChange = (index: number, field: keyof BillItem, value: string | number) => {
     const updatedItems = [...items];
     updatedItems[index] = { ...updatedItems[index], [field]: value };
-    
+
     if (field === 'quantity' || field === 'unitPrice' || field.includes('Rate')) {
       const item = updatedItems[index];
       const baseAmount = item.quantity * item.unitPrice;
-      
+
       const taxResult = calculateTax(
         baseAmount,
         {
@@ -348,7 +364,7 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
         },
         isInterState
       );
-      
+
       updatedItems[index] = {
         ...item,
         sgstAmount: taxResult.sgstAmount,
@@ -358,18 +374,18 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
         totalPrice: taxResult.totalAmount,
       };
     }
-    
+
     setItems(updatedItems);
   };
 
   const handleItemTypeChange = (index: number, type: string) => {
     const updatedItems = [...items];
-    updatedItems[index] = { 
-      ...updatedItems[index], 
+    updatedItems[index] = {
+      ...updatedItems[index],
       type: type as BillItem['type'],
       description: '',
       unitPrice: 0,
-      selectedItemId: undefined
+      selectedItemId: undefined,
     };
     setItems(updatedItems);
   };
@@ -382,21 +398,21 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
 
     switch (itemType) {
       case 'consultation':
-        selectedItem = mockDoctors.find(d => d.id === itemId);
+        selectedItem = mockDoctors.find((d) => d.id === itemId);
         if (selectedItem) {
           description = `${selectedItem.specialization} Consultation - Dr. ${selectedItem.firstName} ${selectedItem.lastName}`;
           unitPrice = selectedItem.consultationCharge || 0;
         }
         break;
       case 'medicine':
-        selectedItem = mockMedicines.find(m => m.id === itemId);
+        selectedItem = mockMedicines.find((m) => m.id === itemId);
         if (selectedItem) {
           description = `${selectedItem.name} ${selectedItem.dosage} - ${selectedItem.genericName}`;
           unitPrice = selectedItem.price;
         }
         break;
       case 'test':
-        selectedItem = mockMedicalTests.find(t => t.id === itemId);
+        selectedItem = mockMedicalTests.find((t) => t.id === itemId);
         if (selectedItem) {
           description = `${selectedItem.name} - ${selectedItem.department}`;
           unitPrice = selectedItem.price;
@@ -414,7 +430,7 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
     // Recalculate taxes
     const item = updatedItems[index];
     const baseAmount = item.quantity * item.unitPrice;
-    
+
     const taxResult = calculateTax(
       baseAmount,
       {
@@ -425,7 +441,7 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
       },
       isInterState
     );
-    
+
     updatedItems[index] = {
       ...item,
       sgstAmount: taxResult.sgstAmount,
@@ -480,32 +496,37 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
   const getItemOptions = (type: string) => {
     switch (type) {
       case 'consultation':
-        return mockDoctors.map(doctor => ({
+        return mockDoctors.map((doctor) => ({
           id: doctor.id,
           label: `Dr. ${doctor.firstName} ${doctor.lastName} - ${doctor.specialization}`,
           price: doctor.consultationCharge || 0,
-          details: `${doctor.experience} years experience`
+          details: `${doctor.experience} years experience`,
         }));
       case 'medicine':
-        return mockMedicines.map(medicine => ({
+        return mockMedicines.map((medicine) => ({
           id: medicine.id,
           label: `${medicine.name} ${medicine.dosage}`,
           price: medicine.price,
-          details: `${medicine.genericName} - Stock: ${medicine.stock}`
+          details: `${medicine.genericName} - Stock: ${medicine.stock}`,
         }));
       case 'test':
-        return mockMedicalTests.map(test => ({
+        return mockMedicalTests.map((test) => ({
           id: test.id,
           label: test.name,
           price: test.price,
-          details: `${test.department} - ${test.duration} min`
+          details: `${test.department} - ${test.duration} min`,
         }));
       default:
         return [];
     }
   };
 
-  const billTotals = calculateBillTotals(items, formData.discount, formData.discountType, isInterState);
+  const billTotals = calculateBillTotals(
+    items,
+    formData.discount,
+    formData.discountType,
+    isInterState
+  );
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -517,7 +538,9 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
             </div>
             <div>
               <h2 className="text-xl font-semibold text-gray-900">Create New Bill</h2>
-              <p className="text-sm text-gray-500">Search patient and create bill with GST calculations</p>
+              <p className="text-sm text-gray-500">
+                Search patient and create bill with GST calculations
+              </p>
             </div>
           </div>
           <button
@@ -544,7 +567,7 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                 onChange={(e) => handleSearch(e.target.value)}
                 className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
               />
-              
+
               {/* Search Results Dropdown */}
               {showResults && searchResults.length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg z-10 max-h-64 overflow-y-auto">
@@ -560,17 +583,21 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                             {patient.firstName} {patient.lastName}
                           </div>
                           <div className="text-sm text-gray-600">
-                            ID: <span className="font-mono text-blue-600">{patient.patientId}</span> • Phone: {patient.phone}
+                            ID: <span className="font-mono text-blue-600">{patient.patientId}</span>{' '}
+                            • Phone: {patient.phone}
                           </div>
-                          <div className="text-sm text-gray-600">
-                            Email: {patient.email}
-                          </div>
+                          <div className="text-sm text-gray-600">Email: {patient.email}</div>
                           <div className="text-xs text-gray-500">
-                            Documents: {patient.documents?.map(doc => getDocumentTypeLabel(doc.type)).join(', ')}
+                            Documents:{' '}
+                            {patient.documents
+                              ?.map((doc) => getDocumentTypeLabel(doc.type))
+                              .join(', ')}
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-sm font-medium text-red-600">{patient.bloodType}</div>
+                          <div className="text-sm font-medium text-red-600">
+                            {patient.bloodType}
+                          </div>
                           <div className="text-xs text-gray-500 capitalize">{patient.gender}</div>
                         </div>
                       </div>
@@ -578,7 +605,7 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                   ))}
                 </div>
               )}
-              
+
               {showResults && searchResults.length === 0 && searchTerm.length >= 2 && (
                 <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg z-10 p-4 text-center text-gray-500">
                   <AlertCircle className="w-5 h-5 mx-auto mb-2" />
@@ -616,11 +643,24 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                 <div className="space-y-3">
                   <h4 className="text-md font-medium text-gray-900">Personal Information</h4>
                   <div className="space-y-2 text-sm">
-                    <p><span className="font-medium">Name:</span> {selectedPatient.firstName} {selectedPatient.lastName}</p>
-                    <p><span className="font-medium">Patient ID:</span> <span className="text-blue-600 font-mono">{selectedPatient.patientId}</span></p>
-                    <p><span className="font-medium">Phone:</span> {selectedPatient.phone}</p>
-                    <p><span className="font-medium">Email:</span> {selectedPatient.email}</p>
-                    <p><span className="font-medium">Blood Type:</span> <span className="font-medium text-red-600">{selectedPatient.bloodType}</span></p>
+                    <p>
+                      <span className="font-medium">Name:</span> {selectedPatient.firstName}{' '}
+                      {selectedPatient.lastName}
+                    </p>
+                    <p>
+                      <span className="font-medium">Patient ID:</span>{' '}
+                      <span className="text-blue-600 font-mono">{selectedPatient.patientId}</span>
+                    </p>
+                    <p>
+                      <span className="font-medium">Phone:</span> {selectedPatient.phone}
+                    </p>
+                    <p>
+                      <span className="font-medium">Email:</span> {selectedPatient.email}
+                    </p>
+                    <p>
+                      <span className="font-medium">Blood Type:</span>{' '}
+                      <span className="font-medium text-red-600">{selectedPatient.bloodType}</span>
+                    </p>
                   </div>
                 </div>
 
@@ -635,9 +675,13 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                       <div key={doc.id} className="text-sm">
                         <div className="flex items-center justify-between">
                           <span className="font-medium">{getDocumentTypeLabel(doc.type)}:</span>
-                          <span className={`px-2 py-1 rounded-full text-xs ${
-                            doc.isVerified ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                          }`}>
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs ${
+                              doc.isVerified
+                                ? 'bg-green-100 text-green-800'
+                                : 'bg-red-100 text-red-800'
+                            }`}
+                          >
                             {doc.isVerified ? 'Verified' : 'Invalid'}
                           </span>
                         </div>
@@ -651,10 +695,22 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                 <div className="space-y-3">
                   <h4 className="text-md font-medium text-gray-900">Medical Information</h4>
                   <div className="space-y-2 text-sm">
-                    <p><span className="font-medium">Allergies:</span> {selectedPatient.allergies?.join(', ') || 'None'}</p>
-                    <p><span className="font-medium">Medical History:</span> {selectedPatient.medicalHistory || 'None'}</p>
-                    <p><span className="font-medium">Emergency Contact:</span> {selectedPatient.emergencyContact}</p>
-                    <p><span className="font-medium">Emergency Phone:</span> {selectedPatient.emergencyPhone}</p>
+                    <p>
+                      <span className="font-medium">Allergies:</span>{' '}
+                      {selectedPatient.allergies?.join(', ') || 'None'}
+                    </p>
+                    <p>
+                      <span className="font-medium">Medical History:</span>{' '}
+                      {selectedPatient.medicalHistory || 'None'}
+                    </p>
+                    <p>
+                      <span className="font-medium">Emergency Contact:</span>{' '}
+                      {selectedPatient.emergencyContact}
+                    </p>
+                    <p>
+                      <span className="font-medium">Emergency Phone:</span>{' '}
+                      {selectedPatient.emergencyPhone}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -681,9 +737,7 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Status
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
                     <select
                       name="status"
                       value={formData.status}
@@ -737,14 +791,16 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                     <span>Add Item</span>
                   </button>
                 </div>
-                
+
                 <div className="space-y-4">
                   {items.map((item, index) => (
                     <div key={item.id} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                         {/* Item Type */}
                         <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Type
+                          </label>
                           <select
                             value={item.type}
                             onChange={(e) => handleItemTypeChange(index, e.target.value)}
@@ -763,15 +819,22 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                         {['consultation', 'medicine', 'test'].includes(item.type) && (
                           <div className="md:col-span-4">
                             <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Select {item.type === 'consultation' ? 'Doctor' : item.type === 'medicine' ? 'Medicine' : 'Test'}
+                              Select{' '}
+                              {item.type === 'consultation'
+                                ? 'Doctor'
+                                : item.type === 'medicine'
+                                  ? 'Medicine'
+                                  : 'Test'}
                             </label>
                             <select
                               value={item.selectedItemId || ''}
-                              onChange={(e) => handleItemSelection(index, e.target.value, item.type)}
+                              onChange={(e) =>
+                                handleItemSelection(index, e.target.value, item.type)
+                              }
                               className="w-full border border-gray-300 rounded px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
                               <option value="">Select {item.type}</option>
-                              {getItemOptions(item.type).map(option => (
+                              {getItemOptions(item.type).map((option) => (
                                 <option key={option.id} value={option.id}>
                                   {option.label} - ₹{option.price} ({option.details})
                                 </option>
@@ -783,11 +846,15 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                         {/* Manual Description for other types */}
                         {!['consultation', 'medicine', 'test'].includes(item.type) && (
                           <div className="md:col-span-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Description
+                            </label>
                             <input
                               type="text"
                               value={item.description}
-                              onChange={(e) => handleItemChange(index, 'description', e.target.value)}
+                              onChange={(e) =>
+                                handleItemChange(index, 'description', e.target.value)
+                              }
                               className="w-full border border-gray-300 rounded px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                               placeholder="Item description"
                             />
@@ -796,11 +863,15 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
 
                         {/* Quantity */}
                         <div className="md:col-span-1">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Qty</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Qty
+                          </label>
                           <input
                             type="number"
                             value={item.quantity}
-                            onChange={(e) => handleItemChange(index, 'quantity', parseInt(e.target.value) || 0)}
+                            onChange={(e) =>
+                              handleItemChange(index, 'quantity', parseInt(e.target.value) || 0)
+                            }
                             min="1"
                             className="w-full border border-gray-300 rounded px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           />
@@ -808,11 +879,15 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
 
                         {/* Unit Price */}
                         <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Unit Price</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Unit Price
+                          </label>
                           <input
                             type="number"
                             value={item.unitPrice}
-                            onChange={(e) => handleItemChange(index, 'unitPrice', parseFloat(e.target.value) || 0)}
+                            onChange={(e) =>
+                              handleItemChange(index, 'unitPrice', parseFloat(e.target.value) || 0)
+                            }
                             min="0"
                             step="0.01"
                             className="w-full border border-gray-300 rounded px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -821,7 +896,9 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
 
                         {/* Total */}
                         <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Total</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Total
+                          </label>
                           <div className="text-sm bg-white border border-gray-300 rounded px-2 py-2">
                             <div className="font-medium">₹{item.totalPrice.toFixed(2)}</div>
                             <div className="text-xs text-gray-500">
@@ -847,11 +924,15 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                       <div className="mt-4 grid grid-cols-1 md:grid-cols-4 gap-4">
                         {isInterState ? (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">IGST Rate (%)</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              IGST Rate (%)
+                            </label>
                             <input
                               type="number"
                               value={item.igstRate}
-                              onChange={(e) => handleItemChange(index, 'igstRate', parseFloat(e.target.value) || 0)}
+                              onChange={(e) =>
+                                handleItemChange(index, 'igstRate', parseFloat(e.target.value) || 0)
+                              }
                               min="0"
                               max="100"
                               step="0.1"
@@ -861,11 +942,19 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                         ) : (
                           <>
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">SGST Rate (%)</label>
+                              <label className="block text-sm font-medium text-gray-700 mb-1">
+                                SGST Rate (%)
+                              </label>
                               <input
                                 type="number"
                                 value={item.sgstRate}
-                                onChange={(e) => handleItemChange(index, 'sgstRate', parseFloat(e.target.value) || 0)}
+                                onChange={(e) =>
+                                  handleItemChange(
+                                    index,
+                                    'sgstRate',
+                                    parseFloat(e.target.value) || 0
+                                  )
+                                }
                                 min="0"
                                 max="100"
                                 step="0.1"
@@ -873,11 +962,19 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">CGST Rate (%)</label>
+                              <label className="block text-sm font-medium text-gray-700 mb-1">
+                                CGST Rate (%)
+                              </label>
                               <input
                                 type="number"
                                 value={item.cgstRate}
-                                onChange={(e) => handleItemChange(index, 'cgstRate', parseFloat(e.target.value) || 0)}
+                                onChange={(e) =>
+                                  handleItemChange(
+                                    index,
+                                    'cgstRate',
+                                    parseFloat(e.target.value) || 0
+                                  )
+                                }
                                 min="0"
                                 max="100"
                                 step="0.1"
@@ -887,11 +984,19 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                           </>
                         )}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Service Tax (%)</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Service Tax (%)
+                          </label>
                           <input
                             type="number"
                             value={item.serviceTaxRate}
-                            onChange={(e) => handleItemChange(index, 'serviceTaxRate', parseFloat(e.target.value) || 0)}
+                            onChange={(e) =>
+                              handleItemChange(
+                                index,
+                                'serviceTaxRate',
+                                parseFloat(e.target.value) || 0
+                              )
+                            }
                             min="0"
                             max="100"
                             step="0.1"
@@ -899,7 +1004,9 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Date
+                          </label>
                           <input
                             type="date"
                             value={item.date}
@@ -955,9 +1062,7 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Notes
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
                       <textarea
                         name="notes"
                         value={formData.notes}
@@ -971,33 +1076,45 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                   <div className="space-y-2">
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Subtotal:</span>
-                      <span className="text-sm text-gray-900">₹{billTotals.subtotal.toFixed(2)}</span>
+                      <span className="text-sm text-gray-900">
+                        ₹{billTotals.subtotal.toFixed(2)}
+                      </span>
                     </div>
                     {!isInterState && (
                       <>
                         <div className="flex justify-between">
                           <span className="text-sm text-gray-600">SGST:</span>
-                          <span className="text-sm text-gray-900">₹{billTotals.totalSgst.toFixed(2)}</span>
+                          <span className="text-sm text-gray-900">
+                            ₹{billTotals.totalSgst.toFixed(2)}
+                          </span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-sm text-gray-600">CGST:</span>
-                          <span className="text-sm text-gray-900">₹{billTotals.totalCgst.toFixed(2)}</span>
+                          <span className="text-sm text-gray-900">
+                            ₹{billTotals.totalCgst.toFixed(2)}
+                          </span>
                         </div>
                       </>
                     )}
                     {isInterState && (
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600">IGST:</span>
-                        <span className="text-sm text-gray-900">₹{billTotals.totalIgst.toFixed(2)}</span>
+                        <span className="text-sm text-gray-900">
+                          ₹{billTotals.totalIgst.toFixed(2)}
+                        </span>
                       </div>
                     )}
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Service Tax:</span>
-                      <span className="text-sm text-gray-900">₹{billTotals.totalServiceTax.toFixed(2)}</span>
+                      <span className="text-sm text-gray-900">
+                        ₹{billTotals.totalServiceTax.toFixed(2)}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Total Tax:</span>
-                      <span className="text-sm text-gray-900">₹{billTotals.totalTax.toFixed(2)}</span>
+                      <span className="text-sm text-gray-900">
+                        ₹{billTotals.totalTax.toFixed(2)}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Discount:</span>
@@ -1009,7 +1126,9 @@ export default function BillEntryForm({ onSave, onCancel }: BillEntryFormProps) 
                     <div className="border-t pt-2">
                       <div className="flex justify-between">
                         <span className="text-base font-medium text-gray-900">Total Amount:</span>
-                        <span className="text-base font-medium text-gray-900">₹{billTotals.totalAmount.toFixed(2)}</span>
+                        <span className="text-base font-medium text-gray-900">
+                          ₹{billTotals.totalAmount.toFixed(2)}
+                        </span>
                       </div>
                     </div>
                   </div>

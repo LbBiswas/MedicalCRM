@@ -22,9 +22,11 @@ export default function LabOrdersPage() {
   const { user } = useAuth();
   const [filters, setFilters] = useState<SearchLabOrdersDto>(initialFilters);
   const [pendingCancel, setPendingCancel] = useState<LabOrderResponseDto | null>(null);
-  const [toast, setToast] = useState<{ readonly title: string; readonly message?: string; readonly variant: 'success' | 'error' } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{
+    readonly title: string;
+    readonly message?: string;
+    readonly variant: 'success' | 'error';
+  } | null>(null);
 
   const canCreate = hasPermission(user, LABORATORY_PERMISSIONS.LAB_ORDERS_CREATE);
   const canCancel = hasPermission(user, LABORATORY_PERMISSIONS.LAB_ORDERS_CANCEL);
@@ -35,7 +37,9 @@ export default function LabOrdersPage() {
   const totalPages = labOrdersQuery.data?.totalPages ?? 0;
 
   const cancelError =
-    cancelMutation.error && pendingCancel ? getErrorMessage(cancelMutation.error, 'Unable to cancel lab order') : undefined;
+    cancelMutation.error && pendingCancel
+      ? getErrorMessage(cancelMutation.error, 'Unable to cancel lab order')
+      : undefined;
 
   const handleCancelConfirm = (cancellationReason: string) => {
     if (!pendingCancel) return;
@@ -53,7 +57,11 @@ export default function LabOrdersPage() {
           setToast({ title: 'Lab order cancelled', variant: 'success' });
         },
         onError: (error) => {
-          setToast({ title: 'Unable to cancel lab order', message: getErrorMessage(error, 'Request failed'), variant: 'error' });
+          setToast({
+            title: 'Unable to cancel lab order',
+            message: getErrorMessage(error, 'Request failed'),
+            variant: 'error',
+          });
         },
       }
     );
@@ -66,10 +74,21 @@ export default function LabOrdersPage() {
           <h1 className="text-2xl font-bold text-gray-900">Lab Orders</h1>
           <p className="text-sm text-gray-500">Search, review and create laboratory orders.</p>
         </div>
-        {canCreate && <Button onClick={() => navigate(LABORATORY_ROUTES.LAB_ORDER_CREATE)}>Create Lab Order</Button>}
+        {canCreate && (
+          <Button onClick={() => navigate(LABORATORY_ROUTES.LAB_ORDER_CREATE)}>
+            Create Lab Order
+          </Button>
+        )}
       </div>
 
-      {toast && <Toast title={toast.title} message={toast.message} variant={toast.variant} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          title={toast.title}
+          message={toast.message}
+          variant={toast.variant}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       <LabOrderFilters
         filters={filters}
@@ -82,11 +101,15 @@ export default function LabOrdersPage() {
         <LabOrdersTable
           labOrders={labOrders}
           loading={labOrdersQuery.isLoading}
-          error={labOrdersQuery.error ? getErrorMessage(labOrdersQuery.error, 'Unable to load lab orders') : undefined}
+          error={
+            labOrdersQuery.error
+              ? getErrorMessage(labOrdersQuery.error, 'Unable to load lab orders')
+              : undefined
+          }
           canCancel={canCancel}
           mutationLoading={cancelMutation.isPending}
           onRetry={() => void labOrdersQuery.refetch()}
-          onView={(labOrder) => navigate(LABORATORY_ROUTES.LAB_ORDER_DETAILS(labOrder.id))}
+          onView={(labOrder) => navigate(LABORATORY_ROUTES.LAB_ORDER_DETAILS(labOrder.orderNumber))}
           onCancel={(labOrder) => {
             if (labOrder.status !== LAB_ORDER_STATUS.CANCELLED) setPendingCancel(labOrder);
           }}

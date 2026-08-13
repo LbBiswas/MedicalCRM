@@ -7,7 +7,12 @@ import DoctorSelector from '../Common/DoctorSelector';
 import PatientSelector from '../Common/PatientSelector';
 import { createPrescription } from '../../services/api';
 import { queryKeys } from '../../services/queryKeys';
-import type { CreatePrescriptionPayload, DoctorDto, PatientDto, PrescriptionStatus } from '../../types/api';
+import type {
+  CreatePrescriptionPayload,
+  DoctorDto,
+  PatientDto,
+  PrescriptionStatus,
+} from '../../types/api';
 import { PRESCRIPTION_STATUS } from '../../constants/prescriptions';
 import ErrorState from './ErrorState';
 import MedicineRow, { type PrescriptionFormValues } from './MedicineRow';
@@ -50,7 +55,11 @@ const mutationErrorMessage = (error: unknown): string => {
   return 'Failed to create prescription';
 };
 
-export default function PrescriptionForm({ hospitalId, onCreated, onCancel }: PrescriptionFormProps) {
+export default function PrescriptionForm({
+  hospitalId,
+  onCreated,
+  onCancel,
+}: PrescriptionFormProps) {
   const queryClient = useQueryClient();
   const [selectedPatient, setSelectedPatient] = useState<PatientDto | null>(null);
   const [selectedDoctor, setSelectedDoctor] = useState<DoctorDto | null>(null);
@@ -133,12 +142,20 @@ export default function PrescriptionForm({ hospitalId, onCreated, onCancel }: Pr
     setFormError(null);
 
     if (!selectedPatient) {
-      setError('patientId', { type: 'required', message: 'Patient is required' }, { shouldFocus: true });
+      setError(
+        'patientId',
+        { type: 'required', message: 'Patient is required' },
+        { shouldFocus: true }
+      );
       return;
     }
 
     if (!selectedDoctor) {
-      setError('doctorId', { type: 'required', message: 'Doctor is required' }, { shouldFocus: true });
+      setError(
+        'doctorId',
+        { type: 'required', message: 'Doctor is required' },
+        { shouldFocus: true }
+      );
       return;
     }
 
@@ -194,11 +211,10 @@ export default function PrescriptionForm({ hospitalId, onCreated, onCancel }: Pr
               disabled={!hospitalId || isSubmitting}
               required
             />
-            <input
-              type="hidden"
-              {...register('patientId', { required: 'Patient is required' })}
-            />
-            {errors.patientId && <p className="mt-1 text-sm text-red-600">{errors.patientId.message}</p>}
+            <input type="hidden" {...register('patientId', { required: 'Patient is required' })} />
+            {errors.patientId && (
+              <p className="mt-1 text-sm text-red-600">{errors.patientId.message}</p>
+            )}
           </div>
 
           <div>
@@ -209,11 +225,10 @@ export default function PrescriptionForm({ hospitalId, onCreated, onCancel }: Pr
               disabled={!hospitalId || isSubmitting}
               required
             />
-            <input
-              type="hidden"
-              {...register('doctorId', { required: 'Doctor is required' })}
-            />
-            {errors.doctorId && <p className="mt-1 text-sm text-red-600">{errors.doctorId.message}</p>}
+            <input type="hidden" {...register('doctorId', { required: 'Doctor is required' })} />
+            {errors.doctorId && (
+              <p className="mt-1 text-sm text-red-600">{errors.doctorId.message}</p>
+            )}
           </div>
         </div>
       </section>
@@ -263,7 +278,9 @@ export default function PrescriptionForm({ hospitalId, onCreated, onCancel }: Pr
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Medicines</h2>
-            <p className="text-sm text-gray-500">Add at least one medicine. Medicine names are free text.</p>
+            <p className="text-sm text-gray-500">
+              Add at least one medicine. Medicine names are free text.
+            </p>
           </div>
           <button
             type="button"

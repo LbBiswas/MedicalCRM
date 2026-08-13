@@ -136,9 +136,13 @@ function serializePatient(db, patient) {
     emergencyPhone: patient.emergencyPhone,
     bloodType: bloodType?.commonDesc || '',
     bloodTypeCode: bloodType,
-    allergies: typeof patient.allergies === 'string'
-      ? patient.allergies.split(',').map((item) => item.trim()).filter(Boolean)
-      : patient.allergies || [],
+    allergies:
+      typeof patient.allergies === 'string'
+        ? patient.allergies
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean)
+        : patient.allergies || [],
     medicalHistory: patient.medicalHistory || '',
     documents: (patient.documents || []).map((document) => serializePatientDocument(db, document)),
     createdAt: patient.createdAt,
@@ -214,11 +218,16 @@ function serializeMedicine(db, medicine) {
     genericName: medicine.genericName,
     manufacturer: medicine.manufacturer,
     category: medicine.category,
-    totalQuantity: (medicine.activeBatches || []).reduce((sum, batch) => sum + Number(batch.remainingQuantity || 0), 0),
+    totalQuantity: (medicine.activeBatches || []).reduce(
+      (sum, batch) => sum + Number(batch.remainingQuantity || 0),
+      0
+    ),
     activeBatches: (medicine.activeBatches || []).map((batch) => ({
       ...batch,
       taxes: (batch.taxes || []).map((taxRef) => {
-        const tax = db.taxes.find((item) => item.id === taxRef.taxId || item.taxCode === taxRef.taxCode);
+        const tax = db.taxes.find(
+          (item) => item.id === taxRef.taxId || item.taxCode === taxRef.taxCode
+        );
         return tax
           ? { taxId: tax.id, taxCode: tax.taxCode, taxName: tax.taxName, rate: tax.rate }
           : taxRef;
@@ -232,8 +241,12 @@ function serializeAppointment(db, appointment) {
   const patient = db.patients.find((item) => item.id === appointment.patientId);
   const doctor = db.doctors.find((item) => item.id === appointment.doctorId);
   const specializationId = doctor?.specializationIds?.[0];
-  const specialization = specializationId ? db.specializations.find((item) => item.id === specializationId) : null;
-  const department = doctor ? db.departments.find((item) => item.deptId === doctor.departmentId) : null;
+  const specialization = specializationId
+    ? db.specializations.find((item) => item.id === specializationId)
+    : null;
+  const department = doctor
+    ? db.departments.find((item) => item.deptId === doctor.departmentId)
+    : null;
 
   return {
     id: appointment.id,
@@ -247,22 +260,48 @@ function serializeAppointment(db, appointment) {
     notes: appointment.notes || '',
     createdAt: appointment.createdAt,
     updatedAt: appointment.updatedAt,
-    patient: patient ? { id: patient.id, firstName: patient.firstName, lastName: patient.lastName, email: patient.email, phone: patient.phone } : null,
-    doctor: doctor ? { id: doctor.id, firstName: doctor.firstName, lastName: doctor.lastName, email: doctor.email, phone: doctor.phone, nameSpecilization: `Dr. ${doctor.firstName} ${doctor.lastName} - ${specialization?.speciality || 'General'}`, active: doctor.active !== false } : null,
-    departmentDTO: department ? { id: department.deptId, name: department.name, active: true } : null,
-    specializationDTO: specialization ? { id: specialization.id, speciality: specialization.speciality } : null,
+    patient: patient
+      ? {
+          id: patient.id,
+          firstName: patient.firstName,
+          lastName: patient.lastName,
+          email: patient.email,
+          phone: patient.phone,
+        }
+      : null,
+    doctor: doctor
+      ? {
+          id: doctor.id,
+          firstName: doctor.firstName,
+          lastName: doctor.lastName,
+          email: doctor.email,
+          phone: doctor.phone,
+          nameSpecilization: `Dr. ${doctor.firstName} ${doctor.lastName} - ${specialization?.speciality || 'General'}`,
+          active: doctor.active !== false,
+        }
+      : null,
+    departmentDTO: department
+      ? { id: department.deptId, name: department.name, active: true }
+      : null,
+    specializationDTO: specialization
+      ? { id: specialization.id, speciality: specialization.speciality }
+      : null,
   };
 }
 
 function matchSearchValue(value, search) {
-  return String(value || '').toLowerCase().includes(search);
+  return String(value || '')
+    .toLowerCase()
+    .includes(search);
 }
 
 function handleAuthRoutes(req, res, db, pathname) {
   if (pathname === '/hms/api/auth/login' && req.method === 'POST') {
     parseBody(req)
       .then((body) => {
-        const user = db.users.find((item) => item.username === body.username && item.password === body.password);
+        const user = db.users.find(
+          (item) => item.username === body.username && item.password === body.password
+        );
         if (!user) {
           sendJson(res, 401, { success: false, message: 'Invalid username or password' });
           return;
@@ -277,7 +316,13 @@ function handleAuthRoutes(req, res, db, pathname) {
           message: 'Login successful',
           data: {
             token,
-            user: { id: user.id, username: user.username, fullName: user.fullName, email: user.email, roles: user.roles },
+            user: {
+              id: user.id,
+              username: user.username,
+              fullName: user.fullName,
+              email: user.email,
+              roles: user.roles,
+            },
           },
         });
       })
@@ -288,7 +333,18 @@ function handleAuthRoutes(req, res, db, pathname) {
   if (pathname === '/hms/api/auth/me' && req.method === 'GET') {
     const user = requireAuth(req, res, db);
     if (!user) return true;
-    sendJson(res, 200, { success: true, data: { user: { id: user.id, username: user.username, fullName: user.fullName, email: user.email, roles: user.roles } } });
+    sendJson(res, 200, {
+      success: true,
+      data: {
+        user: {
+          id: user.id,
+          username: user.username,
+          fullName: user.fullName,
+          email: user.email,
+          roles: user.roles,
+        },
+      },
+    });
     return true;
   }
 
@@ -343,7 +399,11 @@ function handleGeneralRoutes(req, res, db, pathname, url, user) {
       };
       db.hospitals.push(hospital);
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Hospital created successfully', data: hospital });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Hospital created successfully',
+        data: hospital,
+      });
     });
     return true;
   }
@@ -357,10 +417,19 @@ function handleGeneralRoutes(req, res, db, pathname, url, user) {
 
   if (pathname === '/hms/api/medical-records/register' && req.method === 'POST') {
     parseBody(req).then((body) => {
-      const record = { id: createId('MR'), ...body, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      const record = {
+        id: createId('MR'),
+        ...body,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
       db.medicalRecords.unshift(record);
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Medical record created successfully', data: record });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Medical record created successfully',
+        data: record,
+      });
     });
     return true;
   }
@@ -371,7 +440,9 @@ function handleGeneralRoutes(req, res, db, pathname, url, user) {
 function handlePatientRoutes(req, res, db, pathname) {
   if (pathname === '/hms/api/patients/search' && req.method === 'POST') {
     parseBody(req).then((body) => {
-      const search = String(body.search || '').toLowerCase().trim();
+      const search = String(body.search || '')
+        .toLowerCase()
+        .trim();
       const hospitalId = body.hospitalId || body.hospitalCode;
       let patients = db.patients.filter((item) => !hospitalId || item.hospitalId === hospitalId);
 
@@ -380,19 +451,24 @@ function handlePatientRoutes(req, res, db, pathname) {
       }
 
       if (search) {
-        patients = patients.filter((item) =>
-          matchSearchValue(item.firstName, search) ||
-          matchSearchValue(item.lastName, search) ||
-          matchSearchValue(item.email, search) ||
-          matchSearchValue(item.phone, search) ||
-          matchSearchValue(item.patientId, search) ||
-          (item.documents || []).some((document) => matchSearchValue(document.documentNumber, search))
+        patients = patients.filter(
+          (item) =>
+            matchSearchValue(item.firstName, search) ||
+            matchSearchValue(item.lastName, search) ||
+            matchSearchValue(item.email, search) ||
+            matchSearchValue(item.phone, search) ||
+            matchSearchValue(item.patientId, search) ||
+            (item.documents || []).some((document) =>
+              matchSearchValue(document.documentNumber, search)
+            )
         );
       }
 
       const content = patients.map((patient) => ({
         patientDTO: serializePatient(db, patient),
-        patientDocumentDTO: (patient.documents || []).map((document) => serializePatientDocument(db, document)),
+        patientDocumentDTO: (patient.documents || []).map((document) =>
+          serializePatientDocument(db, document)
+        ),
       }));
 
       sendJson(res, 200, paginate(content, body.page, body.size));
@@ -413,7 +489,9 @@ function handlePatientRoutes(req, res, db, pathname) {
       message: 'Patient fetched successfully',
       data: {
         patientDTO: serializePatient(db, patient),
-        patientDocumentDTO: (patient.documents || []).map((document) => serializePatientDocument(db, document)),
+        patientDocumentDTO: (patient.documents || []).map((document) =>
+          serializePatientDocument(db, document)
+        ),
       },
     });
     return true;
@@ -438,14 +516,22 @@ function handlePatientRoutes(req, res, db, pathname) {
         bloodTypeCode: patientPayload.bloodTypeCode,
         allergies: patientPayload.allergies || '',
         medicalHistory: patientPayload.medicalHistory || '',
-        documents: (body.patientDocumentPayload || []).map((document) => ({ id: createId('DOC-P'), ...document, isVerified: true })),
+        documents: (body.patientDocumentPayload || []).map((document) => ({
+          id: createId('DOC-P'),
+          ...document,
+          isVerified: true,
+        })),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
       db.patients.unshift(newPatient);
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Patient created successfully', data: serializePatient(db, newPatient) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Patient created successfully',
+        data: serializePatient(db, newPatient),
+      });
     });
     return true;
   }
@@ -473,7 +559,11 @@ function handlePatientRoutes(req, res, db, pathname) {
       };
 
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Patient updated successfully', data: serializePatient(db, db.patients[index]) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Patient updated successfully',
+        data: serializePatient(db, db.patients[index]),
+      });
     });
     return true;
   }
@@ -484,12 +574,18 @@ function handlePatientRoutes(req, res, db, pathname) {
 function handleDoctorRoutes(req, res, db, pathname) {
   if (pathname === '/hms/api/doctor/search' && req.method === 'POST') {
     parseBody(req).then((body) => {
-      const search = String(body.search || '').toLowerCase().trim();
+      const search = String(body.search || '')
+        .toLowerCase()
+        .trim();
       const hospitalCode = body.hospitalCode || body.hospitalId;
       let doctors = db.doctors.filter((item) => !hospitalCode || item.hospitalId === hospitalCode);
 
       if (Array.isArray(body.specializations) && body.specializations.length > 0) {
-        doctors = doctors.filter((item) => item.specializationIds.some((specializationId) => body.specializations.includes(specializationId)));
+        doctors = doctors.filter((item) =>
+          item.specializationIds.some((specializationId) =>
+            body.specializations.includes(specializationId)
+          )
+        );
       }
 
       if (search) {
@@ -500,7 +596,9 @@ function handleDoctorRoutes(req, res, db, pathname) {
             matchSearchValue(item.lastName, search) ||
             matchSearchValue(item.email, search) ||
             matchSearchValue(item.phone, search) ||
-            serialized.specializations.some((specialization) => matchSearchValue(specialization.speciality, search))
+            serialized.specializations.some((specialization) =>
+              matchSearchValue(specialization.speciality, search)
+            )
           );
         });
       }
@@ -536,15 +634,26 @@ function handleDoctorRoutes(req, res, db, pathname) {
         specializationIds: body.specializations || [],
         experience: Number(body.experience) || 0,
         consultationCharge: Number(body.consultationCharge) || 0,
-        degrees: (body.degrees || []).map((degree) => ({ id: createId('DEG'), ...degree, doctorId: '' })),
+        degrees: (body.degrees || []).map((degree) => ({
+          id: createId('DEG'),
+          ...degree,
+          doctorId: '',
+        })),
         active: true,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      newDoctor.degrees = newDoctor.degrees.map((degree) => ({ ...degree, doctorId: newDoctor.id }));
+      newDoctor.degrees = newDoctor.degrees.map((degree) => ({
+        ...degree,
+        doctorId: newDoctor.id,
+      }));
       db.doctors.unshift(newDoctor);
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Doctor registered successfully', data: serializeDoctor(db, newDoctor) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Doctor registered successfully',
+        data: serializeDoctor(db, newDoctor),
+      });
     });
     return true;
   }
@@ -578,7 +687,11 @@ function handleDoctorRoutes(req, res, db, pathname) {
         updatedAt: new Date().toISOString(),
       };
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Doctor updated successfully', data: serializeDoctor(db, db.doctors[index]) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Doctor updated successfully',
+        data: serializeDoctor(db, db.doctors[index]),
+      });
     });
     return true;
   }
@@ -587,8 +700,14 @@ function handleDoctorRoutes(req, res, db, pathname) {
   if (doctorStatsMatch && req.method === 'GET') {
     const doctors = db.doctors.filter((item) => item.hospitalId === doctorStatsMatch[1]);
     const specializations = new Set(doctors.flatMap((doctor) => doctor.specializationIds || []));
-    const totalExperience = doctors.reduce((sum, doctor) => sum + Number(doctor.experience || 0), 0);
-    const totalConsultation = doctors.reduce((sum, doctor) => sum + Number(doctor.consultationCharge || 0), 0);
+    const totalExperience = doctors.reduce(
+      (sum, doctor) => sum + Number(doctor.experience || 0),
+      0
+    );
+    const totalConsultation = doctors.reduce(
+      (sum, doctor) => sum + Number(doctor.consultationCharge || 0),
+      0
+    );
 
     sendJson(res, 200, {
       success: true,
@@ -596,7 +715,9 @@ function handleDoctorRoutes(req, res, db, pathname) {
         totalDoctors: doctors.length,
         totalSpecializations: specializations.size,
         averageExperienceYears: doctors.length ? Math.round(totalExperience / doctors.length) : 0,
-        averageConsultationCharge: doctors.length ? Math.round(totalConsultation / doctors.length) : 0,
+        averageConsultationCharge: doctors.length
+          ? Math.round(totalConsultation / doctors.length)
+          : 0,
       },
     });
     return true;
@@ -608,22 +729,36 @@ function handleDoctorRoutes(req, res, db, pathname) {
 function handleDepartmentRoutes(req, res, db, pathname) {
   if (pathname === '/hms/api/department/search' && req.method === 'POST') {
     parseBody(req).then((body) => {
-      const search = String(body.search || '').toLowerCase().trim();
-      let departments = db.departments.filter((item) => !body.hospitalId || item.hospitalId === body.hospitalId);
+      const search = String(body.search || '')
+        .toLowerCase()
+        .trim();
+      let departments = db.departments.filter(
+        (item) => !body.hospitalId || item.hospitalId === body.hospitalId
+      );
       if (search) {
-        departments = departments.filter((item) =>
-          matchSearchValue(item.name, search) ||
-          matchSearchValue(item.description, search) ||
-          matchSearchValue(item.location, search)
+        departments = departments.filter(
+          (item) =>
+            matchSearchValue(item.name, search) ||
+            matchSearchValue(item.description, search) ||
+            matchSearchValue(item.location, search)
         );
       }
 
-      sendJson(res, 200, { success: true, data: paginate(departments.map((department) => serializeDepartment(department)), body.page, body.size) });
+      sendJson(res, 200, {
+        success: true,
+        data: paginate(
+          departments.map((department) => serializeDepartment(department)),
+          body.page,
+          body.size
+        ),
+      });
     });
     return true;
   }
 
-  const departmentByHospitalMatch = pathname.match(/^\/hms\/api\/department\/by-hospital\/([^/]+)$/);
+  const departmentByHospitalMatch = pathname.match(
+    /^\/hms\/api\/department\/by-hospital\/([^/]+)$/
+  );
   if (departmentByHospitalMatch && req.method === 'GET') {
     const departments = db.departments
       .filter((item) => item.hospitalId === departmentByHospitalMatch[1])
@@ -648,7 +783,11 @@ function handleDepartmentRoutes(req, res, db, pathname) {
       };
       db.departments.unshift(newDepartment);
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Department created successfully', data: serializeDepartment(newDepartment) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Department created successfully',
+        data: serializeDepartment(newDepartment),
+      });
     });
     return true;
   }
@@ -672,7 +811,11 @@ function handleDepartmentRoutes(req, res, db, pathname) {
         headDoctorId: body.headDoctorId || null,
       };
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Department updated successfully', data: serializeDepartment(db.departments[index]) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Department updated successfully',
+        data: serializeDepartment(db.departments[index]),
+      });
     });
     return true;
   }
@@ -690,7 +833,11 @@ function handleDepartmentRoutes(req, res, db, pathname) {
       const specializations = db.specializations
         .filter((item) => !hospitalId || item.hospitalId === hospitalId)
         .map((item) => serializeSpecialization(db, item));
-      sendJson(res, 200, { success: true, message: 'Specializations fetched successfully', data: paginate(specializations, body.page, body.size || 100) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Specializations fetched successfully',
+        data: paginate(specializations, body.page, body.size || 100),
+      });
     });
     return true;
   }
@@ -701,18 +848,31 @@ function handleDepartmentRoutes(req, res, db, pathname) {
 function handleMedicineRoutes(req, res, db, pathname) {
   if (pathname === '/hms/api/medicine/search' && req.method === 'POST') {
     parseBody(req).then((body) => {
-      const search = String(body.search || '').toLowerCase().trim();
-      let medicines = db.medicines.filter((item) => !body.hospitalId || item.hospitalId === body.hospitalId);
+      const search = String(body.search || '')
+        .toLowerCase()
+        .trim();
+      let medicines = db.medicines.filter(
+        (item) => !body.hospitalId || item.hospitalId === body.hospitalId
+      );
       if (search) {
-        medicines = medicines.filter((item) =>
-          matchSearchValue(item.name, search) ||
-          matchSearchValue(item.genericName, search) ||
-          matchSearchValue(item.manufacturer, search) ||
-          matchSearchValue(item.category, search)
+        medicines = medicines.filter(
+          (item) =>
+            matchSearchValue(item.name, search) ||
+            matchSearchValue(item.genericName, search) ||
+            matchSearchValue(item.manufacturer, search) ||
+            matchSearchValue(item.category, search)
         );
       }
 
-      sendJson(res, 200, paginate(medicines.map((medicine) => serializeMedicine(db, medicine)), body.page, body.size));
+      sendJson(
+        res,
+        200,
+        paginate(
+          medicines.map((medicine) => serializeMedicine(db, medicine)),
+          body.page,
+          body.size
+        )
+      );
     });
     return true;
   }
@@ -759,7 +919,11 @@ function handleMedicineRoutes(req, res, db, pathname) {
       };
       db.medicines.unshift(newMedicine);
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Medicine created successfully', data: serializeMedicine(db, newMedicine) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Medicine created successfully',
+        data: serializeMedicine(db, newMedicine),
+      });
     });
     return true;
   }
@@ -800,7 +964,11 @@ function handleMedicineRoutes(req, res, db, pathname) {
         ],
       };
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Medicine updated successfully', data: serializeMedicine(db, db.medicines[index]) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Medicine updated successfully',
+        data: serializeMedicine(db, db.medicines[index]),
+      });
     });
     return true;
   }
@@ -811,15 +979,21 @@ function handleMedicineRoutes(req, res, db, pathname) {
 function handleAppointmentRoutes(req, res, db, pathname) {
   if (pathname === '/hms/api/appointment/search' && req.method === 'POST') {
     parseBody(req).then((body) => {
-      const search = String(body.search || '').toLowerCase().trim();
-      let appointments = db.appointments.filter((item) => !body.hospitalId || item.hospitalId === body.hospitalId);
+      const search = String(body.search || '')
+        .toLowerCase()
+        .trim();
+      let appointments = db.appointments.filter(
+        (item) => !body.hospitalId || item.hospitalId === body.hospitalId
+      );
 
       if (body.appointmentDate) {
         appointments = appointments.filter((item) => item.appointmentDate === body.appointmentDate);
       }
 
       if (body.status) {
-        appointments = appointments.filter((item) => String(item.status).toLowerCase() === String(body.status).toLowerCase());
+        appointments = appointments.filter(
+          (item) => String(item.status).toLowerCase() === String(body.status).toLowerCase()
+        );
       }
 
       if (search) {
@@ -836,7 +1010,15 @@ function handleAppointmentRoutes(req, res, db, pathname) {
         });
       }
 
-      sendJson(res, 200, paginate(appointments.map((appointment) => serializeAppointment(db, appointment)), body.page, body.size));
+      sendJson(
+        res,
+        200,
+        paginate(
+          appointments.map((appointment) => serializeAppointment(db, appointment)),
+          body.page,
+          body.size
+        )
+      );
     });
     return true;
   }
@@ -869,7 +1051,11 @@ function handleAppointmentRoutes(req, res, db, pathname) {
       };
       db.appointments.unshift(newAppointment);
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Appointment created successfully', data: serializeAppointment(db, newAppointment) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Appointment created successfully',
+        data: serializeAppointment(db, newAppointment),
+      });
     });
     return true;
   }
@@ -896,19 +1082,31 @@ function handleAppointmentRoutes(req, res, db, pathname) {
         updatedAt: new Date().toISOString(),
       };
       writeDb(db);
-      sendJson(res, 200, { success: true, message: 'Appointment updated successfully', data: serializeAppointment(db, db.appointments[index]) });
+      sendJson(res, 200, {
+        success: true,
+        message: 'Appointment updated successfully',
+        data: serializeAppointment(db, db.appointments[index]),
+      });
     });
     return true;
   }
 
-  const appointmentCountMatch = pathname.match(/^\/hms\/api\/appointment\/search\/([^/]+)\/([^/]+)\/count$/);
+  const appointmentCountMatch = pathname.match(
+    /^\/hms\/api\/appointment\/search\/([^/]+)\/([^/]+)\/count$/
+  );
   if (appointmentCountMatch && req.method === 'GET') {
-    const count = db.appointments.filter((item) => item.hospitalId === appointmentCountMatch[1] && item.appointmentDate === appointmentCountMatch[2]).length;
+    const count = db.appointments.filter(
+      (item) =>
+        item.hospitalId === appointmentCountMatch[1] &&
+        item.appointmentDate === appointmentCountMatch[2]
+    ).length;
     sendJson(res, 200, { success: true, data: count });
     return true;
   }
 
-  const appointmentStatusCountMatch = pathname.match(/^\/hms\/api\/appointment\/search\/([^/]+)\/([^/]+)\/([^/]+)\/count$/);
+  const appointmentStatusCountMatch = pathname.match(
+    /^\/hms\/api\/appointment\/search\/([^/]+)\/([^/]+)\/([^/]+)\/count$/
+  );
   if (appointmentStatusCountMatch && req.method === 'GET') {
     const count = db.appointments.filter(
       (item) =>
@@ -920,7 +1118,9 @@ function handleAppointmentRoutes(req, res, db, pathname) {
     return true;
   }
 
-  const appointmentMonthMatch = pathname.match(/^\/hms\/api\/appointment\/search\/([^/]+)\/(\d{4})\/(\d{1,2})\/status\/count$/);
+  const appointmentMonthMatch = pathname.match(
+    /^\/hms\/api\/appointment\/search\/([^/]+)\/(\d{4})\/(\d{1,2})\/status\/count$/
+  );
   if (appointmentMonthMatch && req.method === 'GET') {
     const hospitalId = appointmentMonthMatch[1];
     const year = Number(appointmentMonthMatch[2]);
@@ -935,7 +1135,8 @@ function handleAppointmentRoutes(req, res, db, pathname) {
       if (!grouped[item.appointmentDate]) {
         grouped[item.appointmentDate] = {};
       }
-      grouped[item.appointmentDate][item.status] = (grouped[item.appointmentDate][item.status] || 0) + 1;
+      grouped[item.appointmentDate][item.status] =
+        (grouped[item.appointmentDate][item.status] || 0) + 1;
     });
 
     const data = Object.entries(grouped).map(([date, counts]) => ({

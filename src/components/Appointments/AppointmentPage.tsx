@@ -1,5 +1,18 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { List, Calendar, Plus, Search, Filter, X, User, Calendar as CalendarIcon, Clock, Edit, Trash2, Eye } from 'lucide-react';
+import {
+  List,
+  Calendar,
+  Plus,
+  Search,
+  Filter,
+  X,
+  User,
+  Calendar as CalendarIcon,
+  Clock,
+  Edit,
+  Trash2,
+  Eye,
+} from 'lucide-react';
 import { searchAppointments, getAppointmentByYearMonth } from '../../services/api';
 import { getCurrentHospitalId } from '../../utils/hospitalManager';
 import { Appointment } from '../../types';
@@ -9,12 +22,28 @@ interface AppointmentPageProps {
   onAddAppointment: () => void;
 }
 
+const appointmentTimeToMinutes = (appointmentTime?: string): number => {
+  const match = appointmentTime?.match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return 0;
+
+  return Number(match[1]) * 60 + Number(match[2]);
+};
+
+const appointmentDateTimeSortValue = (appointment: Appointment): number => {
+  const appointmentDate = appointment.appointmentDate
+    ? new Date(appointment.appointmentDate)
+    : new Date(0);
+  appointmentDate.setHours(0, 0, 0, 0);
+
+  return appointmentDate.getTime() + appointmentTimeToMinutes(appointment.appointmentTime) * 60_000;
+};
+
 export default function AppointmentPage({ onAddAppointment }: AppointmentPageProps) {
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [hospitalId, setHospitalId] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all'); 
+  const [statusFilter, setStatusFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('');
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -23,17 +52,14 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
   const [pageSize, setPageSize] = useState(20);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [performanceMetrics, setPerformanceMetrics] = useState<{
-    loadTime: number;
-    recordCount: number;
-    lastUpdated: Date;
-  } | null>(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [appointmentCounts, setAppointmentCounts] = useState<Record<string, number>>({});
-  const [appointmentCountsByStatus, setAppointmentCountsByStatus] = useState<Record<string, Record<string, number>>>({});
+  const [appointmentCountsByStatus, setAppointmentCountsByStatus] = useState<
+    Record<string, Record<string, number>>
+  >({});
   const [loadingCounts, setLoadingCounts] = useState(false);
   const loadedMonthsRef = useRef<Set<string>>(new Set());
-  
+
   const [showAppointmentForm, setShowAppointmentForm] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [viewingAppointment, setViewingAppointment] = useState<Appointment | null>(null);
@@ -66,203 +92,196 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
 
     window.addEventListener('storage', handleStorageChange);
     window.addEventListener('hospitalChange', handleHospitalChange);
-    
+
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('hospitalChange', handleHospitalChange);
     };
   }, [hospitalId]);
 
-  const loadAppointments = useCallback(async (page: number = currentPage, size: number = pageSize) => {
-    if (!hospitalId) {
-      return;
-    }
-
-    const startTime = performance.now();
-    setLoading(true);
-    setError(null);
-    try {
-      const searchParams = {
-        page: page,
-        size: size,
-        search: searchTerm,
-        appointmentDate: dateFilter || undefined,
-        status: statusFilter !== 'all' ? statusFilter : undefined,
-        hospitalId: hospitalId,
-        sort: ['appointmentDate,asc']
-      };
-
-      const response = await searchAppointments(searchParams);
-
-      if (response && response.content && Array.isArray(response.content)) {
-        
-        const transformedAppointments = response.content.map((item: any) => {
-          const patient = item.patientDTO || item.patient;
-          const doctor = item.doctorDTO || item.doctor;
-
-          return {
-          id: item.id,
-          patientId: item.patientId || patient?.id || '',
-          doctorId: item.doctorId || doctor?.id || '',
-          appointmentDate: item.appointmentDate,
-          appointmentTime: item.appointmentTime,
-          status: item.status || 'scheduled' as const,
-          reason: item.reason || '',
-          notes: item.notes || '',
-          createdAt: item.createdAt,
-          updatedAt: item.updatedAt,
-          patient: patient ? {
-            id: patient.id,
-            firstName: patient.firstName || '',
-            lastName: patient.lastName || '',
-            email: patient.email || '',
-            phone: patient.phone || '',
-            dateOfBirth: patient.dateOfBirth || '',
-            gender: patient.genderCode?.commonDesc || 'Unknown',
-            address: '',
-            emergencyContact: '',
-            emergencyPhone: '',
-            bloodType: '',
-            allergies: [],
-            medicalHistory: '',
-            createdAt: item.createdAt,
-            updatedAt: item.updatedAt,
-          } : undefined,
-          doctor: doctor ? {
-            id: doctor.id,
-            hospitalId: item.hospitalId || '',
-            nameSpecilization: doctor.nameSpecilization || '',
-            firstName: doctor.firstName || '',
-            lastName: doctor.lastName || '',
-            email: doctor.email || '',
-            phone: doctor.phone || '',
-            specializations: doctor.specializations || [],
-            degrees: [],
-            department: item.departmentDTO ? {
-              id: item.departmentDTO.id,
-              name: item.departmentDTO.name,
-              active: item.departmentDTO.active
-            } : { id: '1', name: 'General Medicine', active: true },
-            experience: doctor.experienceYears || doctor.experience || 0,
-            consultationCharge: doctor.consultationCharge || 0,
-            createdAt: item.createdAt,
-            updatedAt: item.updatedAt,
-            active: doctor.active !== undefined ? doctor.active : true,
-            specialization: doctor.specializations?.[0]?.speciality || item.specializationDTO?.speciality || 'General Medicine',
-            licenseNumber: '',
-            availability: [],
-          } : undefined,
-          };
-        });
-        
-        setAppointments(transformedAppointments);
-        
-        setTotalElements(response.totalElements || 0);
-        setTotalPages(response.totalPages || 0);
-        setCurrentPage(response.pageNumber || 0);
-        
-        const endTime = performance.now();
-        setPerformanceMetrics({
-          loadTime: Math.round(endTime - startTime),
-          recordCount: response.content?.length || 0,
-          lastUpdated: new Date()
-        });
-      } else {
-        setAppointments([]);
-        setTotalElements(0);
-        setTotalPages(0);
-        setCurrentPage(0);
+  const loadAppointments = useCallback(
+    async (page: number = currentPage, size: number = pageSize) => {
+      if (!hospitalId) {
+        return;
       }
-    } catch (error) {
-      setError('Failed to load appointments.');
-    } finally {
-      setLoading(false);
-    }
-  }, [hospitalId, searchTerm, statusFilter, dateFilter, currentPage, pageSize]);
 
-  const loadAppointmentCounts = useCallback(async (month: Date, forceReload: boolean = false) => {
-    if (!hospitalId || loadingCounts) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const searchParams = {
+          page: page,
+          size: size,
+          search: searchTerm,
+          appointmentDate: dateFilter || undefined,
+          status: statusFilter !== 'all' ? statusFilter : undefined,
+          hospitalId: hospitalId,
+          sort: ['appointmentDate,asc'],
+        };
 
-    const monthKey = `${month.getFullYear()}-${month.getMonth()}-${hospitalId}`;
-    if (!forceReload && loadedMonthsRef.current.has(monthKey)) {
-      return;
-    }
+        const response = await searchAppointments(searchParams);
 
-    setLoadingCounts(true);
-    try {
-      const year = month.getFullYear();
-      const monthNum = month.getMonth();
-      
-      
-      const response = await getAppointmentByYearMonth(hospitalId, year, monthNum + 1);
-      
-      if (Array.isArray(response)) {
-        const counts: Record<string, number> = {};
-        const statusCounts: Record<string, Record<string, number>> = {};
-       
-        response.forEach((dayData: any) => {
-          const date = dayData.date;
-          let totalCount = 0;
-          
-          if (!statusCounts[date]) {
-            statusCounts[date] = {};
-          }
-          
-      
-          dayData.countList.forEach((countItem: any) => {
-            const status = countItem.status.toLowerCase(); 
-            const count = countItem.count;
-            
-            totalCount += count;
-            statusCounts[date][status] = count;
+        if (response && response.content && Array.isArray(response.content)) {
+          const transformedAppointments = response.content.map((item: any) => {
+            const patient = item.patientDTO || item.patient;
+            const doctor = item.doctorDTO || item.doctor;
+
+            return {
+              id: item.id,
+              appointmentNumber: item.appointmentNumber,
+              visitNumber: item.visitNumber || item.appointmentNumber,
+              patientId: item.patientId || patient?.id || '',
+              doctorId: item.doctorId || doctor?.id || '',
+              departmentId: item.departmentId || item.departmentDTO?.id || '',
+              appointmentDate: item.appointmentDate,
+              appointmentTime: item.appointmentTime,
+              status: item.status || ('draft' as const),
+              visitType: item.visitType || 'OPD',
+              reason: item.reason || '',
+              chiefComplaint: item.chiefComplaint || item.reason || '',
+              priority: item.priority || null,
+              referralSource: item.referralSource || null,
+              notes: item.notes || '',
+              createdAt: item.createdAt,
+              updatedAt: item.updatedAt,
+              patient: patient
+                ? {
+                    id: patient.id,
+                    firstName: patient.firstName || '',
+                    lastName: patient.lastName || '',
+                    email: patient.email || '',
+                    phone: patient.phone || '',
+                    dateOfBirth: patient.dateOfBirth || '',
+                    gender: patient.genderCode?.commonDesc || 'Unknown',
+                    address: '',
+                    emergencyContact: '',
+                    emergencyPhone: '',
+                    bloodType: '',
+                    allergies: [],
+                    medicalHistory: '',
+                    createdAt: item.createdAt,
+                    updatedAt: item.updatedAt,
+                  }
+                : undefined,
+              doctor: doctor
+                ? {
+                    id: doctor.id,
+                    hospitalId: item.hospitalId || '',
+                    nameSpecilization: doctor.nameSpecilization || '',
+                    firstName: doctor.firstName || '',
+                    lastName: doctor.lastName || '',
+                    email: doctor.email || '',
+                    phone: doctor.phone || '',
+                    specializations: doctor.specializations || [],
+                    degrees: [],
+                    department: item.departmentDTO
+                      ? {
+                          id: item.departmentDTO.id,
+                          name: item.departmentDTO.name,
+                          active: item.departmentDTO.active,
+                        }
+                      : { id: '1', name: 'General Medicine', active: true },
+                    experience: doctor.experienceYears || doctor.experience || 0,
+                    consultationCharge: doctor.consultationCharge || 0,
+                    createdAt: item.createdAt,
+                    updatedAt: item.updatedAt,
+                    active: doctor.active !== undefined ? doctor.active : true,
+                    specialization:
+                      doctor.specializations?.[0]?.speciality ||
+                      item.specializationDTO?.speciality ||
+                      'General Medicine',
+                    licenseNumber: '',
+                    availability: [],
+                  }
+                : undefined,
+            };
           });
-          
-         
-          if (totalCount > 0) {
-            counts[date] = totalCount;
-          }
-        });
-        
-        setAppointmentCounts(counts);
-        setAppointmentCountsByStatus(statusCounts);
-        
+
+          setAppointments(transformedAppointments);
+
+          setTotalElements(response.totalElements || 0);
+          setTotalPages(response.totalPages || 0);
+          setCurrentPage(response.pageNumber || 0);
+        } else {
+          setAppointments([]);
+          setTotalElements(0);
+          setTotalPages(0);
+          setCurrentPage(0);
+        }
+      } catch (error) {
+        setError('Failed to load appointments.');
+      } finally {
+        setLoading(false);
       }
-      
-  
-      loadedMonthsRef.current.add(monthKey);
-      
-    } catch (error) {
-      setError('Failed to load appointment counts.');
-    } finally {
-      setLoadingCounts(false);
-    }
-  }, [hospitalId, loadingCounts]);
+    },
+    [hospitalId, searchTerm, statusFilter, dateFilter, currentPage, pageSize]
+  );
+
+  const loadAppointmentCounts = useCallback(
+    async (month: Date, forceReload: boolean = false) => {
+      if (!hospitalId || loadingCounts) return;
+
+      const monthKey = `${month.getFullYear()}-${month.getMonth()}-${hospitalId}`;
+      if (!forceReload && loadedMonthsRef.current.has(monthKey)) {
+        return;
+      }
+
+      setLoadingCounts(true);
+      try {
+        const year = month.getFullYear();
+        const monthNum = month.getMonth();
+
+        const response = await getAppointmentByYearMonth(hospitalId, year, monthNum + 1);
+
+        if (Array.isArray(response)) {
+          const counts: Record<string, number> = {};
+          const statusCounts: Record<string, Record<string, number>> = {};
+
+          response.forEach((dayData: any) => {
+            const date = dayData.date;
+            let totalCount = 0;
+
+            if (!statusCounts[date]) {
+              statusCounts[date] = {};
+            }
+
+            dayData.countList.forEach((countItem: any) => {
+              const status = countItem.status.toLowerCase();
+              const count = countItem.count;
+
+              totalCount += count;
+              statusCounts[date][status] = count;
+            });
+
+            if (totalCount > 0) {
+              counts[date] = totalCount;
+            }
+          });
+
+          setAppointmentCounts(counts);
+          setAppointmentCountsByStatus(statusCounts);
+        }
+
+        loadedMonthsRef.current.add(monthKey);
+      } catch (error) {
+        setError('Failed to load appointment counts.');
+      } finally {
+        setLoadingCounts(false);
+      }
+    },
+    [hospitalId, loadingCounts]
+  );
 
   useEffect(() => {
     if (viewMode === 'calendar' && hospitalId) {
-      loadAppointmentCounts(currentMonth, false); 
-      
-      if (!selectedDate && !dateFilter && Object.keys(appointmentCounts).length === 0) {
-        const today = new Date();
-        const todayStr = today.toISOString().split('T')[0];
-        setSelectedDate(today);
-        setDateFilter(todayStr);
-        setStatusFilter('all');
-      }
-    }
-  }, [viewMode, hospitalId, currentMonth, selectedDate, dateFilter, appointmentCounts, loadAppointmentCounts]); 
-
-  useEffect(() => {
-    if (viewMode === 'calendar' && hospitalId) {
-      loadAppointmentCounts(currentMonth, true); 
+      void loadAppointmentCounts(currentMonth, false);
     }
   }, [currentMonth, hospitalId, loadAppointmentCounts, viewMode]);
 
   useEffect(() => {
     if (!hospitalId) return;
-    
+
     const timeout = setTimeout(() => {
-      setCurrentPage(0); 
+      setCurrentPage(0);
       loadAppointments(0, pageSize);
     }, 300);
 
@@ -277,7 +296,6 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     loadAppointments(0, pageSize);
   }, [hospitalId, loadAppointments, pageSize]);
 
-
   const clearDateFilter = () => {
     setDateFilter('');
     setSelectedDate(null);
@@ -287,22 +305,20 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     const newMonth = new Date(currentMonth);
     newMonth.setMonth(newMonth.getMonth() - 1);
     setCurrentMonth(newMonth);
-    
+
     setSelectedDate(null);
     setDateFilter('');
-    setAppointments([]); 
-    
+    setAppointments([]);
   };
 
   const goToNextMonth = () => {
     const newMonth = new Date(currentMonth);
     newMonth.setMonth(newMonth.getMonth() + 1);
     setCurrentMonth(newMonth);
-    
+
     setSelectedDate(null);
     setDateFilter('');
-    setAppointments([]); 
-    
+    setAppointments([]);
   };
 
   const goToToday = () => {
@@ -312,22 +328,26 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     setSelectedDate(today);
     setStatusFilter('all');
     setDateFilter(todayStr);
-    
   };
 
   const getFilteredAppointments = () => {
     if (!selectedDate && !dateFilter) {
-      return appointments;
+      return [...appointments].sort(
+        (first, second) =>
+          appointmentDateTimeSortValue(first) - appointmentDateTimeSortValue(second)
+      );
     }
-    
+
     const dateStr = dateFilter || (selectedDate ? selectedDate.toISOString().split('T')[0] : '');
-    
-    const filtered = appointments.filter(appointment => {
+
+    const filtered = appointments.filter((appointment) => {
       const match = appointment.appointmentDate === dateStr;
       return match;
     });
-    
-    return filtered;
+
+    return filtered.sort(
+      (first, second) => appointmentDateTimeSortValue(first) - appointmentDateTimeSortValue(second)
+    );
   };
 
   const handleViewAppointment = (appointment: Appointment) => {
@@ -345,41 +365,18 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
   const handleDeleteAppointment = async (appointment: Appointment) => {
     if (window.confirm(`Are you sure you want to delete this appointment?`)) {
       try {
-        setAppointments(prev => prev.filter(apt => apt.id !== appointment.id));
+        setAppointments((prev) => prev.filter((apt) => apt.id !== appointment.id));
       } catch (error) {
         setError('Failed to delete appointment.');
       }
     }
   };
 
-  const handleAppointmentSave = (appointmentData: Partial<Appointment>) => {
-    if (editingAppointment) {
-      setAppointments(prev => prev.map(apt => 
-        apt.id === editingAppointment.id 
-          ? { ...apt, ...appointmentData }
-          : apt
-      ));
-    } else {
-      const newAppointment: Appointment = {
-        id: `AP${Date.now()}`,
-        patientId: appointmentData.patientId || '',
-        doctorId: appointmentData.doctorId || '',
-        appointmentDate: appointmentData.appointmentDate || '',
-        appointmentTime: appointmentData.appointmentTime || '',
-        status: (appointmentData.status as 'scheduled' | 'completed' | 'cancelled' | 'no-show') || 'scheduled',
-        reason: appointmentData.reason || '',
-        notes: appointmentData.notes || '',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        patient: appointmentData.patient,
-        doctor: appointmentData.doctor,
-      };
-      setAppointments(prev => [newAppointment, ...prev]);
-    }
-    
+  const handleAppointmentSave = () => {
     setShowAppointmentForm(false);
     setEditingAppointment(null);
     setViewingAppointment(null);
+    void loadAppointments(currentPage, pageSize);
   };
 
   const handleAppointmentCancel = () => {
@@ -413,19 +410,30 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
   };
 
   const currentPageDisplay = useMemo(() => currentPage + 1, [currentPage]);
-  const paginatedAppointments = useMemo(() => appointments, [appointments]); 
+  const paginatedAppointments = useMemo(
+    () =>
+      [...appointments].sort(
+        (first, second) =>
+          appointmentDateTimeSortValue(first) - appointmentDateTimeSortValue(second)
+      ),
+    [appointments]
+  );
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'scheduled':
         return 'bg-blue-100 text-blue-800';
+      case 'draft':
+        return 'bg-slate-100 text-slate-800';
+      case 'confirmed':
+        return 'bg-indigo-100 text-indigo-800';
       case 'completed':
         return 'bg-green-100 text-green-800';
       case 'cancelled':
         return 'bg-red-100 text-red-800';
-      case 'no-show':
-        return 'bg-gray-100 text-gray-800';
-      case 'pending':
+      case 'checked_in':
         return 'bg-yellow-100 text-yellow-800';
+      case 'no_show':
+        return 'bg-gray-100 text-gray-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -439,8 +447,12 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
     });
+  };
+
+  const formatStatus = (status: string) => {
+    return status.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
   };
 
   return (
@@ -451,7 +463,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
           <h1 className="text-2xl font-bold text-gray-900">Appointments</h1>
           <p className="text-gray-600">Manage patient appointments and schedules</p>
         </div>
-        
+
         <div className="flex items-center space-x-4">
           {/* View Toggle */}
           <div className="flex items-center bg-gray-100 rounded-lg p-1">
@@ -493,8 +505,8 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
         </div>
       </div>
 
-    {/* Hospital Selection Info */}
-     {/*  {hospitalId && (
+      {/* Hospital Selection Info */}
+      {/*  {hospitalId && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
@@ -510,7 +522,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
             )}
           </div>
         </div>
-      )} */} 
+      )} */}
 
       {/* No Hospital Selected Message */}
       {!hospitalId && (
@@ -543,7 +555,11 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
               <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
-                placeholder={hospitalId ? "Search appointments..." : "Select a hospital first to search appointments..."}
+                placeholder={
+                  hospitalId
+                    ? 'Search appointments...'
+                    : 'Select a hospital first to search appointments...'
+                }
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 disabled={!hospitalId}
@@ -560,11 +576,11 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                   className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                 >
                   <option value="all">All Status</option>
-                  <option value="pending">Pending</option>
+                  <option value="draft">Draft</option>
                   <option value="scheduled">Scheduled</option>
-                  <option value="completed">Completed</option>
+                  <option value="confirmed">Confirmed</option>
                   <option value="cancelled">Cancelled</option>
-                  <option value="no-show">No Show</option>
+                  <option value="no_show">No Show</option>
                 </select>
               </div>
               <div className="flex items-center space-x-2">
@@ -611,7 +627,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Patient
+                        Visit / Patient
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Doctor
@@ -620,7 +636,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                         Date & Time
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Reason
+                        Chief Complaint
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
@@ -640,9 +656,16 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                             </div>
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">
+                                {(appointment.visitNumber || appointment.appointmentNumber) && (
+                                  <span className="block font-mono text-xs font-semibold text-blue-700">
+                                    {appointment.visitNumber || appointment.appointmentNumber}
+                                  </span>
+                                )}
                                 {appointment.patient?.firstName} {appointment.patient?.lastName}
                               </div>
-                              <div className="text-sm text-gray-500">{appointment.patient?.email}</div>
+                              <div className="text-sm text-gray-500">
+                                {appointment.patient?.email}
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -650,7 +673,9 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                           <div className="text-sm text-gray-900">
                             {appointment.doctor?.firstName} {appointment.doctor?.lastName}
                           </div>
-                          <div className="text-sm text-gray-500">{appointment.doctor?.specialization}</div>
+                          <div className="text-sm text-gray-500">
+                            {appointment.doctor?.specialization}
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center text-sm text-gray-900">
@@ -664,31 +689,33 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                         </td>
                         <td className="px-6 py-4">
                           <div className="text-sm text-gray-900 max-w-xs truncate">
-                            {appointment.reason}
+                            {appointment.chiefComplaint || appointment.reason}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(appointment.status)}`}>
-                            {appointment.status}
+                          <span
+                            className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(appointment.status)}`}
+                          >
+                            {formatStatus(appointment.status)}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <div className="flex items-center justify-end space-x-2">
-                            <button 
+                            <button
                               onClick={() => handleViewAppointment(appointment)}
                               className="text-blue-600 hover:text-blue-900 p-1"
                               title="View Appointment"
                             >
                               <Eye className="w-4 h-4" />
                             </button>
-                            <button 
+                            <button
                               onClick={() => handleEditAppointment(appointment)}
                               className="text-green-600 hover:text-green-900 p-1"
                               title="Edit Appointment"
                             >
                               <Edit className="w-4 h-4" />
                             </button>
-                            <button 
+                            <button
                               onClick={() => handleDeleteAppointment(appointment)}
                               className="text-red-600 hover:text-red-900 p-1"
                               title="Delete Appointment"
@@ -703,7 +730,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                 </table>
               </div>
             )}
-            
+
             {appointments.length === 0 && !loading && (
               <div className="text-center py-12">
                 <CalendarIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
@@ -725,11 +752,11 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                   >
                     Previous
                   </button>
-                  
+
                   <span className="text-sm text-gray-700">
                     Page {currentPageDisplay} of {totalPages}
                   </span>
-                  
+
                   <button
                     onClick={goToNextPage}
                     disabled={currentPage >= totalPages - 1}
@@ -753,7 +780,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                       <option value={30}>30 / page</option>
                     </select>
                   </div>
-                  
+
                   <div className="text-sm text-gray-500">
                     Total: {totalElements.toLocaleString()}
                   </div>
@@ -778,14 +805,16 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                       Click on dates to view appointments
                       {Object.keys(appointmentCounts).length > 0 && (
                         <span className="ml-2 text-blue-600 font-medium">
-                          • {Object.values(appointmentCounts).reduce((sum, count) => sum + count, 0)} total appointments this month
+                          •{' '}
+                          {Object.values(appointmentCounts).reduce((sum, count) => sum + count, 0)}{' '}
+                          total appointments this month
                         </span>
                       )}
                     </p>
                   </div>
                 </div>
               </div>
-              
+
               <div className="flex items-center space-x-4">
                 {/* Month Navigation */}
                 <div className="flex items-center space-x-2">
@@ -794,29 +823,49 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                     className="p-2 hover:bg-blue-100 rounded-lg transition-colors"
                     title="Previous Month"
                   >
-                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    <svg
+                      className="w-5 h-5 text-gray-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 19l-7-7 7-7"
+                      />
                     </svg>
                   </button>
-                  
+
                   <div className="text-center min-w-[200px]">
                     <h3 className="text-lg font-semibold text-gray-900">
                       {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                     </h3>
                   </div>
-                  
+
                   <button
                     onClick={goToNextMonth}
                     className="p-2 hover:bg-blue-100 rounded-lg transition-colors"
                     title="Next Month"
                   >
-                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    <svg
+                      className="w-5 h-5 text-gray-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
                     </svg>
                   </button>
                 </div>
-                
-                <button 
+
+                <button
                   onClick={goToToday}
                   className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium shadow-md"
                 >
@@ -831,30 +880,34 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
             {/* Calendar Headers */}
             <div className="grid grid-cols-7 bg-gradient-to-r from-gray-50 to-gray-100">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-                <div key={day} className="p-4 text-center text-sm font-bold text-gray-700 uppercase tracking-wide">
+                <div
+                  key={day}
+                  className="p-4 text-center text-sm font-bold text-gray-700 uppercase tracking-wide"
+                >
                   {day}
                 </div>
               ))}
             </div>
-            
+
             {/* Calendar Days Grid */}
             <div className="grid grid-cols-7">
-              {Array.from({ length: 35 }, (_, i) => {
+              {Array.from({ length: 42 }, (_, i) => {
                 const today = new Date();
                 const firstDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
                 const startDate = new Date(firstDay);
                 startDate.setDate(startDate.getDate() - firstDay.getDay());
                 const currentDate = new Date(startDate);
                 currentDate.setDate(startDate.getDate() + i);
-                
+
                 const isCurrentMonth = currentDate.getMonth() === currentMonth.getMonth();
                 const isToday = currentDate.toDateString() === today.toDateString();
-                const isSelected = selectedDate && currentDate.toDateString() === selectedDate.toDateString();
+                const isSelected =
+                  selectedDate && currentDate.toDateString() === selectedDate.toDateString();
                 const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
                 const appointmentCount = appointmentCounts[dateStr] || 0;
                 const hasAppointments = appointmentCount > 0;
                 const statusCounts = appointmentCountsByStatus[dateStr] || {};
-                
+
                 return (
                   <button
                     key={i}
@@ -863,51 +916,50 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                       const localDateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
                       setStatusFilter('all');
                       setDateFilter(localDateStr);
-                      
                     }}
                     className={`relative p-4 h-20 text-sm rounded-lg transition-all duration-200 hover:scale-105 ${
-                      isCurrentMonth 
-                        ? 'text-gray-900 hover:bg-blue-50 hover:shadow-md' 
+                      isCurrentMonth
+                        ? 'text-gray-900 hover:bg-blue-50 hover:shadow-md'
                         : 'text-gray-400 hover:bg-gray-50'
                     } ${
-                      isToday 
-                        ? 'bg-blue-100 text-blue-700 font-bold ring-2 ring-blue-300' 
-                        : ''
+                      isToday ? 'bg-blue-100 text-blue-700 font-bold ring-2 ring-blue-300' : ''
                     } ${
-                      isSelected 
-                        ? 'bg-blue-600 text-white font-bold shadow-lg transform scale-95' 
+                      isSelected
+                        ? 'bg-blue-600 text-white font-bold shadow-lg transform scale-95'
                         : ''
-                    } ${
-                      hasAppointments && !isSelected
-                        ? 'bg-blue-50 border border-blue-200' 
-                        : ''
-                    }`}
+                    } ${hasAppointments && !isSelected ? 'bg-blue-50 border border-blue-200' : ''}`}
                   >
                     <div className="flex flex-col items-center justify-center h-full">
                       <span className="text-lg font-semibold">{currentDate.getDate()}</span>
-                      
+
                       {/* Only show count badge for dates with appointments > 0 */}
                       {hasAppointments && (
-                        <div className={`mt-1 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                          isSelected 
-                            ? 'bg-white text-blue-600 border-2 border-blue-600' 
-                            : 'bg-blue-500 text-white'
-                        }`}>
+                        <div
+                          className={`mt-1 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                            isSelected
+                              ? 'bg-white text-blue-600 border-2 border-blue-600'
+                              : 'bg-blue-500 text-white'
+                          }`}
+                        >
                           {appointmentCount > 99 ? '99+' : appointmentCount}
                         </div>
                       )}
-                      
+
                       {/* Status breakdown tooltip */}
                       {hasAppointments && Object.keys(statusCounts).length > 0 && (
                         <div className="absolute bottom-0 left-0 right-0 bg-blue-100 border border-blue-200 text-blue-800 text-xs p-1 rounded-b-lg opacity-0 hover:opacity-100 transition-opacity duration-200">
                           <div className="flex flex-wrap gap-1 justify-center">
-                            {Object.entries(statusCounts).map(([status, count]) => (
-                              count > 0 && (
-                                <span key={status} className="px-1 py-0.5 bg-blue-500 text-white rounded text-xs">
-                                  {status}: {count}
-                                </span>
-                              )
-                            ))}
+                            {Object.entries(statusCounts).map(
+                              ([status, count]) =>
+                                count > 0 && (
+                                  <span
+                                    key={status}
+                                    className="px-1 py-0.5 bg-blue-500 text-white rounded text-xs"
+                                  >
+                                    {status}: {count}
+                                  </span>
+                                )
+                            )}
                           </div>
                         </div>
                       )}
@@ -916,7 +968,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                 );
               })}
             </div>
-            
+
             {/* Loading indicator for counts */}
             {loadingCounts && (
               <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
@@ -935,12 +987,15 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                 <div className="flex items-center">
                   <CalendarIcon className="w-5 h-5 text-blue-600 mr-2" />
                   <span className="text-sm text-blue-800">
-                    Appointments for <strong>{selectedDate.toLocaleDateString('en-US', { 
-                      weekday: 'long', 
-                      year: 'numeric', 
-                      month: 'long', 
-                      day: 'numeric' 
-                    })}</strong>
+                    Appointments for{' '}
+                    <strong>
+                      {selectedDate.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })}
+                    </strong>
                   </span>
                 </div>
                 <button
@@ -1007,7 +1062,9 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                               <div className="text-sm font-medium text-gray-900">
                                 {appointment.patient?.firstName} {appointment.patient?.lastName}
                               </div>
-                              <div className="text-sm text-gray-500">{appointment.patient?.email}</div>
+                              <div className="text-sm text-gray-500">
+                                {appointment.patient?.email}
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -1015,7 +1072,9 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                           <div className="text-sm text-gray-900">
                             {appointment.doctor?.firstName} {appointment.doctor?.lastName}
                           </div>
-                          <div className="text-sm text-gray-500">{appointment.doctor?.specialization}</div>
+                          <div className="text-sm text-gray-500">
+                            {appointment.doctor?.specialization}
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center text-sm text-gray-900">
@@ -1033,27 +1092,29 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(appointment.status)}`}>
+                          <span
+                            className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(appointment.status)}`}
+                          >
                             {appointment.status}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <div className="flex items-center justify-end space-x-2">
-                            <button 
+                            <button
                               onClick={() => handleViewAppointment(appointment)}
                               className="text-blue-600 hover:text-blue-900 p-1"
                               title="View Appointment"
                             >
                               <Eye className="w-4 h-4" />
                             </button>
-                            <button 
+                            <button
                               onClick={() => handleEditAppointment(appointment)}
                               className="text-green-600 hover:text-green-900 p-1"
                               title="Edit Appointment"
                             >
                               <Edit className="w-4 h-4" />
                             </button>
-                            <button 
+                            <button
                               onClick={() => handleDeleteAppointment(appointment)}
                               className="text-red-600 hover:text-red-900 p-1"
                               title="Delete Appointment"
@@ -1068,15 +1129,14 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                 </table>
               </div>
             )}
-            
+
             {getFilteredAppointments().length === 0 && !loading && (
               <div className="text-center py-12">
                 <CalendarIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                 <div className="text-gray-500">
-                  {selectedDate 
-                    ? `No appointments found for ${selectedDate.toLocaleDateString()}.` 
-                    : 'No appointments found matching your criteria.'
-                  }
+                  {selectedDate
+                    ? `No appointments found for ${selectedDate.toLocaleDateString()}.`
+                    : 'No appointments found matching your criteria.'}
                 </div>
               </div>
             )}
@@ -1095,11 +1155,11 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                   >
                     Previous
                   </button>
-                  
+
                   <span className="text-sm text-gray-700">
                     Page {currentPageDisplay} of {totalPages}
                   </span>
-                  
+
                   <button
                     onClick={goToNextPage}
                     disabled={currentPage >= totalPages - 1}
@@ -1123,7 +1183,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                       <option value={30}>30 / page</option>
                     </select>
                   </div>
-                  
+
                   <div className="text-sm text-gray-500">
                     Total: {totalElements.toLocaleString()}
                   </div>

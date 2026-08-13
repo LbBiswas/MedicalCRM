@@ -23,9 +23,11 @@ export default function ResultVerificationPage() {
   const navigate = useNavigate();
   const { resultId } = useParams();
   const { user } = useAuth();
-  const [toast, setToast] = useState<{ readonly title: string; readonly message?: string; readonly variant: 'success' | 'error' } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{
+    readonly title: string;
+    readonly message?: string;
+    readonly variant: 'success' | 'error';
+  } | null>(null);
   const [pendingPayload, setPendingPayload] = useState<VerifyLabResultDto | null>(null);
 
   const canReadResult = hasPermission(user, LABORATORY_PERMISSIONS.LAB_RESULTS_READ);
@@ -65,7 +67,11 @@ export default function ResultVerificationPage() {
         },
         onError: (error) => {
           setPendingPayload(null);
-          setToast({ title: 'Unable to verify result', message: getErrorMessage(error, 'Request failed'), variant: 'error' });
+          setToast({
+            title: 'Unable to verify result',
+            message: getErrorMessage(error, 'Request failed'),
+            variant: 'error',
+          });
         },
       }
     );
@@ -97,7 +103,14 @@ export default function ResultVerificationPage() {
   return (
     <div className="space-y-6">
       <ResultVerificationHeader onBack={goBack} />
-      {toast && <Toast title={toast.title} message={toast.message} variant={toast.variant} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          title={toast.title}
+          message={toast.message}
+          variant={toast.variant}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       {contextLoading && <Skeleton height="h-32" />}
       {contextError && (
@@ -124,7 +137,11 @@ export default function ResultVerificationPage() {
           <ResultVerificationForm
             result={result}
             loading={verifyMutation.isPending}
-            errorMessage={verifyMutation.error ? getErrorMessage(verifyMutation.error, 'Unable to verify result') : undefined}
+            errorMessage={
+              verifyMutation.error
+                ? getErrorMessage(verifyMutation.error, 'Unable to verify result')
+                : undefined
+            }
             onCancel={goBack}
             onSubmit={requestVerification}
           />

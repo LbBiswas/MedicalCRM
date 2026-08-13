@@ -230,7 +230,9 @@ describe("Sprint 4C prescription controller", () => {
     await controller.create(requestMock({ body }), response);
 
     expect(createPrescription).toHaveBeenCalledWith({ actorUserId, hospitalId }, body);
-    expect((response.status as unknown as jest.Mock<Response, [number]>).mock.calls).toContainEqual([201]);
+    expect((response.status as unknown as jest.Mock<Response, [number]>).mock.calls).toContainEqual(
+      [201]
+    );
     expect(jsonPayload(response).data).not.toHaveProperty("hospitalId");
   });
 
@@ -298,17 +300,33 @@ describe("Sprint 4C prescription controller", () => {
 
   it("delegates update and cancel with expectedVersion payloads", async () => {
     const updatePrescription = jest.fn().mockResolvedValue(prescription);
-    const cancelPrescription = jest.fn().mockResolvedValue({ ...prescription, status: "CANCELLED" });
+    const cancelPrescription = jest
+      .fn()
+      .mockResolvedValue({ ...prescription, status: "CANCELLED" });
     const service = { updatePrescription, cancelPrescription } as unknown as PrescriptionService;
     const controller = new PrescriptionsController(service);
     const updateBody = { expectedVersion: 3, notes: "Updated" };
     const cancelBody = { expectedVersion: 4, cancellationReason: "Entered in error" };
 
-    await controller.update(requestMock({ params: { id: prescriptionId }, body: updateBody }), responseMock());
-    await controller.cancel(requestMock({ params: { id: prescriptionId }, body: cancelBody }), responseMock());
+    await controller.update(
+      requestMock({ params: { id: prescriptionId }, body: updateBody }),
+      responseMock()
+    );
+    await controller.cancel(
+      requestMock({ params: { id: prescriptionId }, body: cancelBody }),
+      responseMock()
+    );
 
-    expect(updatePrescription).toHaveBeenCalledWith({ actorUserId, hospitalId }, prescriptionId, updateBody);
-    expect(cancelPrescription).toHaveBeenCalledWith({ actorUserId, hospitalId }, prescriptionId, cancelBody);
+    expect(updatePrescription).toHaveBeenCalledWith(
+      { actorUserId, hospitalId },
+      prescriptionId,
+      updateBody
+    );
+    expect(cancelPrescription).toHaveBeenCalledWith(
+      { actorUserId, hospitalId },
+      prescriptionId,
+      cancelBody
+    );
   });
 });
 
@@ -324,9 +342,9 @@ describe("Sprint 4C prescription OpenAPI and RBAC", () => {
   it("documents version in prescription response examples", () => {
     expect(JSON.stringify(openApiDocument.paths["/prescriptions"])).toContain('"version"');
     expect(JSON.stringify(openApiDocument.paths["/prescriptions/{id}"])).toContain('"version"');
-    expect(JSON.stringify(openApiDocument.paths["/prescriptions/number/{prescriptionNumber}"])).toContain(
-      '"version"'
-    );
+    expect(
+      JSON.stringify(openApiDocument.paths["/prescriptions/number/{prescriptionNumber}"])
+    ).toContain('"version"');
     expect(JSON.stringify(openApiDocument.paths["/patients/{patientId}/prescriptions"])).toContain(
       '"version"'
     );

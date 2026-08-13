@@ -1,0 +1,4 @@
+{
+  "buttons": ["Logout", "Back", "Activate"],
+  "text": "Hospital Management System\n\nEnterprise clinical operations\n\nCertification Finance Approver\nLogout\nHospital App\n\nHospital Management\n\nDashboard\nAbout Us\nDashboard\n/\nBilling\n/\nServices\n/\nBILL ANIMESH 870382\n\nBilling / Catalog\n\nBILL-ANIMESH-870382\n\nAnimeshTest Billing 870382\n\nBack\nService Information\nDRAFT\nService Code\nService Name\nCategory\nVersion Count\nFoundation Boundary\nCurrency\nDisplayed with INR convention; no currency column exists on BillingServiceVersion.\nApproval\nDraft versions require submit, approval, and activation before clinical charge capture can resolve them.\nVERSION\tPRICE\tUNIT\tEFFECTIVE FROM\tEFFECTIVE TO\tAPPROVAL\tRESOLUTION\tACTIONS\nv1\t₹1,500.00\tEACH\t13 Aug 2026\tOpen ended\tAPPROVED\tNOT ACTIVE\t\nActivate"
+}

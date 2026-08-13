@@ -10,7 +10,10 @@ interface GlobalErrorBoundaryState {
   hasError: boolean;
 }
 
-export class GlobalErrorBoundary extends Component<GlobalErrorBoundaryProps, GlobalErrorBoundaryState> {
+export class GlobalErrorBoundary extends Component<
+  GlobalErrorBoundaryProps,
+  GlobalErrorBoundaryState
+> {
   public state: GlobalErrorBoundaryState = { hasError: false };
 
   public static getDerivedStateFromError(): GlobalErrorBoundaryState {

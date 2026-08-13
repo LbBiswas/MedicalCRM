@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "NumberSequenceEntity" ADD VALUE 'PATIENT_FINANCIAL_ACCOUNT';

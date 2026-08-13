@@ -26,8 +26,15 @@ export type LabOrderItemWithOrder = LabOrderItem & {
   readonly labOrder: {
     readonly id: string;
     readonly hospitalId: string;
+    readonly patientId: string;
+    readonly orderNumber: string;
     readonly status: string;
     readonly deletedAt: Date | null;
+  };
+  readonly labTest: {
+    readonly id: string;
+    readonly testCode: string;
+    readonly departmentId: string | null;
   };
 };
 
@@ -76,7 +83,12 @@ export interface PatientLabHistoryRecord {
 
 export interface LaboratoryRepository {
   createLabTest(data: Prisma.LabTestCreateInput): Promise<LabTest>;
-  updateLabTest(hospitalId: string, id: string, expectedVersion: number, data: Prisma.LabTestUpdateInput): Promise<LabTest>;
+  updateLabTest(
+    hospitalId: string,
+    id: string,
+    expectedVersion: number,
+    data: Prisma.LabTestUpdateInput
+  ): Promise<LabTest>;
   findLabTestById(hospitalId: string, id: string): Promise<LabTest | null>;
   findLabTestByCode(hospitalId: string, testCode: string): Promise<LabTest | null>;
   findLabTestsByIds(hospitalId: string, ids: readonly string[]): Promise<readonly LabTest[]>;
@@ -86,18 +98,52 @@ export interface LaboratoryRepository {
   }>;
 
   createLabOrder(data: Prisma.LabOrderCreateInput): Promise<LabOrderWithItems>;
-  updateLabOrder(hospitalId: string, id: string, expectedVersion: number, data: Prisma.LabOrderUpdateInput): Promise<LabOrderWithItems>;
+  updateLabOrder(
+    hospitalId: string,
+    id: string,
+    expectedVersion: number,
+    data: Prisma.LabOrderUpdateInput
+  ): Promise<LabOrderWithItems>;
   findLabOrderById(hospitalId: string, id: string): Promise<LabOrderWithItems | null>;
+  findLabOrderByNumber(hospitalId: string, orderNumber: string): Promise<LabOrderWithItems | null>;
   searchLabOrders(input: LabOrderSearchFilters): Promise<{
     readonly content: readonly LabOrderWithItems[];
     readonly totalElements: number;
   }>;
 
   findLabOrderItemById(hospitalId: string, id: string): Promise<LabOrderItemWithOrder | null>;
-  updateLabOrderItem(id: string, expectedVersion: number, data: Prisma.LabOrderItemUpdateInput): Promise<LabOrderItem>;
+  updateLabOrderItem(
+    id: string,
+    expectedVersion: number,
+    data: Prisma.LabOrderItemUpdateInput
+  ): Promise<LabOrderItem>;
+  findPatientChargeBySourceReference(
+    hospitalId: string,
+    sourceReference: string
+  ): Promise<{
+    readonly id: string;
+    readonly chargeNumber: string;
+    readonly sourceReference: string | null;
+  } | null>;
+  findActiveBillingConfigurations(
+    hospitalId: string,
+    configurationCodes: readonly string[]
+  ): Promise<
+    readonly {
+      readonly configurationValue: Prisma.JsonValue;
+    }[]
+  >;
+  findApprovedBillingServiceVersion(
+    hospitalId: string,
+    serviceVersionId: string
+  ): Promise<{ readonly id: string } | null>;
 
   createLabResult(data: Prisma.LabResultCreateInput): Promise<LabResult>;
-  updateLabResult(id: string, expectedVersion: number, data: Prisma.LabResultUpdateInput): Promise<LabResult>;
+  updateLabResult(
+    id: string,
+    expectedVersion: number,
+    data: Prisma.LabResultUpdateInput
+  ): Promise<LabResult>;
   findLabResultById(hospitalId: string, id: string): Promise<LabResultWithOrderItem | null>;
   findLabResultByOrderItemId(hospitalId: string, labOrderItemId: string): Promise<LabResult | null>;
   searchPatientLabHistory(input: PatientLabHistoryFilters): Promise<{

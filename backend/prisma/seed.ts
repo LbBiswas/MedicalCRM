@@ -1,7 +1,20 @@
-import { PrismaClient } from "@prisma/client";
+import {
+  BillingApprovalStatus,
+  BillingCatalogStatus,
+  PrismaClient,
+  type Prisma
+} from "@prisma/client";
 import { logger } from "../src/config/logger";
 import { passwordService } from "../src/modules/auth/password.service";
 import { PERMISSIONS, ROLE_CODES } from "../src/modules/rbac/rbac.constants";
+import {
+  buildRadiologyBillingCertificationConfigurationValue,
+  RADIOLOGY_BILLING_CERTIFICATION_FIXTURE
+} from "../src/modules/radiology/radiology-billing-certification-fixture";
+import {
+  RADIOLOGY_BILLING_MAPPING_CONFIGURATION_CATEGORY,
+  RADIOLOGY_BILLING_MAPPING_CONFIGURATION_CODE
+} from "../src/modules/radiology/radiology-billing-mapping.repository";
 
 const prisma = new PrismaClient();
 
@@ -177,7 +190,235 @@ async function main(): Promise<void> {
     skipDuplicates: true
   });
 
+  await seedRadiologyBillingCertificationFixture(hospital.id, admin.id);
+
   logger.info("Sprint 1 IAM seed completed.");
+}
+
+async function seedRadiologyBillingCertificationFixture(
+  hospitalId: string,
+  actorUserId: string
+): Promise<void> {
+  const fixture = RADIOLOGY_BILLING_CERTIFICATION_FIXTURE;
+
+  const category = await prisma.radiologyServiceCategory.upsert({
+    where: {
+      hospitalId_categoryNumber: {
+        hospitalId,
+        categoryNumber: fixture.radiologyCategoryNumber
+      }
+    },
+    update: {
+      businessCode: fixture.radiologyCategoryBusinessCode,
+      name: fixture.radiologyCategoryName,
+      active: true,
+      updatedBy: actorUserId
+    },
+    create: {
+      hospitalId,
+      categoryNumber: fixture.radiologyCategoryNumber,
+      businessCode: fixture.radiologyCategoryBusinessCode,
+      name: fixture.radiologyCategoryName,
+      description: "QA-only category for Radiology Service Charge browser certification.",
+      active: true,
+      createdBy: actorUserId
+    }
+  });
+
+  const existingRadiologyService = await prisma.radiologyService.findFirst({
+    where: {
+      hospitalId,
+      serviceNumber: fixture.preferredRadiologyServiceNumber,
+      deletedAt: null
+    }
+  });
+
+  const radiologyService =
+    existingRadiologyService ??
+    (await prisma.radiologyService.create({
+      data: {
+        hospitalId,
+        serviceNumber: fixture.preferredRadiologyServiceNumber,
+        categoryId: category.id,
+        serviceName: fixture.radiologyServiceName,
+        shortName: fixture.radiologyServiceShortName,
+        clinicalDescription: "QA-only radiology service for Service Charge browser certification.",
+        preparationInstructions: "No preparation required for QA fixture.",
+        estimatedDurationMinutes: 15,
+        turnaroundTimeMinutes: 30,
+        defaultPriority: "ROUTINE",
+        status: "ACTIVE",
+        active: true,
+        createdBy: actorUserId
+      }
+    }));
+
+  if (!radiologyService.active || radiologyService.status !== "ACTIVE") {
+    await prisma.radiologyService.update({
+      where: { id: radiologyService.id },
+      data: {
+        active: true,
+        status: "ACTIVE",
+        updatedBy: actorUserId
+      }
+    });
+  }
+
+  const billingService = await prisma.billingService.upsert({
+    where: {
+      hospitalId_serviceCode: {
+        hospitalId,
+        serviceCode: fixture.billingServiceCode
+      }
+    },
+    update: {
+      serviceName: fixture.billingServiceName,
+      category: fixture.billingServiceCategory,
+      status: BillingCatalogStatus.ACTIVE,
+      updatedBy: actorUserId
+    },
+    create: {
+      hospitalId,
+      serviceCode: fixture.billingServiceCode,
+      serviceName: fixture.billingServiceName,
+      category: fixture.billingServiceCategory,
+      status: BillingCatalogStatus.ACTIVE,
+      createdBy: actorUserId
+    }
+  });
+
+  const billingServiceVersion = await prisma.billingServiceVersion.upsert({
+    where: {
+      serviceId_versionNumber: {
+        serviceId: billingService.id,
+        versionNumber: fixture.billingServiceVersionNumber
+      }
+    },
+    update: {
+      effectiveFrom: new Date(fixture.effectiveFrom),
+      effectiveTo: null,
+      price: fixture.price,
+      unit: fixture.unit,
+      approvalStatus: BillingApprovalStatus.APPROVED,
+      updatedBy: actorUserId
+    },
+    create: {
+      serviceId: billingService.id,
+      versionNumber: fixture.billingServiceVersionNumber,
+      effectiveFrom: new Date(fixture.effectiveFrom),
+      effectiveTo: null,
+      price: fixture.price,
+      unit: fixture.unit,
+      approvalStatus: BillingApprovalStatus.APPROVED,
+      createdBy: actorUserId
+    }
+  });
+
+  const currentConfiguration = await prisma.billingConfiguration.findUnique({
+    where: {
+      hospitalId_configurationCode: {
+        hospitalId,
+        configurationCode: RADIOLOGY_BILLING_MAPPING_CONFIGURATION_CODE
+      }
+    }
+  });
+
+  const configurationValue = buildRadiologyBillingCertificationConfigurationValue(
+    currentConfiguration?.configurationValue,
+    {
+      configurationKey: radiologyService.serviceNumber,
+      radiologyServiceNumber: radiologyService.serviceNumber,
+      billingServiceId: billingService.id,
+      billingServiceVersionId: billingServiceVersion.id,
+      serviceVersionId: billingServiceVersion.id,
+      businessIdentifier: billingService.serviceCode,
+      status: "ACTIVE",
+      effectiveFrom: fixture.effectiveFrom,
+      effectiveTo: fixture.effectiveTo,
+      priority: 0,
+      fixturePurpose: "Sprint8_3C_3A Radiology Service Charge browser QA certification"
+    }
+  ) as unknown as Prisma.InputJsonValue;
+
+  if (
+    currentConfiguration &&
+    !isSameRadiologyBillingConfiguration(
+      currentConfiguration,
+      configurationValue,
+      fixture.effectiveFrom
+    )
+  ) {
+    await prisma.billingConfiguration.update({
+      where: { id: currentConfiguration.id },
+      data: {
+        configurationCategory: RADIOLOGY_BILLING_MAPPING_CONFIGURATION_CATEGORY,
+        configurationValue,
+        status: "ACTIVE",
+        effectiveFrom: new Date(fixture.effectiveFrom),
+        effectiveTo: null,
+        updatedBy: actorUserId,
+        version: { increment: 1 }
+      }
+    });
+  } else if (!currentConfiguration) {
+    await prisma.billingConfiguration.create({
+      data: {
+        hospitalId,
+        configurationCode: RADIOLOGY_BILLING_MAPPING_CONFIGURATION_CODE,
+        configurationCategory: RADIOLOGY_BILLING_MAPPING_CONFIGURATION_CATEGORY,
+        configurationValue,
+        status: "ACTIVE",
+        effectiveFrom: new Date(fixture.effectiveFrom),
+        effectiveTo: null,
+        createdBy: actorUserId
+      }
+    });
+  }
+
+  logger.info(
+    {
+      radiologyServiceNumber: radiologyService.serviceNumber,
+      billingServiceCode: billingService.serviceCode,
+      billingServiceVersionNumber: billingServiceVersion.versionNumber
+    },
+    "Radiology billing certification fixture ready"
+  );
+}
+
+function isSameRadiologyBillingConfiguration(
+  currentConfiguration: {
+    readonly configurationCategory: string;
+    readonly configurationValue: unknown;
+    readonly status: string;
+    readonly effectiveFrom: Date | null;
+    readonly effectiveTo: Date | null;
+  },
+  nextValue: Prisma.InputJsonValue,
+  effectiveFrom: string
+): boolean {
+  return (
+    currentConfiguration.configurationCategory ===
+      RADIOLOGY_BILLING_MAPPING_CONFIGURATION_CATEGORY &&
+    currentConfiguration.status === "ACTIVE" &&
+    currentConfiguration.effectiveFrom?.toISOString().slice(0, 10) === effectiveFrom &&
+    currentConfiguration.effectiveTo === null &&
+    stableStringify(currentConfiguration.configurationValue) === stableStringify(nextValue)
+  );
+}
+
+function stableStringify(value: unknown): string {
+  return JSON.stringify(sortJsonValue(value));
+}
+
+function sortJsonValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortJsonValue);
+  if (!value || typeof value !== "object") return value;
+  return Object.keys(value)
+    .sort()
+    .reduce<Record<string, unknown>>((sorted, key) => {
+      sorted[key] = sortJsonValue((value as Record<string, unknown>)[key]);
+      return sorted;
+    }, {});
 }
 
 main()

@@ -1,4 +1,10 @@
-import type { Appointment, Department, DoctorProfile, Patient, Specialization } from "@prisma/client";
+import type {
+  Appointment,
+  Department,
+  DoctorProfile,
+  Patient,
+  Specialization
+} from "@prisma/client";
 
 type AppointmentWithRelations = Appointment & {
   readonly patient: Pick<Patient, "id" | "patientId" | "firstName" | "lastName">;
@@ -12,6 +18,7 @@ export function mapAppointment(appointment: AppointmentWithRelations) {
     id: appointment.id,
     hospitalId: appointment.hospitalId,
     appointmentNumber: appointment.appointmentNumber,
+    visitNumber: appointment.appointmentNumber,
     patientId: appointment.patientId,
     doctorId: appointment.doctorId,
     departmentId: appointment.departmentId,
@@ -21,7 +28,11 @@ export function mapAppointment(appointment: AppointmentWithRelations) {
     durationMinutes: appointment.durationMinutes,
     status: appointment.status,
     appointmentStatusCode: appointment.status,
+    visitType: "OPD",
     reason: appointment.reason,
+    chiefComplaint: appointment.reason,
+    priority: null,
+    referralSource: null,
     notes: appointment.notes ?? "",
     cancellationReason: appointment.cancellationReason,
     cancelledAt: appointment.cancelledAt?.toISOString() ?? null,

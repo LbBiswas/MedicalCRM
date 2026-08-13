@@ -33,9 +33,21 @@ export function LabOrderItemsTable({
       { id: 'lineNumber', header: 'Item Number', cell: (item) => item.lineNumber },
       { id: 'labTest', header: 'Lab Test', cell: (item) => item.testNameSnapshot },
       { id: 'testCode', header: 'Test Code', cell: (item) => item.testCodeSnapshot },
-      { id: 'category', header: 'Category', cell: (item) => <LabTestCategoryChip category={item.categorySnapshot} /> },
-      { id: 'status', header: 'Current Status', cell: (item) => <LabOrderItemStatusBadge status={item.status} /> },
-      { id: 'updatedAt', header: 'Last Updated', cell: (item) => formatLabDateTime(item.updatedAt) },
+      {
+        id: 'category',
+        header: 'Category',
+        cell: (item) => <LabTestCategoryChip category={item.categorySnapshot} />,
+      },
+      {
+        id: 'status',
+        header: 'Current Status',
+        cell: (item) => <LabOrderItemStatusBadge status={item.status} />,
+      },
+      {
+        id: 'updatedAt',
+        header: 'Last Updated',
+        cell: (item) => formatLabDateTime(item.updatedAt),
+      },
     ],
     []
   );
@@ -48,8 +60,17 @@ export function LabOrderItemsTable({
       getRowKey={(item) => item.id}
       loading={loading}
       loadingContent={<Skeleton height="h-20" />}
-      emptyContent={<EmptyState title="No order items found" description="This order does not contain lab test items." />}
-      errorContent={error ? <ErrorState title="Lab order items unavailable" message={error} onRetry={onRetry} /> : undefined}
+      emptyContent={
+        <EmptyState
+          title="No order items found"
+          description="This order does not contain lab test items."
+        />
+      }
+      errorContent={
+        error ? (
+          <ErrorState title="Lab order items unavailable" message={error} onRetry={onRetry} />
+        ) : undefined
+      }
       rowActions={(item) => (
         <LabOrderItemActions
           item={item}

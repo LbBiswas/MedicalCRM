@@ -18,7 +18,10 @@ export function LabOrderActions({
   onCancel,
   onView,
 }: LabOrderActionsProps) {
-  const cancelVisible = canCancel && labOrder.status !== LAB_ORDER_STATUS.CANCELLED && labOrder.status !== LAB_ORDER_STATUS.COMPLETED;
+  const cancelVisible =
+    canCancel &&
+    labOrder.status !== LAB_ORDER_STATUS.CANCELLED &&
+    labOrder.status !== LAB_ORDER_STATUS.COMPLETED;
 
   return (
     <div className="flex flex-wrap justify-end gap-2">

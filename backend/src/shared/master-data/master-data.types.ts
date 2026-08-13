@@ -3,7 +3,13 @@ import type { PaginatedDto } from "../types/base-dto";
 export const MASTER_DATA_STATUSES = ["ACTIVE", "INACTIVE"] as const;
 export type MasterDataStatus = (typeof MASTER_DATA_STATUSES)[number];
 
-export const MASTER_DATA_SORT_FIELDS = ["code", "name", "status", "createdAt", "updatedAt"] as const;
+export const MASTER_DATA_SORT_FIELDS = [
+  "code",
+  "name",
+  "status",
+  "createdAt",
+  "updatedAt"
+] as const;
 export type MasterDataSortField = (typeof MASTER_DATA_SORT_FIELDS)[number];
 
 export const MASTER_DATA_SORT_DIRECTIONS = ["asc", "desc"] as const;

@@ -74,7 +74,13 @@ export const medicalRecordLockRequestSchema = z
   .strict();
 
 export const medicalRecordAmendmentRequestSchema = medicalRecordCreateSchema
-  .omit({ hospitalId: true, patientId: true, doctorId: true, appointmentId: true, encounterId: true })
+  .omit({
+    hospitalId: true,
+    patientId: true,
+    doctorId: true,
+    appointmentId: true,
+    encounterId: true
+  })
   .extend({
     parentRecordId: z.string().uuid()
   })

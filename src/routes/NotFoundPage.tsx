@@ -1,14 +1,29 @@
-import { Link } from 'react-router-dom';
-import { AppRoute } from './routeConstants';
+import { Button, Stack, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { ContentCard } from '@/components/Common/ContentCard';
+import { PageContainer } from '@/components/Common/PageContainer';
+import { ROUTES } from '@/constants/routes';
 
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 text-center">
-      <h1 className="text-2xl font-semibold text-gray-900">Page not found</h1>
-      <p className="max-w-md text-sm text-gray-600">The page you requested does not exist.</p>
-      <Link className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white" to={AppRoute.Dashboard}>
-        Go to dashboard
-      </Link>
-    </div>
+    <PageContainer>
+      <ContentCard>
+        <Stack
+          alignItems="center"
+          spacing={2}
+          sx={{ minHeight: 320, justifyContent: 'center', textAlign: 'center' }}
+        >
+          <Typography component="h1" variant="h3">
+            404
+          </Typography>
+          <Typography component="h2" variant="h5">
+            Page Not Found
+          </Typography>
+          <Button component={RouterLink} to={ROUTES.dashboard} variant="contained">
+            Go to Dashboard
+          </Button>
+        </Stack>
+      </ContentCard>
+    </PageContainer>
   );
 }

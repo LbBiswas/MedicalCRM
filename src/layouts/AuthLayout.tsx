@@ -1,13 +1,10 @@
-import type { ReactNode } from 'react';
+import { Box } from '@mui/material';
+import { Outlet } from 'react-router-dom';
 
-interface AuthLayoutProps {
-  children: ReactNode;
-}
-
-export function AuthLayout({ children }: AuthLayoutProps) {
+export function AuthLayout() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8">
-      {children}
-    </main>
+    <Box sx={{ display: 'grid', minHeight: '100vh', placeItems: 'center' }}>
+      <Outlet />
+    </Box>
   );
 }

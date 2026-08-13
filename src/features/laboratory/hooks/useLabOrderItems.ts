@@ -13,11 +13,22 @@ export const useLabOrderItem = (id: string, enabled = true) =>
 export const useUpdateLabOrderItemStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { readonly id: string; readonly payload: UpdateLabOrderItemStatusDto }) =>
-      labOrderItemsApi.updateStatus(id, payload),
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      readonly id: string;
+      readonly payload: UpdateLabOrderItemStatusDto;
+    }) => {
+      const currentItem = await labOrderItemsApi.getById(id);
+      return labOrderItemsApi.updateStatus(id, {
+        ...payload,
+        expectedVersion: currentItem.version,
+      });
+    },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.orderItems.detail(data.id) });
-      queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.orders.detail(data.labOrderId) });
+      queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.orders.details() });
     },
   });
 };

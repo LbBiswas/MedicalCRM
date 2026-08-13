@@ -74,7 +74,8 @@ const getSpecializationStatus = (specialization: SpecializationDto): Specializat
   specialization.status ?? (specialization.active === false ? 'INACTIVE' : 'ACTIVE');
 const formatDate = (value?: string): string => (value ? new Date(value).toLocaleDateString() : '-');
 
-const buildSpecializationQueryKey = (params: SpecializationSearchParams) => ['specializations', 'mdm', params] as const;
+const buildSpecializationQueryKey = (params: SpecializationSearchParams) =>
+  ['specializations', 'mdm', params] as const;
 const activeDepartmentsQueryKey = ['departments', 'mdm', 'active-options'] as const;
 
 export default function SpecializationList() {
@@ -94,7 +95,9 @@ export default function SpecializationList() {
   const [sortBy, setSortBy] = useState<SortField>('name');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [formOpen, setFormOpen] = useState(false);
-  const [editingSpecialization, setEditingSpecialization] = useState<SpecializationDto | null>(null);
+  const [editingSpecialization, setEditingSpecialization] = useState<SpecializationDto | null>(
+    null
+  );
   const [formError, setFormError] = useState<string | undefined>();
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
 
@@ -127,12 +130,22 @@ export default function SpecializationList() {
 
   const departmentsQuery = useQuery({
     queryKey: activeDepartmentsQueryKey,
-    queryFn: () => searchDepartments({ status: 'ACTIVE', page: 0, size: 100, sortBy: 'name', sortDirection: 'asc' }),
+    queryFn: () =>
+      searchDepartments({
+        status: 'ACTIVE',
+        page: 0,
+        size: 100,
+        sortBy: 'name',
+        sortDirection: 'asc',
+      }),
     enabled: canRead,
   });
 
   const departments = departmentsQuery.data?.content ?? [];
-  const departmentOptions = departments.map((department) => ({ value: department.id, label: department.name }));
+  const departmentOptions = departments.map((department) => ({
+    value: department.id,
+    label: department.name,
+  }));
 
   const invalidateSpecializationQueries = () => {
     queryClient.invalidateQueries({ queryKey: ['specializations'] });
@@ -150,8 +163,13 @@ export default function SpecializationList() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { readonly id: string; readonly payload: UpdateSpecializationPayload }) =>
-      updateSpecializationMaster(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      readonly id: string;
+      readonly payload: UpdateSpecializationPayload;
+    }) => updateSpecializationMaster(id, payload),
     onSuccess: () => {
       notifySuccess('Specialization updated successfully');
       setFormOpen(false);
@@ -170,7 +188,8 @@ export default function SpecializationList() {
       setConfirmState(null);
       invalidateSpecializationQueries();
     },
-    onError: (error) => notifyError(getErrorMessage(error, 'Failed to update specialization status')),
+    onError: (error) =>
+      notifyError(getErrorMessage(error, 'Failed to update specialization status')),
   });
 
   const deleteMutation = useMutation({
@@ -221,7 +240,9 @@ export default function SpecializationList() {
       {
         id: 'specialization',
         header: renderSortableHeader('Specialization', 'name'),
-        cell: (specialization) => <span className="font-medium text-gray-900">{getSpecializationName(specialization)}</span>,
+        cell: (specialization) => (
+          <span className="font-medium text-gray-900">{getSpecializationName(specialization)}</span>
+        ),
       },
       {
         id: 'status',
@@ -280,7 +301,10 @@ export default function SpecializationList() {
   if (!canRead) {
     return (
       <div className="p-6">
-        <ErrorState title="Access denied" message="You do not have permission to view doctor specializations." />
+        <ErrorState
+          title="Access denied"
+          message="You do not have permission to view doctor specializations."
+        />
       </div>
     );
   }
@@ -331,7 +355,9 @@ export default function SpecializationList() {
                 setDepartmentFilter(event.target.value);
                 setPage(0);
               }}
-              placeholder={departmentsQuery.isLoading ? 'Loading departments...' : 'All departments'}
+              placeholder={
+                departmentsQuery.isLoading ? 'Loading departments...' : 'All departments'
+              }
               options={departmentOptions}
               disabled={departmentsQuery.isLoading}
             />
@@ -373,7 +399,11 @@ export default function SpecializationList() {
               ]}
             />
             <div className="flex items-end">
-              <Button variant="secondary" onClick={resetFilters} leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}>
+              <Button
+                variant="secondary"
+                onClick={resetFilters}
+                leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Reset
               </Button>
             </div>
@@ -381,7 +411,11 @@ export default function SpecializationList() {
           {departmentsQuery.error && (
             <div className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               Department filter unavailable.{' '}
-              <button type="button" className="font-medium underline" onClick={() => departmentsQuery.refetch()}>
+              <button
+                type="button"
+                className="font-medium underline"
+                onClick={() => departmentsQuery.refetch()}
+              >
                 Retry
               </button>
             </div>
@@ -397,12 +431,20 @@ export default function SpecializationList() {
             getRowKey={(specialization) => specialization.id}
             loading={specializationsQuery.isLoading}
             loadingContent={<Skeleton lines={6} />}
-            emptyContent={<EmptyState title="No specializations found." description="Try adjusting search or filters." />}
+            emptyContent={
+              <EmptyState
+                title="No specializations found."
+                description="Try adjusting search or filters."
+              />
+            }
             errorContent={
               specializationsQuery.error ? (
                 <ErrorState
                   title="Specializations unavailable"
-                  message={getErrorMessage(specializationsQuery.error, 'Unable to load specializations.')}
+                  message={getErrorMessage(
+                    specializationsQuery.error,
+                    'Unable to load specializations.'
+                  )}
                   onRetry={() => specializationsQuery.refetch()}
                 />
               ) : undefined
@@ -437,7 +479,9 @@ export default function SpecializationList() {
                       }
                       aria-label={`${getSpecializationStatus(specialization) === 'ACTIVE' ? 'Deactivate' : 'Activate'} ${getSpecializationName(specialization)}`}
                     >
-                      {getSpecializationStatus(specialization) === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                      {getSpecializationStatus(specialization) === 'ACTIVE'
+                        ? 'Deactivate'
+                        : 'Activate'}
                     </Button>
                   </>
                 )}
@@ -475,7 +519,11 @@ export default function SpecializationList() {
         specialization={editingSpecialization}
         departments={departments}
         departmentsLoading={departmentsQuery.isLoading}
-        departmentsError={departmentsQuery.error ? getErrorMessage(departmentsQuery.error, 'Unable to load active departments.') : undefined}
+        departmentsError={
+          departmentsQuery.error
+            ? getErrorMessage(departmentsQuery.error, 'Unable to load active departments.')
+            : undefined
+        }
         loading={formLoading}
         serverError={formError}
         onRetryDepartments={() => departmentsQuery.refetch()}
@@ -489,7 +537,11 @@ export default function SpecializationList() {
 
       <ConfirmDialog
         open={Boolean(confirmState)}
-        title={confirmState?.type === 'delete' ? 'Delete specialization?' : 'Update specialization status?'}
+        title={
+          confirmState?.type === 'delete'
+            ? 'Delete specialization?'
+            : 'Update specialization status?'
+        }
         description={
           confirmState?.type === 'delete'
             ? 'This will soft delete the specialization. Specializations assigned to doctors cannot be deleted.'

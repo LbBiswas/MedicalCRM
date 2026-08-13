@@ -33,6 +33,15 @@ export class AppointmentsController {
     );
   }
 
+  public async getByNumber(request: Request, response: Response): Promise<void> {
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Appointment loaded",
+      await appointmentsService.getByNumber(request, param(request, "appointmentNumber"))
+    );
+  }
+
   public async register(request: Request, response: Response): Promise<void> {
     sendSuccess(
       response,

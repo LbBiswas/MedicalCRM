@@ -12,9 +12,12 @@ export function Tabs<TValue extends string = string>({
 }: TabsProps<TValue>) {
   const id = useId();
   const firstEnabled = items.find((item) => !item.disabled)?.value;
-  const [internalValue, setInternalValue] = useState<TValue | undefined>(defaultValue ?? firstEnabled);
+  const [internalValue, setInternalValue] = useState<TValue | undefined>(
+    defaultValue ?? firstEnabled
+  );
   const selectedValue = value ?? internalValue;
-  const selectedItem = items.find((item) => item.value === selectedValue) ?? items.find((item) => !item.disabled);
+  const selectedItem =
+    items.find((item) => item.value === selectedValue) ?? items.find((item) => !item.disabled);
 
   const selectValue = (nextValue: TValue) => {
     setInternalValue(nextValue);
@@ -27,7 +30,9 @@ export function Tabs<TValue extends string = string>({
     }
 
     event.preventDefault();
-    const enabledItems = items.map((item, index) => ({ item, index })).filter(({ item }) => !item.disabled);
+    const enabledItems = items
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => !item.disabled);
     const enabledPosition = enabledItems.findIndex(({ index }) => index === currentIndex);
     const nextPosition =
       event.key === 'Home'
@@ -61,7 +66,9 @@ export function Tabs<TValue extends string = string>({
               disabled={item.disabled}
               tabIndex={selected ? 0 : -1}
               className={`border-b-2 px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:text-gray-400 ${
-                selected ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-600 hover:text-gray-900'
+                selected
+                  ? 'border-blue-600 text-blue-700'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
               onClick={() => selectValue(item.value)}
               onKeyDown={(event) => handleKeyDown(event, index)}

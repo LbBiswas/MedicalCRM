@@ -19,7 +19,11 @@ export default function LoadingSkeleton({
   label = 'Loading content',
 }: LoadingSkeletonProps) {
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden" aria-busy="true" aria-label={label}>
+    <div
+      className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
+      aria-busy="true"
+      aria-label={label}
+    >
       <div className="p-4 border-b border-gray-200">
         <div className="h-5 w-48 bg-gray-200 rounded animate-pulse" />
       </div>
@@ -27,10 +31,7 @@ export default function LoadingSkeleton({
         {Array.from({ length: rows }).map((_, rowIndex) => (
           <div key={rowIndex} className={`grid ${gridColumnClasses[columns]} gap-4 p-4`}>
             {Array.from({ length: columns }).map((__, columnIndex) => (
-              <div
-                key={columnIndex}
-                className="h-4 bg-gray-200 rounded animate-pulse"
-              />
+              <div key={columnIndex} className="h-4 bg-gray-200 rounded animate-pulse" />
             ))}
           </div>
         ))}

@@ -52,8 +52,8 @@ describe("Sprint 4A repository foundation", () => {
   it("searches encounters with hospital-scoped filters", async () => {
     mockedPrisma.encounter.findMany.mockResolvedValueOnce([]);
     mockedPrisma.encounter.count.mockResolvedValueOnce(0);
-    mockedPrisma.$transaction.mockImplementationOnce(async (operations: readonly Promise<unknown>[]) =>
-      Promise.all(operations)
+    mockedPrisma.$transaction.mockImplementationOnce(
+      async (operations: readonly Promise<unknown>[]) => Promise.all(operations)
     );
 
     const repository = new PrismaEncounterRepository();
@@ -66,9 +66,17 @@ describe("Sprint 4A repository foundation", () => {
     });
 
     expect(result.totalElements).toBe(0);
-    const calls = mockedPrisma.encounter.findMany.mock.calls as Array<[
-      { readonly where: { readonly hospitalId?: string; readonly patientId?: string; readonly status?: string } }
-    ]>;
+    const calls = mockedPrisma.encounter.findMany.mock.calls as Array<
+      [
+        {
+          readonly where: {
+            readonly hospitalId?: string;
+            readonly patientId?: string;
+            readonly status?: string;
+          };
+        }
+      ]
+    >;
     expect(calls[0]?.[0].where).toMatchObject({
       hospitalId: "hospital-id",
       patientId: "patient-id",

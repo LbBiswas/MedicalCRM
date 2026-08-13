@@ -1,0 +1,146 @@
+{
+  "buttons": [
+    {
+      "disabled": false,
+      "i": 0,
+      "text": "Logout"
+    },
+    {
+      "disabled": false,
+      "i": 1,
+      "text": "Save Service"
+    }
+  ],
+  "inputs": [
+    {
+      "i": 0,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": null,
+      "value": ""
+    },
+    {
+      "i": 1,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": null,
+      "value": ""
+    },
+    {
+      "i": 2,
+      "name": null,
+      "placeholder": null,
+      "tag": "SELECT",
+      "type": null,
+      "value": ""
+    },
+    {
+      "i": 3,
+      "name": null,
+      "placeholder": null,
+      "tag": "SELECT",
+      "type": null,
+      "value": "ROUTINE"
+    },
+    {
+      "i": 4,
+      "name": null,
+      "placeholder": null,
+      "tag": "TEXTAREA",
+      "type": null,
+      "value": ""
+    },
+    {
+      "i": 5,
+      "name": null,
+      "placeholder": null,
+      "tag": "TEXTAREA",
+      "type": null,
+      "value": ""
+    },
+    {
+      "i": 6,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "number",
+      "value": ""
+    },
+    {
+      "i": 7,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "number",
+      "value": ""
+    },
+    {
+      "i": 8,
+      "name": null,
+      "placeholder": null,
+      "tag": "SELECT",
+      "type": null,
+      "value": ""
+    },
+    {
+      "i": 9,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "i": 10,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "number",
+      "value": ""
+    },
+    {
+      "i": 11,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "number",
+      "value": ""
+    },
+    {
+      "i": 12,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "checkbox",
+      "value": "on"
+    },
+    {
+      "i": 13,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "checkbox",
+      "value": "on"
+    },
+    {
+      "i": 14,
+      "name": null,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "checkbox",
+      "value": "on"
+    },
+    {
+      "i": 15,
+      "name": null,
+      "placeholder": null,
+      "tag": "TEXTAREA",
+      "type": null,
+      "value": ""
+    }
+  ],
+  "text": "Hospital Management System\n\nEnterprise clinical operations\n\nDevelopment Admin\nLogout\nHospital App\n\nHospital Management\n\nDashboard\nPatients\nDoctors\nAppointments\nMedical Records\nPrescriptions\nBilling\nLab Tests\nLab Orders\nRadiology\nDepartments\nDoctor Specializations\nAbout Us\nDashboard\n/\nRadiology\n/\nServices\n/\nNew\nRadiology / Services / New\nCreate Radiology Service\n\nMaintain clinical service details without billing or pricing configuration.\n\nService Name *\nShort Name\nCategory *\nSelect category\nNTA\nQA Recert 426770\nQACategories\nRadiology QA Fixture Category\nRe\nDefault Priority\nRoutine\nUrgent\nStat\nClinical Description\nPreparation Instructions\nEstimated Duration (minutes)\nTurnaround Time (minutes)\nGender Restriction\nAny\nMale\nFemale\nDisplay Order\nMinimum Age\nMaximum Age\nRequires contrast\nRequires fasting\nRequires consent\nDefault Notes\nSave Service\nCancel",
+  "url": "http://localhost:5173/radiology/services/new"
+}

@@ -12,6 +12,10 @@ export const queryKeys = {
   features: {
     create: createFeatureQueryKeys,
   },
+  common: {
+    currentUser: ['auth', 'current-user'] as const,
+    session: ['auth', 'session'] as const,
+  },
   prescriptions: {
     all: ['prescriptions'] as const,
     lists: () => [...queryKeys.prescriptions.all, 'list'] as const,

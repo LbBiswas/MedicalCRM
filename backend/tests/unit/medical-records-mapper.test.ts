@@ -1,4 +1,7 @@
-import { mapEncounter, mapMedicalRecord } from "../../src/modules/medical-records/medical-records.mapper";
+import {
+  mapEncounter,
+  mapMedicalRecord
+} from "../../src/modules/medical-records/medical-records.mapper";
 
 describe("Sprint 4A medical records mapper", () => {
   it("maps encounter DTOs", () => {

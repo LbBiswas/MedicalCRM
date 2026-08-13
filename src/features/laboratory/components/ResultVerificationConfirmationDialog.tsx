@@ -31,8 +31,8 @@ export function ResultVerificationConfirmationDialog({
       }
     >
       <p className="text-sm text-gray-600">
-        Verified results become clinically locked by the backend workflow. This action uses the current result version for
-        optimistic locking.
+        Verified results become clinically locked by the backend workflow. This action uses the
+        current result version for optimistic locking.
       </p>
     </Dialog>
   );

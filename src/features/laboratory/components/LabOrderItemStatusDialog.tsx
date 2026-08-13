@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Button, Dialog, Select } from '../../../components/shared';
 import { LAB_ORDER_ITEM_STATUS } from '../constants';
-import type { LabOrderItemResponseDto, LabOrderItemStatus, UpdateLabOrderItemStatusDto } from '../types';
+import type {
+  LabOrderItemResponseDto,
+  LabOrderItemStatus,
+  UpdateLabOrderItemStatusDto,
+} from '../types';
 import { updateLabOrderItemStatusSchema } from '../validation';
 
 interface LabOrderItemStatusDialogProps {
@@ -69,7 +73,10 @@ export function LabOrderItemStatusDialog({
     >
       <div className="space-y-3">
         {(errorMessage || validationError) && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <div
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            role="alert"
+          >
             {validationError ?? errorMessage}
           </div>
         )}

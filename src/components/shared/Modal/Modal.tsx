@@ -26,7 +26,8 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
         return undefined;
       }
 
-      const previousElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const previousElement =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       closeButtonRef.current?.focus();
 
       const handleKeyDown = (event: KeyboardEvent) => {
@@ -48,7 +49,10 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     }
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="presentation">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        role="presentation"
+      >
         <section
           ref={ref}
           aria-modal="true"

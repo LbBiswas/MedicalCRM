@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
+import { apiConfig } from '../config';
 
 const shouldRetry = (failureCount: number, error: unknown) => {
   const status =
@@ -10,7 +11,10 @@ const shouldRetry = (failureCount: number, error: unknown) => {
     return false;
   }
 
-  return failureCount < 2;
+  return (
+    Boolean(status && (apiConfig.retryableStatuses as readonly number[]).includes(status)) &&
+    failureCount < 2
+  );
 };
 
 export const queryClient = new QueryClient({

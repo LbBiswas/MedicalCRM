@@ -6,7 +6,13 @@ interface ResultVerificationResultCardProps {
   readonly result: LabResultResponseDto;
 }
 
-const Definition = ({ label, value }: { readonly label: string; readonly value: React.ReactNode }) => (
+const Definition = ({
+  label,
+  value,
+}: {
+  readonly label: string;
+  readonly value: React.ReactNode;
+}) => (
   <div>
     <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</dt>
     <dd className="mt-1 break-words text-sm text-gray-900">{value || '-'}</dd>
@@ -40,9 +46,13 @@ export function ResultVerificationResultCard({ result }: ResultVerificationResul
           <Definition label="Version" value={result.version} />
         </dl>
         <div className="mt-5">
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Structured Result JSON</dt>
+          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
+            Structured Result JSON
+          </dt>
           <dd className="mt-2 max-h-80 overflow-auto rounded-md border border-gray-200 bg-gray-50 p-3">
-            <pre className="whitespace-pre-wrap break-words text-sm text-gray-900">{formatJson(result.resultJson)}</pre>
+            <pre className="whitespace-pre-wrap break-words text-sm text-gray-900">
+              {formatJson(result.resultJson)}
+            </pre>
           </dd>
         </div>
       </CardBody>

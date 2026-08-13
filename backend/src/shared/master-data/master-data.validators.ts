@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { MASTER_DATA_SORT_DIRECTIONS, MASTER_DATA_SORT_FIELDS, MASTER_DATA_STATUSES } from "./master-data.types";
+import {
+  MASTER_DATA_SORT_DIRECTIONS,
+  MASTER_DATA_SORT_FIELDS,
+  MASTER_DATA_STATUSES
+} from "./master-data.types";
 
 export const masterDataStatusSchema = z.enum(MASTER_DATA_STATUSES);
 export const masterDataSortFieldSchema = z.enum(MASTER_DATA_SORT_FIELDS);

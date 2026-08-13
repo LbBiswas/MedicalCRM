@@ -78,7 +78,9 @@ export function ResultVerificationForm({
     <Card shadow>
       <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
         <div ref={validationRef} tabIndex={-1}>
-          <ResultEntryValidationSummary errors={[...validationErrors, ...(errorMessage ? [errorMessage] : [])]} />
+          <ResultEntryValidationSummary
+            errors={[...validationErrors, ...(errorMessage ? [errorMessage] : [])]}
+          />
         </div>
 
         <Textarea
@@ -92,12 +94,19 @@ export function ResultVerificationForm({
         />
 
         {alreadyVerified && (
-          <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700" role="status">
+          <div
+            className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"
+            role="status"
+          >
             This result has already been verified and cannot be verified again.
           </div>
         )}
 
-        <ResultVerificationActions loading={loading} disabled={alreadyVerified} onCancel={onCancel} />
+        <ResultVerificationActions
+          loading={loading}
+          disabled={alreadyVerified}
+          onCancel={onCancel}
+        />
       </form>
     </Card>
   );

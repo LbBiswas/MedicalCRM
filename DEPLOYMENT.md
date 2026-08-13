@@ -84,4 +84,3 @@ Validate after deployment:
 - Logs and error monitoring connected
 - Backup and restore process verified
 - Supported modules smoke-tested
-

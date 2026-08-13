@@ -58,9 +58,13 @@ export default function LoginPage() {
     <div className="min-h-screen w-full overflow-x-hidden bg-slate-100 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md min-w-0 mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8">
         <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Hospital Portal</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">
+            Hospital Portal
+          </p>
           <h1 className="text-3xl font-bold text-slate-900 mt-2">Sign in</h1>
-          <p className="text-slate-600 mt-2">Use your assigned hospital account to access the application.</p>
+          <p className="text-slate-600 mt-2">
+            Use your assigned hospital account to access the application.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -130,7 +134,11 @@ export default function LoginPage() {
             disabled={isSubmitting}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-4 py-3 flex items-center justify-center space-x-2 transition-colors disabled:opacity-60"
           >
-            {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <LogIn className="w-4 h-4" />
+            )}
             <span>{isSubmitting ? 'Signing in...' : 'Sign in'}</span>
           </button>
         </form>

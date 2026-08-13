@@ -9,7 +9,7 @@ export default function BillEntryPage() {
 
   const handleBillSave = (billData: Partial<Bill>) => {
     // Here you would save to your backend
-    
+
     // Add to recent bills for demo
     const newBill = {
       ...billData,
@@ -17,10 +17,10 @@ export default function BillEntryPage() {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     } as Bill;
-    
-    setRecentBills(prev => [newBill, ...prev.slice(0, 4)]);
+
+    setRecentBills((prev) => [newBill, ...prev.slice(0, 4)]);
     setShowBillForm(false);
-    
+
     // Show success message
     alert(`Bill ${billData.billNumber} created successfully!`);
   };
@@ -38,7 +38,9 @@ export default function BillEntryPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Bill Entry</h1>
-          <p className="text-gray-600">Create new bills for patients with comprehensive GST calculations</p>
+          <p className="text-gray-600">
+            Create new bills for patients with comprehensive GST calculations
+          </p>
         </div>
         <button
           onClick={() => setShowBillForm(true)}
@@ -100,11 +102,15 @@ export default function BillEntryPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Recently Created Bills</h2>
           <div className="space-y-3">
             {recentBills.map((bill) => (
-              <div key={bill.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+              <div
+                key={bill.id}
+                className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
+              >
                 <div>
                   <div className="font-medium text-gray-900">{bill.billNumber}</div>
                   <div className="text-sm text-gray-600">
-                    {bill.patient?.firstName} {bill.patient?.lastName} • ₹{bill.totalAmount?.toFixed(2)}
+                    {bill.patient?.firstName} {bill.patient?.lastName} • ₹
+                    {bill.totalAmount?.toFixed(2)}
                   </div>
                 </div>
                 <div className="text-right">
@@ -129,17 +135,27 @@ export default function BillEntryPage() {
           <div>
             <h3 className="text-md font-medium text-gray-900 mb-3">Intra-State Transactions</h3>
             <div className="space-y-2 text-sm">
-              <p><span className="font-medium">SGST:</span> State Goods and Services Tax</p>
-              <p><span className="font-medium">CGST:</span> Central Goods and Services Tax</p>
-              <p><span className="font-medium">Service Tax:</span> Additional service charges</p>
+              <p>
+                <span className="font-medium">SGST:</span> State Goods and Services Tax
+              </p>
+              <p>
+                <span className="font-medium">CGST:</span> Central Goods and Services Tax
+              </p>
+              <p>
+                <span className="font-medium">Service Tax:</span> Additional service charges
+              </p>
               <p className="text-green-600 font-medium">Total GST = SGST + CGST + Service Tax</p>
             </div>
           </div>
           <div>
             <h3 className="text-md font-medium text-gray-900 mb-3">Inter-State Transactions</h3>
             <div className="space-y-2 text-sm">
-              <p><span className="font-medium">IGST:</span> Integrated Goods and Services Tax</p>
-              <p><span className="font-medium">Service Tax:</span> Additional service charges</p>
+              <p>
+                <span className="font-medium">IGST:</span> Integrated Goods and Services Tax
+              </p>
+              <p>
+                <span className="font-medium">Service Tax:</span> Additional service charges
+              </p>
               <p className="text-blue-600 font-medium">Total GST = IGST + Service Tax</p>
               <p className="text-xs text-gray-500 mt-2">
                 Note: When IGST is applied, SGST and CGST are not applicable
@@ -147,7 +163,7 @@ export default function BillEntryPage() {
             </div>
           </div>
         </div>
-        
+
         <div className="mt-6 p-4 bg-white rounded-lg border border-blue-200">
           <h4 className="font-medium text-gray-900 mb-2">Important Notes:</h4>
           <ul className="text-sm text-gray-600 space-y-1">
@@ -162,10 +178,7 @@ export default function BillEntryPage() {
 
       {/* Bill Entry Form Modal */}
       {showBillForm && (
-        <BillEntryForm
-          onSave={handleBillSave}
-          onCancel={() => setShowBillForm(false)}
-        />
+        <BillEntryForm onSave={handleBillSave} onCancel={() => setShowBillForm(false)} />
       )}
     </div>
   );

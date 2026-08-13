@@ -3,7 +3,10 @@ import { openApiDocument } from "../../src/docs/openapi";
 import { PERMISSIONS } from "../../src/modules/rbac/rbac.constants";
 import { MedicalRecordController } from "../../src/modules/medical-records/medical-records.controller";
 import { MedicalRecordResponseMapper } from "../../src/modules/medical-records/medical-records.response-mapper";
-import type { MedicalRecordListResponse, MedicalRecordResponse } from "../../src/modules/medical-records/medical-records.dto";
+import type {
+  MedicalRecordListResponse,
+  MedicalRecordResponse
+} from "../../src/modules/medical-records/medical-records.dto";
 import type { MedicalRecordService } from "../../src/modules/medical-records/medical-records.service";
 
 interface SuccessPayload {

@@ -9,7 +9,10 @@ const resizeClassName: Record<TextareaResize, string> = {
 };
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className = '', error, helperText, id, label, resize = 'vertical', rows = 3, ...props }, ref) => {
+  (
+    { className = '', error, helperText, id, label, resize = 'vertical', rows = 3, ...props },
+    ref
+  ) => {
     const textareaId = id ?? props.name;
     const descriptionId = textareaId ? `${textareaId}-description` : undefined;
 
@@ -28,7 +31,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {(error || helperText) && descriptionId && (
-          <p id={descriptionId} className={`mt-1 text-sm ${error ? 'text-red-600' : 'text-gray-500'}`}>
+          <p
+            id={descriptionId}
+            className={`mt-1 text-sm ${error ? 'text-red-600' : 'text-gray-500'}`}
+          >
             {error ?? helperText}
           </p>
         )}

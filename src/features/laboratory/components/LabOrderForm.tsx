@@ -35,7 +35,10 @@ const defaultValues: LabOrderFormValues = {
   notes: '',
 };
 
-const priorityOptions = Object.values(LAB_PRIORITY).map((priority) => ({ label: priority, value: priority }));
+const priorityOptions = Object.values(LAB_PRIORITY).map((priority) => ({
+  label: priority,
+  value: priority,
+}));
 
 const optionalString = (value: string) => {
   const trimmed = value.trim();
@@ -47,7 +50,13 @@ const toIsoDateTime = (value: string) => {
   return new Date(value).toISOString();
 };
 
-export function LabOrderForm({ errorMessage, hospitalId, loading = false, onCancel, onSubmit }: LabOrderFormProps) {
+export function LabOrderForm({
+  errorMessage,
+  hospitalId,
+  loading = false,
+  onCancel,
+  onSubmit,
+}: LabOrderFormProps) {
   const [selectedPatient, setSelectedPatient] = useState<PatientDto | null>(null);
   const [selectedDoctor, setSelectedDoctor] = useState<DoctorDto | null>(null);
   const [selectedTests, setSelectedTests] = useState<readonly LabTestResponseDto[]>([]);
@@ -65,7 +74,8 @@ export function LabOrderForm({ errorMessage, hospitalId, loading = false, onCanc
 
   const testError = useMemo(() => {
     if (selectedTests.length === 0) return 'Select at least one lab test';
-    if (selectedTests.length > LABORATORY_LIMITS.MAX_TEST_ITEMS) return `Select no more than ${LABORATORY_LIMITS.MAX_TEST_ITEMS} tests`;
+    if (selectedTests.length > LABORATORY_LIMITS.MAX_TEST_ITEMS)
+      return `Select no more than ${LABORATORY_LIMITS.MAX_TEST_ITEMS} tests`;
     return undefined;
   }, [selectedTests]);
 
@@ -116,7 +126,10 @@ export function LabOrderForm({ errorMessage, hospitalId, loading = false, onCanc
     <Card shadow>
       <form className="space-y-6" onSubmit={handleSubmit(submit)} noValidate>
         {formError && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <div
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            role="alert"
+          >
             {formError}
           </div>
         )}
@@ -129,20 +142,45 @@ export function LabOrderForm({ errorMessage, hospitalId, loading = false, onCanc
             disabled={loading}
             required
           />
-          <DoctorSelector value={selectedDoctor} onSelect={setSelectedDoctor} hospitalId={hospitalId} disabled={loading} />
+          <DoctorSelector
+            value={selectedDoctor}
+            onSelect={setSelectedDoctor}
+            hospitalId={hospitalId}
+            disabled={loading}
+          />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <Input label="Encounter ID" placeholder="Optional encounter UUID" disabled={loading} {...register('encounterId')} />
-          <Input label="Source Type" maxLength={LABORATORY_LIMITS.SOURCE_TYPE_MAX_LENGTH} disabled={loading} {...register('sourceType')} />
+          <Input
+            label="Encounter ID"
+            placeholder="Optional encounter UUID"
+            disabled={loading}
+            {...register('encounterId')}
+          />
+          <Input
+            label="Source Type"
+            maxLength={LABORATORY_LIMITS.SOURCE_TYPE_MAX_LENGTH}
+            disabled={loading}
+            {...register('sourceType')}
+          />
           <Input
             label="Source Reference"
             maxLength={LABORATORY_LIMITS.SOURCE_REFERENCE_MAX_LENGTH}
             disabled={loading}
             {...register('sourceReference')}
           />
-          <Select label="Priority" options={priorityOptions} disabled={loading} {...register('priority')} />
-          <Input label="Scheduled At" type="datetime-local" disabled={loading} {...register('scheduledAt')} />
+          <Select
+            label="Priority"
+            options={priorityOptions}
+            disabled={loading}
+            {...register('priority')}
+          />
+          <Input
+            label="Scheduled At"
+            type="datetime-local"
+            disabled={loading}
+            {...register('scheduledAt')}
+          />
         </div>
 
         <Textarea

@@ -1,6 +1,11 @@
 import type { Encounter, MedicalRecord } from "@prisma/client";
 import type { EncounterResponseDTO, MedicalRecordResponse } from "./medical-records.dto";
-import type { EncounterStatus, EncounterType, MedicalRecordStatus, RecordType } from "./medical-records.types";
+import type {
+  EncounterStatus,
+  EncounterType,
+  MedicalRecordStatus,
+  RecordType
+} from "./medical-records.types";
 
 export function mapEncounter(encounter: Encounter): EncounterResponseDTO {
   return {

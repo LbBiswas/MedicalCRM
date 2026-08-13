@@ -20,7 +20,8 @@ export const useCreateLabTest = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: CreateLabTestDto) => labTestsApi.create(payload),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.lists() }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.lists() }),
   });
 };
 
@@ -39,8 +40,13 @@ export const useUpdateLabTest = () => {
 export const useActivateLabTest = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, expectedVersion }: { readonly id: string; readonly expectedVersion: number }) =>
-      labTestsApi.activate(id, expectedVersion),
+    mutationFn: ({
+      id,
+      expectedVersion,
+    }: {
+      readonly id: string;
+      readonly expectedVersion: number;
+    }) => labTestsApi.activate(id, expectedVersion),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.lists() });
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.detail(data.id) });
@@ -51,8 +57,13 @@ export const useActivateLabTest = () => {
 export const useDeactivateLabTest = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, expectedVersion }: { readonly id: string; readonly expectedVersion: number }) =>
-      labTestsApi.deactivate(id, expectedVersion),
+    mutationFn: ({
+      id,
+      expectedVersion,
+    }: {
+      readonly id: string;
+      readonly expectedVersion: number;
+    }) => labTestsApi.deactivate(id, expectedVersion),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.lists() });
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.detail(data.id) });

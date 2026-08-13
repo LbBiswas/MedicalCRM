@@ -30,11 +30,17 @@ export function LabOrderItemTimeline({ item }: LabOrderItemTimelineProps) {
       </CardHeader>
       <CardBody>
         {visiblePoints.length === 0 ? (
-          <EmptyState title="No timeline timestamps" description="No lifecycle timestamps are available for this item." />
+          <EmptyState
+            title="No timeline timestamps"
+            description="No lifecycle timestamps are available for this item."
+          />
         ) : (
           <ol className="space-y-3" aria-label="Order item lifecycle timestamps">
             {visiblePoints.map((point) => (
-              <li key={point.label} className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 last:border-b-0">
+              <li
+                key={point.label}
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 last:border-b-0"
+              >
                 <span className="text-sm font-medium text-gray-700">{point.label}</span>
                 <time className="text-sm text-gray-900">{formatLabDateTime(point.value)}</time>
               </li>

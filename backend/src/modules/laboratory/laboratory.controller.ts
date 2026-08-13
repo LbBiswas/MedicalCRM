@@ -5,10 +5,7 @@ import {
   laboratoryResponseMapper,
   type LaboratoryResponseMapper
 } from "./laboratory.response-mapper";
-import {
-  laboratoryService,
-  type LaboratoryService
-} from "./laboratory.service";
+import { laboratoryService, type LaboratoryService } from "./laboratory.service";
 import type {
   CancelLabOrderDto,
   CreateLabOrderDto,
@@ -47,7 +44,12 @@ export class LaboratoryController {
       serviceContext(request),
       request.body as SearchLabTestsDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab tests loaded", this.mapper.toLabTestListResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab tests loaded",
+      this.mapper.toLabTestListResponse(result)
+    );
   }
 
   public async getLabTest(request: Request, response: Response): Promise<void> {
@@ -60,7 +62,12 @@ export class LaboratoryController {
       serviceContext(request),
       request.body as CreateLabTestDto
     );
-    sendSuccess(response, HTTP_STATUS.CREATED, "Lab test created", this.mapper.toLabTestResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.CREATED,
+      "Lab test created",
+      this.mapper.toLabTestResponse(result)
+    );
   }
 
   public async updateLabTest(request: Request, response: Response): Promise<void> {
@@ -69,7 +76,12 @@ export class LaboratoryController {
       param(request, "id"),
       request.body as UpdateLabTestDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab test updated", this.mapper.toLabTestResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab test updated",
+      this.mapper.toLabTestResponse(result)
+    );
   }
 
   public async activateLabTest(request: Request, response: Response): Promise<void> {
@@ -78,7 +90,12 @@ export class LaboratoryController {
       param(request, "id"),
       (request.body as { readonly expectedVersion: number }).expectedVersion
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab test activated", this.mapper.toLabTestResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab test activated",
+      this.mapper.toLabTestResponse(result)
+    );
   }
 
   public async deactivateLabTest(request: Request, response: Response): Promise<void> {
@@ -87,7 +104,12 @@ export class LaboratoryController {
       param(request, "id"),
       (request.body as { readonly expectedVersion: number }).expectedVersion
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab test deactivated", this.mapper.toLabTestResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab test deactivated",
+      this.mapper.toLabTestResponse(result)
+    );
   }
 
   public async searchLabOrders(request: Request, response: Response): Promise<void> {
@@ -95,12 +117,35 @@ export class LaboratoryController {
       serviceContext(request),
       request.body as SearchLabOrdersDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab orders loaded", this.mapper.toLabOrderListResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab orders loaded",
+      this.mapper.toLabOrderListResponse(result)
+    );
   }
 
   public async getLabOrder(request: Request, response: Response): Promise<void> {
     const result = await this.service.getLabOrder(serviceContext(request), param(request, "id"));
-    sendSuccess(response, HTTP_STATUS.OK, "Lab order loaded", this.mapper.toLabOrderDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab order loaded",
+      this.mapper.toLabOrderDetailResponse(result)
+    );
+  }
+
+  public async getLabOrderByNumber(request: Request, response: Response): Promise<void> {
+    const result = await this.service.getLabOrderByNumber(
+      serviceContext(request),
+      param(request, "orderNumber")
+    );
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab order loaded",
+      this.mapper.toLabOrderDetailResponse(result)
+    );
   }
 
   public async createLabOrder(request: Request, response: Response): Promise<void> {
@@ -108,7 +153,12 @@ export class LaboratoryController {
       serviceContext(request),
       request.body as CreateLabOrderDto
     );
-    sendSuccess(response, HTTP_STATUS.CREATED, "Lab order created", this.mapper.toLabOrderDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.CREATED,
+      "Lab order created",
+      this.mapper.toLabOrderDetailResponse(result)
+    );
   }
 
   public async updateLabOrderStatus(request: Request, response: Response): Promise<void> {
@@ -117,7 +167,12 @@ export class LaboratoryController {
       param(request, "id"),
       request.body as UpdateLabOrderStatusDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab order status updated", this.mapper.toLabOrderDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab order status updated",
+      this.mapper.toLabOrderDetailResponse(result)
+    );
   }
 
   public async cancelLabOrder(request: Request, response: Response): Promise<void> {
@@ -126,12 +181,25 @@ export class LaboratoryController {
       param(request, "id"),
       request.body as CancelLabOrderDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab order cancelled", this.mapper.toLabOrderDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab order cancelled",
+      this.mapper.toLabOrderDetailResponse(result)
+    );
   }
 
   public async getLabOrderItem(request: Request, response: Response): Promise<void> {
-    const result = await this.service.getLabOrderItem(serviceContext(request), param(request, "id"));
-    sendSuccess(response, HTTP_STATUS.OK, "Lab order item loaded", this.mapper.toLabOrderItemResponse(result));
+    const result = await this.service.getLabOrderItem(
+      serviceContext(request),
+      param(request, "id")
+    );
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab order item loaded",
+      this.mapper.toLabOrderItemResponse(result)
+    );
   }
 
   public async updateLabOrderItemStatus(request: Request, response: Response): Promise<void> {
@@ -140,12 +208,22 @@ export class LaboratoryController {
       param(request, "id"),
       request.body as UpdateLabOrderItemStatusDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab order item status updated", this.mapper.toLabOrderItemResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab order item status updated",
+      this.mapper.toLabOrderItemResponse(result)
+    );
   }
 
   public async getLabResult(request: Request, response: Response): Promise<void> {
     const result = await this.service.getLabResult(serviceContext(request), param(request, "id"));
-    sendSuccess(response, HTTP_STATUS.OK, "Lab result loaded", this.mapper.toLabResultResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab result loaded",
+      this.mapper.toLabResultResponse(result)
+    );
   }
 
   public async enterLabResult(request: Request, response: Response): Promise<void> {
@@ -154,7 +232,12 @@ export class LaboratoryController {
       param(request, "id"),
       request.body as EnterLabResultDto
     );
-    sendSuccess(response, HTTP_STATUS.CREATED, "Lab result entered", this.mapper.toLabResultResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.CREATED,
+      "Lab result entered",
+      this.mapper.toLabResultResponse(result)
+    );
   }
 
   public async updateLabResult(request: Request, response: Response): Promise<void> {
@@ -163,7 +246,12 @@ export class LaboratoryController {
       param(request, "id"),
       request.body as UpdateLabResultDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab result updated", this.mapper.toLabResultResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab result updated",
+      this.mapper.toLabResultResponse(result)
+    );
   }
 
   public async verifyLabResult(request: Request, response: Response): Promise<void> {
@@ -172,15 +260,28 @@ export class LaboratoryController {
       param(request, "id"),
       request.body as VerifyLabResultDto
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Lab result verified", this.mapper.toLabResultResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Lab result verified",
+      this.mapper.toLabResultResponse(result)
+    );
   }
 
   public async patientLabHistory(request: Request, response: Response): Promise<void> {
     const result = await this.service.getPatientLabHistory(serviceContext(request), {
-      ...(request.query as unknown as Omit<Parameters<LaboratoryService["getPatientLabHistory"]>[1], "patientId">),
+      ...(request.query as unknown as Omit<
+        Parameters<LaboratoryService["getPatientLabHistory"]>[1],
+        "patientId"
+      >),
       patientId: param(request, "patientId")
     });
-    sendSuccess(response, HTTP_STATUS.OK, "Patient lab history loaded", this.mapper.toPatientLabHistoryResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Patient lab history loaded",
+      this.mapper.toPatientLabHistoryResponse(result)
+    );
   }
 }
 

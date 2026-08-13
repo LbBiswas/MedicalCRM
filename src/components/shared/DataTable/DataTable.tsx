@@ -37,7 +37,12 @@ export function DataTable<TRow>({
                 {column.header}
               </th>
             ))}
-            {rowActions && <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-gray-600" />}
+            {rowActions && (
+              <th
+                scope="col"
+                className="px-4 py-3 text-right text-xs font-semibold text-gray-600"
+              />
+            )}
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 bg-white">
@@ -58,7 +63,9 @@ export function DataTable<TRow>({
           {!loading && !errorContent && data.length === 0 && (
             <tr>
               <td colSpan={colSpan} className="px-4 py-8">
-                {emptyContent ?? <span className="block text-center text-gray-500">No records found.</span>}
+                {emptyContent ?? (
+                  <span className="block text-center text-gray-500">No records found.</span>
+                )}
               </td>
             </tr>
           )}
@@ -67,11 +74,16 @@ export function DataTable<TRow>({
             data.map((row, index) => (
               <tr
                 key={getRowKey(row, index)}
-                className={onRowClick ? 'cursor-pointer hover:bg-gray-50 focus-within:bg-gray-50' : undefined}
+                className={
+                  onRowClick ? 'cursor-pointer hover:bg-gray-50 focus-within:bg-gray-50' : undefined
+                }
                 onClick={handleRowClick(row)}
               >
                 {columns.map((column) => (
-                  <td key={column.id} className={`px-4 py-3 text-gray-700 ${column.className ?? ''}`}>
+                  <td
+                    key={column.id}
+                    className={`px-4 py-3 text-gray-700 ${column.className ?? ''}`}
+                  >
                     {column.cell(row)}
                   </td>
                 ))}

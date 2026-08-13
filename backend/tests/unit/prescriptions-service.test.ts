@@ -11,7 +11,10 @@ import type {
 import type { TransactionClient } from "../../src/database/transaction";
 import { BusinessRuleError, ConflictError, NotFoundError } from "../../src/shared/errors/app-error";
 import { PRESCRIPTION_STATUS } from "../../src/modules/prescriptions/prescriptions.constants";
-import { PrescriptionService, type PrescriptionServiceContext } from "../../src/modules/prescriptions/prescriptions.service";
+import {
+  PrescriptionService,
+  type PrescriptionServiceContext
+} from "../../src/modules/prescriptions/prescriptions.service";
 import type {
   PrescriptionsRepository,
   PrescriptionWithItems
@@ -83,11 +86,15 @@ function repositoryMock(
     create: jest.fn().mockResolvedValue(prescriptionWithItems()),
     findById: jest.fn().mockResolvedValue(prescriptionWithItems()),
     findByPrescriptionNumber: jest.fn().mockResolvedValue(prescriptionWithItems()),
-    findByPatient: jest.fn().mockResolvedValue({ content: [prescriptionWithItems()], totalElements: 1 }),
+    findByPatient: jest
+      .fn()
+      .mockResolvedValue({ content: [prescriptionWithItems()], totalElements: 1 }),
     list: jest.fn().mockResolvedValue({ content: [prescriptionWithItems()], totalElements: 1 }),
     findEditable: jest.fn().mockResolvedValue(prescriptionWithItems()),
     update: jest.fn().mockResolvedValue(prescriptionWithItems({ version: 2 })),
-    cancel: jest.fn().mockResolvedValue(prescriptionWithItems({ status: PRESCRIPTION_STATUS.CANCELLED })),
+    cancel: jest
+      .fn()
+      .mockResolvedValue(prescriptionWithItems({ status: PRESCRIPTION_STATUS.CANCELLED })),
     exists: jest.fn(),
     existsByPrescriptionNumber: jest.fn(),
     generatePrescriptionNumber: jest.fn().mockResolvedValue("RX2026000001"),
@@ -95,13 +102,15 @@ function repositoryMock(
   };
 }
 
-function referencesMock(overrides: {
-  readonly hospital?: Hospital | null;
-  readonly patient?: Patient | null;
-  readonly doctor?: Partial<DoctorProfile> | null;
-  readonly encounter?: Encounter | null;
-  readonly medicalRecord?: MedicalRecord | null;
-} = {}) {
+function referencesMock(
+  overrides: {
+    readonly hospital?: Hospital | null;
+    readonly patient?: Patient | null;
+    readonly doctor?: Partial<DoctorProfile> | null;
+    readonly encounter?: Encounter | null;
+    readonly medicalRecord?: MedicalRecord | null;
+  } = {}
+) {
   return {
     hospitals: {
       findById: jest
@@ -109,12 +118,16 @@ function referencesMock(overrides: {
         .mockResolvedValue("hospital" in overrides ? overrides.hospital : { id: hospitalId })
     },
     patients: {
-      findById: jest.fn().mockResolvedValue("patient" in overrides ? overrides.patient : { id: patientId })
+      findById: jest
+        .fn()
+        .mockResolvedValue("patient" in overrides ? overrides.patient : { id: patientId })
     },
     doctors: {
       findById: jest
         .fn()
-        .mockResolvedValue("doctor" in overrides ? overrides.doctor : { id: doctorId, active: true })
+        .mockResolvedValue(
+          "doctor" in overrides ? overrides.doctor : { id: doctorId, active: true }
+        )
     },
     encounters: {
       findById: jest.fn().mockResolvedValue("encounter" in overrides ? overrides.encounter : null)
@@ -185,7 +198,9 @@ describe("prescription service", () => {
   });
 
   it("propagates create failures so the transaction runner can roll back", async () => {
-    const repository = repositoryMock({ create: jest.fn().mockRejectedValue(new Error("create failed")) });
+    const repository = repositoryMock({
+      create: jest.fn().mockRejectedValue(new Error("create failed"))
+    });
     const { service, transaction } = serviceFixture(repository);
 
     await expect(service.createPrescription(context, createInput)).rejects.toThrow("create failed");
@@ -195,10 +210,10 @@ describe("prescription service", () => {
 
   it("rejects invalid patient and doctor references", async () => {
     await expect(
-      serviceFixture(repositoryMock(), referencesMock({ patient: null })).service.createPrescription(
-        context,
-        createInput
-      )
+      serviceFixture(
+        repositoryMock(),
+        referencesMock({ patient: null })
+      ).service.createPrescription(context, createInput)
     ).rejects.toBeInstanceOf(NotFoundError);
 
     await expect(
@@ -252,7 +267,9 @@ describe("prescription service", () => {
     });
 
     expect(result.totalElements).toBe(1);
-    expect(repository.findByPatient.mock.calls).toEqual([[{ hospitalId, patientId, page: 0, size: 20 }]]);
+    expect(repository.findByPatient.mock.calls).toEqual([
+      [{ hospitalId, patientId, page: 0, size: 20 }]
+    ]);
   });
 
   it("enforces optimistic locking for update operations", async () => {
@@ -269,7 +286,9 @@ describe("prescription service", () => {
 
   it("allows draft to active and rejects active to draft", async () => {
     const draftRepository = repositoryMock({
-      findEditable: jest.fn().mockResolvedValue(prescriptionWithItems({ status: PRESCRIPTION_STATUS.DRAFT }))
+      findEditable: jest
+        .fn()
+        .mockResolvedValue(prescriptionWithItems({ status: PRESCRIPTION_STATUS.DRAFT }))
     });
     await serviceFixture(draftRepository).service.updatePrescription(context, prescriptionId, {
       expectedVersion: 1,
@@ -298,7 +317,10 @@ describe("prescription service", () => {
     const { service, repository } = serviceFixture();
 
     await expect(
-      service.cancelPrescription(context, prescriptionId, { expectedVersion: 1, cancellationReason: "" })
+      service.cancelPrescription(context, prescriptionId, {
+        expectedVersion: 1,
+        cancellationReason: ""
+      })
     ).rejects.toBeInstanceOf(BusinessRuleError);
 
     await service.cancelPrescription(context, prescriptionId, {
@@ -325,7 +347,9 @@ describe("prescription service", () => {
 
   it("rejects already cancelled prescriptions", async () => {
     const repository = repositoryMock({
-      findById: jest.fn().mockResolvedValue(prescriptionWithItems({ status: PRESCRIPTION_STATUS.CANCELLED }))
+      findById: jest
+        .fn()
+        .mockResolvedValue(prescriptionWithItems({ status: PRESCRIPTION_STATUS.CANCELLED }))
     });
     const { service } = serviceFixture(repository);
 

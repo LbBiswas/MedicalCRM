@@ -97,9 +97,9 @@ describe("MDM Department backend foundation", () => {
     repository.findByName.mockResolvedValue({ ...departmentRecord, id: userId });
     const service = new DepartmentsService(repository);
 
-    await expect(service.update(request, departmentId, { name: "Neurology" })).rejects.toBeInstanceOf(
-      ConflictError
-    );
+    await expect(
+      service.update(request, departmentId, { name: "Neurology" })
+    ).rejects.toBeInstanceOf(ConflictError);
   });
 
   it("updates department status through active without renaming schema fields", async () => {
@@ -120,7 +120,9 @@ describe("MDM Department backend foundation", () => {
     repository.countDoctorReferences.mockResolvedValue(1);
     const service = new DepartmentsService(repository);
 
-    await expect(service.softDelete(request, departmentId)).rejects.toBeInstanceOf(BusinessRuleError);
+    await expect(service.softDelete(request, departmentId)).rejects.toBeInstanceOf(
+      BusinessRuleError
+    );
   });
 
   it("returns not found for missing department", async () => {

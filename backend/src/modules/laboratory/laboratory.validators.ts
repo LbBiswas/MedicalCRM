@@ -21,7 +21,26 @@ export const labPrioritySchema = z.enum(labPriorityValues);
 export const sortDirectionSchema = z.enum(sortDirectionValues);
 
 export const labEntityIdParamsSchema = z.object({ id: z.string().uuid() }).strict();
-export const patientLabHistoryParamsSchema = z.object({ patientId: z.string().uuid() }).strict();
+export const labOrderNumberParamsSchema = z
+  .object({
+    orderNumber: z
+      .string()
+      .trim()
+      .min(1)
+      .max(60)
+      .regex(/^[A-Za-z0-9-]+$/)
+  })
+  .strict();
+export const patientLabHistoryParamsSchema = z
+  .object({
+    patientId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(60)
+      .regex(/^[A-Za-z0-9-]+$/)
+  })
+  .strict();
 export const labOrderItemResultParamsSchema = z.object({ id: z.string().uuid() }).strict();
 
 const paginationSchema = {
@@ -142,7 +161,11 @@ export const updateLabOrderStatusSchema = z
 
 export const cancelLabOrderSchema = z
   .object({
-    cancellationReason: z.string().trim().min(1).max(LABORATORY_LIMITS.CANCELLATION_REASON_MAX_LENGTH),
+    cancellationReason: z
+      .string()
+      .trim()
+      .min(1)
+      .max(LABORATORY_LIMITS.CANCELLATION_REASON_MAX_LENGTH),
     expectedVersion: z.number().int().min(1)
   })
   .strict();
@@ -177,7 +200,14 @@ export const verifyLabResultSchema = z
   .strict();
 
 export const patientLabHistoryQuerySchema = searchLabOrdersSchema
-  .omit({ search: true, patientId: true, status: true, priority: true, sortBy: true, sortDirection: true })
+  .omit({
+    search: true,
+    patientId: true,
+    status: true,
+    priority: true,
+    sortBy: true,
+    sortDirection: true
+  })
   .extend({
     categoryCode: labTestCategorySchema.optional(),
     doctorId: z.string().uuid().optional(),

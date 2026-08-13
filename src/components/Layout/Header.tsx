@@ -1,6 +1,18 @@
-
 import React, { useEffect } from 'react';
-import { Bell, Search, User, LogOut, Settings, Shield, ChevronDown, X, Check, AlertCircle, Info, Clock } from 'lucide-react';
+import {
+  Bell,
+  Search,
+  User,
+  LogOut,
+  Settings,
+  Shield,
+  ChevronDown,
+  X,
+  Check,
+  AlertCircle,
+  Info,
+  Clock,
+} from 'lucide-react';
 import { getHospital } from '../../services/api';
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { getCurrentHospitalCode, changeHospital } from '../../utils/hospitalManager';
@@ -63,7 +75,7 @@ export default function Header() {
   const [showProfileMenu, setShowProfileMenu] = React.useState(false);
   const [notifications, setNotifications] = React.useState(mockNotifications);
   const [selectedHospital, setSelectedHospital] = React.useState('');
-  
+
   const { logout, user: authUser } = useAuth();
 
   // Get user data from session storage (set by JWT decoding in App.tsx)
@@ -76,7 +88,7 @@ export default function Header() {
     data: hospitals,
     isLoading: hospitalsLoading,
     isSuccess: hospitalsSuccess,
-    error: hospitalsError
+    error: hospitalsError,
   }: UseQueryResult<HospitalOption[]> = useQuery({
     queryKey: ['hospitals'],
     queryFn: async () => {
@@ -98,7 +110,7 @@ export default function Header() {
     if (hospitalsSuccess && hospitals && hospitals.length > 0) {
       // Check if there's already a selected hospital in session storage
       const storedHospitalId = getCurrentHospitalCode();
-      if (storedHospitalId && hospitals.find(h => h.hospitalId === storedHospitalId)) {
+      if (storedHospitalId && hospitals.find((h) => h.hospitalId === storedHospitalId)) {
         setSelectedHospital(storedHospitalId);
       } else {
         // Set first hospital as default
@@ -113,7 +125,7 @@ export default function Header() {
   const nameparts = userFullName.split(' ');
   const firstName = nameparts[0] || 'User';
   const lastName = nameparts.slice(1).join(' ') || '';
-  
+
   const user = {
     firstName,
     lastName,
@@ -134,30 +146,33 @@ export default function Header() {
     }
   };
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
-      case 'alert': return <AlertCircle className="w-4 h-4 text-red-500" />;
-      case 'warning': return <AlertCircle className="w-4 h-4 text-yellow-500" />;
-      case 'success': return <Check className="w-4 h-4 text-green-500" />;
-      default: return <Info className="w-4 h-4 text-blue-500" />;
+      case 'alert':
+        return <AlertCircle className="w-4 h-4 text-red-500" />;
+      case 'warning':
+        return <AlertCircle className="w-4 h-4 text-yellow-500" />;
+      case 'success':
+        return <Check className="w-4 h-4 text-green-500" />;
+      default:
+        return <Info className="w-4 h-4 text-blue-500" />;
     }
   };
 
   const markAsRead = (notificationId: string) => {
-    setNotifications(prev => 
-      prev.map(n => n.id === notificationId ? { ...n, read: true } : n)
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === notificationId ? { ...n, read: true } : n))
     );
   };
 
   const markAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-200 px-4 sm:px-6 py-4 relative">
-
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center">
           <div className="relative min-w-0 w-full lg:w-72 xl:w-96">
@@ -170,19 +185,26 @@ export default function Header() {
           </div>
           {/* Hospital Dropdown */}
           <div className="min-w-0">
-            <label htmlFor="hospital-select" className="block sm:inline text-sm font-medium text-gray-700 sm:mr-2">Select Hospital</label>
+            <label
+              htmlFor="hospital-select"
+              className="block sm:inline text-sm font-medium text-gray-700 sm:mr-2"
+            >
+              Select Hospital
+            </label>
             <select
               id="hospital-select"
               value={selectedHospital}
-              onChange={e => {
+              onChange={(e) => {
                 const newHospitalId = e.target.value;
                 setSelectedHospital(newHospitalId);
-                
+
                 if (newHospitalId) {
                   // Get hospital name if available
-                  const selected = hospitals?.find((hospital) => hospital.hospitalId === newHospitalId);
+                  const selected = hospitals?.find(
+                    (hospital) => hospital.hospitalId === newHospitalId
+                  );
                   const hospitalName = selected?.hospitalName || selected?.hospitalId || '';
-                  
+
                   // Use utility function to handle the complete hospital change operation
                   changeHospital(newHospitalId, hospitalName);
                 } else {
@@ -204,7 +226,7 @@ export default function Header() {
                   <option value="">-- Select Hospital --</option>
                   {hospitals.map((hosp) => (
                     <option key={hosp.id || hosp.hospitalId} value={hosp.hospitalId}>
-                      {hosp.hospitalId} 
+                      {hosp.hospitalId}
                       {/* {hosp.employeeId ? ` - ${hosp.employeeId}` : ''} */}
                     </option>
                   ))}
@@ -222,7 +244,7 @@ export default function Header() {
         <div className="flex min-w-0 items-center justify-end gap-3 sm:gap-4">
           {/* Notifications */}
           <div className="relative">
-            <button 
+            <button
               onClick={() => setShowNotifications(!showNotifications)}
               className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
             >
@@ -270,7 +292,9 @@ export default function Header() {
                           {getNotificationIcon(notification.type)}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between">
-                              <p className={`text-sm font-medium ${!notification.read ? 'text-gray-900' : 'text-gray-700'}`}>
+                              <p
+                                className={`text-sm font-medium ${!notification.read ? 'text-gray-900' : 'text-gray-700'}`}
+                              >
                                 {notification.title}
                               </p>
                               {!notification.read && (
@@ -301,7 +325,7 @@ export default function Header() {
               </div>
             )}
           </div>
-          
+
           {/* Profile Menu */}
           <div className="relative">
             <button
@@ -358,7 +382,9 @@ export default function Header() {
                     </div>
                     <div>
                       <p className="text-gray-500">Join Date</p>
-                      <p className="font-medium text-gray-900">{new Date(user.joinDate).toLocaleDateString()}</p>
+                      <p className="font-medium text-gray-900">
+                        {new Date(user.joinDate).toLocaleDateString()}
+                      </p>
                     </div>
                     <div>
                       <p className="text-gray-500">Status</p>
@@ -388,7 +414,7 @@ export default function Header() {
                     <span>Notification Settings</span>
                   </button>
                   <hr className="my-2" />
-                  <button 
+                  <button
                     onClick={handleLogout}
                     className="w-full flex items-center space-x-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   >
@@ -404,8 +430,8 @@ export default function Header() {
 
       {/* Click outside to close dropdowns */}
       {(showNotifications || showProfileMenu) && (
-        <div 
-          className="fixed inset-0 z-40" 
+        <div
+          className="fixed inset-0 z-40"
           onClick={() => {
             setShowNotifications(false);
             setShowProfileMenu(false);

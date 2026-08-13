@@ -44,7 +44,14 @@ export default function LabTestEditPage() {
         <h1 className="text-2xl font-bold text-gray-900">Edit Lab Test</h1>
         <p className="text-sm text-gray-500">Update the selected laboratory test definition.</p>
       </div>
-      {errorMessage && <Toast title="Update failed" message={errorMessage} variant="error" onClose={() => setErrorMessage(undefined)} />}
+      {errorMessage && (
+        <Toast
+          title="Update failed"
+          message={errorMessage}
+          variant="error"
+          onClose={() => setErrorMessage(undefined)}
+        />
+      )}
       <LabTestForm
         mode="edit"
         initialValue={labTestQuery.data}

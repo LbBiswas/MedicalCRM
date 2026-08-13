@@ -64,35 +64,44 @@ export default function NonICUList() {
   const [roomTypeFilter, setRoomTypeFilter] = useState('all');
   const [showNonICUForm, setShowNonICUForm] = useState(false);
 
-  const filteredBeds = beds.filter(bed => {
-    const matchesSearch = 
+  const filteredBeds = beds.filter((bed) => {
+    const matchesSearch =
       bed.bedNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       bed.ward.toLowerCase().includes(searchTerm.toLowerCase()) ||
       bed.patient?.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       bed.patient?.lastName.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesStatus = statusFilter === 'all' || bed.status === statusFilter;
     const matchesRoomType = roomTypeFilter === 'all' || bed.roomType === roomTypeFilter;
-    
+
     return matchesSearch && matchesStatus && matchesRoomType;
   });
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'occupied': return 'bg-red-100 text-red-800';
-      case 'available': return 'bg-green-100 text-green-800';
-      case 'maintenance': return 'bg-yellow-100 text-yellow-800';
-      case 'cleaning': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'occupied':
+        return 'bg-red-100 text-red-800';
+      case 'available':
+        return 'bg-green-100 text-green-800';
+      case 'maintenance':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'cleaning':
+        return 'bg-blue-100 text-blue-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getRoomTypeColor = (roomType: string) => {
     switch (roomType) {
-      case 'general': return 'bg-gray-100 text-gray-800';
-      case 'private': return 'bg-purple-100 text-purple-800';
-      case 'semi-private': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'general':
+        return 'bg-gray-100 text-gray-800';
+      case 'private':
+        return 'bg-purple-100 text-purple-800';
+      case 'semi-private':
+        return 'bg-blue-100 text-blue-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
@@ -110,7 +119,7 @@ export default function NonICUList() {
           <h1 className="text-2xl font-bold text-gray-900">Non-ICU Bed Management</h1>
           <p className="text-gray-600">Manage general ward beds and patient assignments</p>
         </div>
-        <button 
+        <button
           onClick={() => setShowNonICUForm(true)}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
         >
@@ -134,7 +143,9 @@ export default function NonICUList() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Occupied</p>
-              <p className="text-2xl font-bold text-red-600">{beds.filter(b => b.status === 'occupied').length}</p>
+              <p className="text-2xl font-bold text-red-600">
+                {beds.filter((b) => b.status === 'occupied').length}
+              </p>
             </div>
             <User className="w-8 h-8 text-red-600" />
           </div>
@@ -143,7 +154,9 @@ export default function NonICUList() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Available</p>
-              <p className="text-2xl font-bold text-green-600">{beds.filter(b => b.status === 'available').length}</p>
+              <p className="text-2xl font-bold text-green-600">
+                {beds.filter((b) => b.status === 'available').length}
+              </p>
             </div>
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
@@ -153,7 +166,10 @@ export default function NonICUList() {
             <div>
               <p className="text-sm font-medium text-gray-600">Occupancy Rate</p>
               <p className="text-2xl font-bold text-blue-600">
-                {Math.round((beds.filter(b => b.status === 'occupied').length / beds.length) * 100)}%
+                {Math.round(
+                  (beds.filter((b) => b.status === 'occupied').length / beds.length) * 100
+                )}
+                %
               </p>
             </div>
             <Bed className="w-8 h-8 text-blue-600" />
@@ -258,12 +274,16 @@ export default function NonICUList() {
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(bed.status)}`}>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(bed.status)}`}
+                    >
                       {bed.status.replace('-', ' ')}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoomTypeColor(bed.roomType)}`}>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoomTypeColor(bed.roomType)}`}
+                    >
                       {bed.roomType.replace('-', ' ')}
                     </span>
                   </td>
@@ -281,19 +301,31 @@ export default function NonICUList() {
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <div className="flex items-center justify-end space-x-2">
                       {bed.status === 'occupied' && (
-                        <button className="text-green-600 hover:text-green-900 p-1 rounded transition-colors" title="Discharge Patient">
+                        <button
+                          className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
+                          title="Discharge Patient"
+                        >
                           <CheckCircle className="w-4 h-4" />
                         </button>
                       )}
                       {bed.status === 'available' && (
-                        <button className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors" title="Assign Patient">
+                        <button
+                          className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors"
+                          title="Assign Patient"
+                        >
                           <User className="w-4 h-4" />
                         </button>
                       )}
-                      <button className="text-green-600 hover:text-green-900 p-1 rounded transition-colors" title="Edit Bed">
+                      <button
+                        className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
+                        title="Edit Bed"
+                      >
                         <Edit className="w-4 h-4" />
                       </button>
-                      <button className="text-red-600 hover:text-red-900 p-1 rounded transition-colors" title="Delete Bed">
+                      <button
+                        className="text-red-600 hover:text-red-900 p-1 rounded transition-colors"
+                        title="Delete Bed"
+                      >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -303,7 +335,7 @@ export default function NonICUList() {
             </tbody>
           </table>
         </div>
-        
+
         {filteredBeds.length === 0 && (
           <div className="text-center py-12">
             <Bed className="w-12 h-12 text-gray-400 mx-auto mb-4" />

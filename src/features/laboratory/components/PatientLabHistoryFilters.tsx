@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Button, Card, Input, Select } from '../../../components/shared';
-import { LAB_TEST_CATEGORY, LABORATORY_SORT_DIRECTIONS, LABORATORY_SORT_FIELDS } from '../constants';
+import {
+  LAB_TEST_CATEGORY,
+  LABORATORY_SORT_DIRECTIONS,
+  LABORATORY_SORT_FIELDS,
+} from '../constants';
 import type { LabTestCategory, PatientLabHistoryQueryDto } from '../types';
 
 type AbnormalFilter = 'ALL' | 'true' | 'false';
@@ -25,15 +29,19 @@ export function PatientLabHistoryFilters({
 }: PatientLabHistoryFiltersProps) {
   const [dateFrom, setDateFrom] = useState(String(filters.dateFrom ?? ''));
   const [dateTo, setDateTo] = useState(String(filters.dateTo ?? ''));
-  const [categoryCode, setCategoryCode] = useState<LabTestCategory | ''>(filters.categoryCode ?? '');
+  const [categoryCode, setCategoryCode] = useState<LabTestCategory | ''>(
+    filters.categoryCode ?? ''
+  );
   const [doctorId, setDoctorId] = useState(filters.doctorId ?? '');
   const [abnormalFlag, setAbnormalFlag] = useState<AbnormalFilter>(
     filters.abnormalFlag === undefined ? 'ALL' : filters.abnormalFlag ? 'true' : 'false'
   );
-  const [sortBy, setSortBy] = useState<NonNullable<PatientLabHistoryQueryDto['sortBy']>>(filters.sortBy ?? 'verifiedAt');
-  const [sortDirection, setSortDirection] = useState<NonNullable<PatientLabHistoryQueryDto['sortDirection']>>(
-    filters.sortDirection ?? LABORATORY_SORT_DIRECTIONS.DESC
+  const [sortBy, setSortBy] = useState<NonNullable<PatientLabHistoryQueryDto['sortBy']>>(
+    filters.sortBy ?? 'verifiedAt'
   );
+  const [sortDirection, setSortDirection] = useState<
+    NonNullable<PatientLabHistoryQueryDto['sortDirection']>
+  >(filters.sortDirection ?? LABORATORY_SORT_DIRECTIONS.DESC);
 
   const applyFilters = () => {
     onApply({
@@ -52,8 +60,18 @@ export function PatientLabHistoryFilters({
   return (
     <Card>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-        <Input label="Date From" type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
-        <Input label="Date To" type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
+        <Input
+          label="Date From"
+          type="date"
+          value={dateFrom}
+          onChange={(event) => setDateFrom(event.target.value)}
+        />
+        <Input
+          label="Date To"
+          type="date"
+          value={dateTo}
+          onChange={(event) => setDateTo(event.target.value)}
+        />
         <Select
           label="Category"
           value={categoryCode}
@@ -88,7 +106,9 @@ export function PatientLabHistoryFilters({
             { label: 'Order Date', value: LABORATORY_SORT_FIELDS.ORDER_DATE },
             { label: 'Test Name', value: LABORATORY_SORT_FIELDS.TEST_NAME },
           ]}
-          onChange={(event) => setSortBy(event.target.value as NonNullable<PatientLabHistoryQueryDto['sortBy']>)}
+          onChange={(event) =>
+            setSortBy(event.target.value as NonNullable<PatientLabHistoryQueryDto['sortBy']>)
+          }
         />
         <Select
           label="Sort Direction"
@@ -98,7 +118,9 @@ export function PatientLabHistoryFilters({
             { label: 'Ascending', value: LABORATORY_SORT_DIRECTIONS.ASC },
           ]}
           onChange={(event) =>
-            setSortDirection(event.target.value as NonNullable<PatientLabHistoryQueryDto['sortDirection']>)
+            setSortDirection(
+              event.target.value as NonNullable<PatientLabHistoryQueryDto['sortDirection']>
+            )
           }
         />
       </div>

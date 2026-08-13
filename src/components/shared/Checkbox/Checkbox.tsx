@@ -21,7 +21,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           <span>
             <span className="block font-medium">{label}</span>
             {(description || error) && descriptionId && (
-              <span id={descriptionId} className={`block ${error ? 'text-red-600' : 'text-gray-500'}`}>
+              <span
+                id={descriptionId}
+                className={`block ${error ? 'text-red-600' : 'text-gray-500'}`}
+              >
                 {error ?? description}
               </span>
             )}

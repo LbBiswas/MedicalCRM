@@ -1,8 +1,24 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Search, Filter, User, Phone, Mail, Edit, Trash2, Eye, Stethoscope, Award, DollarSign, X, Loader2 } from 'lucide-react';
-import { useQuery, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import {
+  Plus,
+  Search,
+  Filter,
+  User,
+  Phone,
+  Mail,
+  Edit,
+  Trash2,
+  Eye,
+  Stethoscope,
+  Award,
+  DollarSign,
+  X,
+  Loader2,
+} from 'lucide-react';
+import { useMutation, useQuery, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
 import type { ApiPage, DoctorDto, SpecializationDto } from '../../types/api';
-import { getDoctors, searchSpecializations, doctorStats } from '../../services/api';
+import { deleteDoctor, getDoctors, searchSpecializations, doctorStats } from '../../services/api';
 import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
 
 type SpecializationOption = SpecializationDto & {
@@ -13,11 +29,30 @@ type SpecializationOption = SpecializationDto & {
   } | null;
 };
 
+type ApiErrorLike = {
+  readonly response?: {
+    readonly data?: {
+      readonly message?: string;
+      readonly error?: string;
+    };
+  };
+  readonly message?: string;
+};
+
+const getErrorMessage = (error: unknown, fallback: string): string => {
+  const apiError = error as ApiErrorLike;
+  return (
+    apiError.response?.data?.message ??
+    apiError.response?.data?.error ??
+    apiError.message ??
+    fallback
+  );
+};
+
 interface DoctorStats {
   totalDoctors: number;
-  totalSpecializations: number;
-  averageExperienceYears: number;
-  averageConsultationCharge: number;
+  activeDoctors: number;
+  inactiveDoctors: number;
 }
 
 interface DoctorListProps {
@@ -31,12 +66,34 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
   const [specializationFilter, setSpecializationFilter] = useState('all');
   const [selectedDoctor, setSelectedDoctor] = useState<DoctorDto | null>(null);
   const [hospitalId, setHospitalId] = useState(() => getCurrentHospitalId() || '');
-  
+
   // Ref for infinite scroll
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const queryClient = useQueryClient();
+
+  const deleteDoctorMutation = useMutation({
+    mutationFn: (doctorId: string) => deleteDoctor(doctorId),
+    onSuccess: () => {
+      toast.success('Doctor deleted successfully!');
+      queryClient.invalidateQueries({ queryKey: ['doctors'] });
+      queryClient.invalidateQueries({ queryKey: ['doctorStats', hospitalId] });
+      setSelectedDoctor(null);
+      refetch();
+    },
+    onError: (error: unknown) =>
+      toast.error(getErrorMessage(error, 'Failed to delete doctor. Please try again.')),
+  });
+
+  const handleDeleteDoctor = (doctor: DoctorDto) => {
+    const doctorName = `Dr. ${doctor.firstName} ${doctor.lastName}`.trim();
+    const confirmed = window.confirm(
+      `Delete ${doctorName}? This will deactivate the doctor record.`
+    );
+    if (!confirmed) return;
+    deleteDoctorMutation.mutate(doctor.id);
+  };
 
   // Listen for hospital change events
   useEffect(() => {
@@ -48,7 +105,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
     };
 
     window.addEventListener('hospitalChange', handleHospitalChange as EventListener);
-    
+
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
     };
@@ -69,19 +126,20 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
 
   const { data: specializationResponse } = useQuery<ApiPage<SpecializationOption>>({
     queryKey: ['specializations', 'mdm', 'doctor-list-filter', hospitalId],
-    queryFn: () => searchSpecializations({
-      status: 'ACTIVE',
-      page: 0,
-      size: 100,
-      sortBy: 'name',
-      sortDirection: 'asc'
-    }),
+    queryFn: () =>
+      searchSpecializations({
+        status: 'ACTIVE',
+        page: 0,
+        size: 100,
+        sortBy: 'name',
+        sortDirection: 'asc',
+      }),
     enabled: !!hospitalId,
   });
 
   const { data: stats } = useQuery<DoctorStats>({
     queryKey: ['doctorStats', hospitalId],
-    queryFn: () => doctorStats(hospitalId),
+    queryFn: async () => (await doctorStats(hospitalId)) as unknown as DoctorStats,
     enabled: !!hospitalId,
   });
 
@@ -94,28 +152,29 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
     isFetchingNextPage,
     isLoading,
     error,
-    refetch
+    refetch,
   } = useInfiniteQuery({
     queryKey: ['doctors', hospitalId, debouncedSearchTerm, specializationFilter],
-    queryFn: ({ pageParam = 0 }) => getDoctors({
-      page: pageParam,
-      size: 10, 
-      search: debouncedSearchTerm,
-      specializationId: specializationFilter === 'all' ? undefined : specializationFilter,
-      hospitalId
-    }),
+    queryFn: ({ pageParam = 0 }) =>
+      getDoctors({
+        page: pageParam,
+        size: 10,
+        search: debouncedSearchTerm,
+        specializationId: specializationFilter === 'all' ? undefined : specializationFilter,
+        hospitalId,
+      }),
     getNextPageParam: (lastPage, pages) => {
       if (lastPage?.last) return undefined;
-      return pages.length; 
+      return pages.length;
     },
     initialPageParam: 0,
   });
 
-  const allDoctors = doctorsData?.pages
-    ?.flatMap(page => page?.content || [])
-    ?.filter(doctor => doctor && doctor.id) || [];
+  const allDoctors =
+    doctorsData?.pages
+      ?.flatMap((page) => page?.content || [])
+      ?.filter((doctor) => doctor && doctor.id) || [];
   const totalElements = doctorsData?.pages?.[0]?.totalElements || 0;
-
 
   useEffect(() => {
     if (!loadMoreRef.current || !hasNextPage || isFetchingNextPage) return;
@@ -176,7 +235,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Doctors</p>
-              <p className="text-2xl font-bold text-gray-900">{stats?.totalDoctors }</p>
+              <p className="text-2xl font-bold text-gray-900">{stats?.totalDoctors}</p>
             </div>
             <User className="w-8 h-8 text-blue-600" />
           </div>
@@ -185,7 +244,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Specializations</p>
-              <p className="text-2xl font-bold text-green-600">{stats?.totalSpecializations}</p>
+              <p className="text-2xl font-bold text-green-600">{specializations.length}</p>
             </div>
             <Stethoscope className="w-8 h-8 text-green-600" />
           </div>
@@ -195,7 +254,14 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
             <div>
               <p className="text-sm font-medium text-gray-600">Average Experience Years</p>
               <p className="text-2xl font-bold text-purple-600">
-                {stats?.averageExperienceYears}
+                {allDoctors.length > 0
+                  ? Math.round(
+                      allDoctors.reduce(
+                        (sum: number, doctor: DoctorDto) => sum + (doctor.experienceYears || 0),
+                        0
+                      ) / allDoctors.length
+                    )
+                  : 0}
               </p>
             </div>
             <Award className="w-8 h-8 text-purple-600" />
@@ -206,7 +272,17 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Consultation</p>
               <p className="text-2xl font-bold text-orange-600">
-                ₹{stats?.averageConsultationCharge ? Math.round(stats.averageConsultationCharge) : (allDoctors.length > 0 ? Math.round(allDoctors.filter(d => d?.consultationCharge).reduce((sum: number, d: DoctorDto) => sum + (d.consultationCharge || 0), 0) / allDoctors.filter(d => d?.consultationCharge).length) : 0)}
+                ₹
+                {allDoctors.filter((d) => d?.consultationCharge).length > 0
+                  ? Math.round(
+                      allDoctors
+                        .filter((d) => d?.consultationCharge)
+                        .reduce(
+                          (sum: number, d: DoctorDto) => sum + (d.consultationCharge || 0),
+                          0
+                        ) / allDoctors.filter((d) => d?.consultationCharge).length
+                    )
+                  : 0}
               </p>
             </div>
             <DollarSign className="w-8 h-8 text-orange-600" />
@@ -239,7 +315,9 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
               >
                 <option value="all">All Specializations</option>
                 {specializations.map((spec) => (
-                  <option key={spec.id} value={spec.id}>{spec.speciality}</option>
+                  <option key={spec.id} value={spec.id}>
+                    {spec.speciality}
+                  </option>
                 ))}
               </select>
             </div>
@@ -276,14 +354,17 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
                 >
                   <Eye className="w-4 h-4" />
                 </button>
-                <button 
+                <button
                   onClick={() => doctor?.id && onEditDoctor(doctor.id)}
                   className="text-gray-400 hover:text-green-600 p-1 rounded transition-colors"
                   title="Edit Doctor"
                 >
                   <Edit className="w-4 h-4" />
                 </button>
-                <button className="text-gray-400 hover:text-red-600 p-1 rounded transition-colors"
+                <button
+                  onClick={() => doctor && handleDeleteDoctor(doctor)}
+                  disabled={deleteDoctorMutation.isPending}
+                  className="text-gray-400 hover:text-red-600 p-1 rounded transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                   title="Delete Doctor"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -306,7 +387,9 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
               </div>
               <div className="flex items-center text-sm text-gray-600">
                 <DollarSign className="w-4 h-4 mr-2" />
-                <span className="font-medium text-green-600">₹{doctor?.consultationCharge || 0} consultation</span>
+                <span className="font-medium text-green-600">
+                  ₹{doctor?.consultationCharge || 0} consultation
+                </span>
               </div>
             </div>
 
@@ -326,10 +409,7 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
 
       {/* Infinite Scroll Trigger */}
       {hasNextPage && (
-        <div 
-          ref={loadMoreRef} 
-          className="flex justify-center py-4"
-        >
+        <div ref={loadMoreRef} className="flex justify-center py-4">
           {(isFetchingNextPage || isLoadingMore) && (
             <div className="flex items-center space-x-2">
               <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
@@ -397,37 +477,71 @@ export default function DoctorList({ onAddDoctor, onEditDoctor }: DoctorListProp
                 <div>
                   <h3 className="text-lg font-medium text-gray-900 mb-3">Personal Information</h3>
                   <div className="space-y-3 text-sm">
-                    <p><span className="font-medium">Name:</span> Dr. {selectedDoctor.firstName} {selectedDoctor.lastName}</p>
-                    <p><span className="font-medium">Email:</span> {selectedDoctor.email}</p>
-                    <p><span className="font-medium">Phone:</span> {selectedDoctor.phone}</p>
-                    <p><span className="font-medium">Hospital ID:</span> {selectedDoctor.hospitalId}</p>
+                    <p>
+                      <span className="font-medium">Name:</span> Dr. {selectedDoctor.firstName}{' '}
+                      {selectedDoctor.lastName}
+                    </p>
+                    <p>
+                      <span className="font-medium">Email:</span> {selectedDoctor.email}
+                    </p>
+                    <p>
+                      <span className="font-medium">Phone:</span> {selectedDoctor.phone}
+                    </p>
+                    <p>
+                      <span className="font-medium">Hospital ID:</span> {selectedDoctor.hospitalId}
+                    </p>
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-3">Professional Information</h3>
+                  <h3 className="text-lg font-medium text-gray-900 mb-3">
+                    Professional Information
+                  </h3>
                   <div className="space-y-3 text-sm">
-                    <p><span className="font-medium">Specializations:</span> 
-                      {selectedDoctor.specializations?.map(spec => spec.speciality).join(', ') || 'N/A'}
+                    <p>
+                      <span className="font-medium">Specializations:</span>
+                      {selectedDoctor.specializations?.map((spec) => spec.speciality).join(', ') ||
+                        'N/A'}
                     </p>
-                    <p><span className="font-medium">Department:</span> {selectedDoctor.departmentDTO?.name || 'Not Assigned'}</p>
-                    <p><span className="font-medium">Experience:</span> {selectedDoctor.experienceYears} years</p>
-                    <p><span className="font-medium">Consultation Charge:</span> <span className="text-green-600 font-semibold">₹{selectedDoctor.consultationCharge}</span></p>
+                    <p>
+                      <span className="font-medium">Department:</span>{' '}
+                      {selectedDoctor.departmentDTO?.name || 'Not Assigned'}
+                    </p>
+                    <p>
+                      <span className="font-medium">Experience:</span>{' '}
+                      {selectedDoctor.experienceYears} years
+                    </p>
+                    <p>
+                      <span className="font-medium">Consultation Charge:</span>{' '}
+                      <span className="text-green-600 font-semibold">
+                        ₹{selectedDoctor.consultationCharge}
+                      </span>
+                    </p>
                   </div>
                 </div>
               </div>
-              
+
               {/* Degrees Section */}
               {selectedDoctor.degrees && selectedDoctor.degrees.length > 0 && (
                 <div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-3">Educational Qualifications</h3>
+                  <h3 className="text-lg font-medium text-gray-900 mb-3">
+                    Educational Qualifications
+                  </h3>
                   <div className="space-y-3">
                     {selectedDoctor.degrees.map((degree) => (
                       <div key={degree.id} className="bg-gray-50 rounded-lg p-4">
                         <div className="grid grid-cols-2 gap-4 text-sm">
-                          <p><span className="font-medium">Degree:</span> {degree.degreeName}</p>
-                          <p><span className="font-medium">Institute:</span> {degree.institute}</p>
-                          <p><span className="font-medium">Year:</span> {degree.yearOfPassing}</p>
-                          <p><span className="font-medium">License:</span> {degree.licenseCode}</p>
+                          <p>
+                            <span className="font-medium">Degree:</span> {degree.degreeName}
+                          </p>
+                          <p>
+                            <span className="font-medium">Institute:</span> {degree.institute}
+                          </p>
+                          <p>
+                            <span className="font-medium">Year:</span> {degree.yearOfPassing}
+                          </p>
+                          <p>
+                            <span className="font-medium">License:</span> {degree.licenseCode}
+                          </p>
                         </div>
                       </div>
                     ))}

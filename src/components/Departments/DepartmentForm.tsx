@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Button, Dialog, Input, Select, Textarea } from '../shared';
-import type { CreateDepartmentPayload, DepartmentDto, DepartmentStatus, UpdateDepartmentPayload } from '../../types/api';
+import type {
+  CreateDepartmentPayload,
+  DepartmentDto,
+  DepartmentStatus,
+  UpdateDepartmentPayload,
+} from '../../types/api';
 
 interface DepartmentFormErrors {
   readonly code?: string;
@@ -113,7 +118,10 @@ export default function DepartmentForm({
     >
       <div className="space-y-4">
         {serverError && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <div
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            role="alert"
+          >
             {serverError}
           </div>
         )}
@@ -147,7 +155,8 @@ export default function DepartmentForm({
           value={description}
           onChange={(event) => {
             setDescription(event.target.value);
-            if (errors.description) setErrors((current) => ({ ...current, description: undefined }));
+            if (errors.description)
+              setErrors((current) => ({ ...current, description: undefined }));
           }}
           error={errors.description}
           placeholder="Optional department description"

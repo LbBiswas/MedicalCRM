@@ -4,7 +4,9 @@ interface ResultEntryPatientSummaryCardProps {
   readonly unavailable?: boolean;
 }
 
-export function ResultEntryPatientSummaryCard({ unavailable = true }: ResultEntryPatientSummaryCardProps) {
+export function ResultEntryPatientSummaryCard({
+  unavailable = true,
+}: ResultEntryPatientSummaryCardProps) {
   return (
     <Card shadow>
       <CardHeader>

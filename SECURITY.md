@@ -4,11 +4,11 @@
 
 Security support applies to the currently approved production release and active release candidates.
 
-| Version | Supported |
-| --- | --- |
-| Current production release | Yes |
-| Active release candidate | Yes |
-| Older releases | Case by case |
+| Version                    | Supported    |
+| -------------------------- | ------------ |
+| Current production release | Yes          |
+| Active release candidate   | Yes          |
+| Older releases             | Case by case |
 
 ## Reporting Vulnerabilities
 

@@ -1,0 +1,54 @@
+{
+  "buttons": [
+    {
+      "disabled": false,
+      "i": 0,
+      "text": "Logout"
+    },
+    {
+      "disabled": false,
+      "i": 1,
+      "text": "Deactivate"
+    },
+    {
+      "disabled": false,
+      "i": 2,
+      "text": "Deactivate"
+    },
+    {
+      "disabled": false,
+      "i": 3,
+      "text": "Deactivate"
+    },
+    {
+      "disabled": false,
+      "i": 4,
+      "text": "Deactivate"
+    },
+    {
+      "disabled": false,
+      "i": 5,
+      "text": "Deactivate"
+    }
+  ],
+  "inputs": [
+    {
+      "i": 0,
+      "name": null,
+      "placeholder": "Search by service number, code, or name",
+      "tag": "INPUT",
+      "type": null,
+      "value": ""
+    },
+    {
+      "i": 1,
+      "name": null,
+      "placeholder": null,
+      "tag": "SELECT",
+      "type": null,
+      "value": ""
+    }
+  ],
+  "text": "Hospital Management System\n\nEnterprise clinical operations\n\nDevelopment Admin\nLogout\nHospital App\n\nHospital Management\n\nDashboard\nPatients\nDoctors\nAppointments\nMedical Records\nPrescriptions\nBilling\nLab Tests\nLab Orders\nRadiology\nDepartments\nDoctor Specializations\nAbout Us\nDashboard\n/\nRadiology\n/\nServices\nRadiology / Services\nRadiology Services\n\nManage clinical radiology service master data.\n\nNew Service\nSearch\nStatus\nAll statuses\nActive\nInactive\nSERVICE\tCATEGORY\tCLINICAL RULES\tSTATUS\tACTIONS\nRSV2026000004\nAniNTA\nANTA\n\tNTA\tNo contrast · Fasting · No consent\tACTIVE\tEditDeactivate\nRSV2026000002\nAniTEst\nATC\n\tRe\tNo contrast · No fasting · No consent\tACTIVE\tEditDeactivate\nRSV2026000005\nMRI Brain Enterprise Certification QA 2026-02\nMRI Brain Cert 02\n\tQACategories\tNo contrast · No fasting · No consent\tACTIVE\tEditDeactivate\nRSV2026000003\nQA Radiology Service 426770\nQARS\n\tQA Recert 426770\tNo contrast · No fasting · No consent\tACTIVE\tEditDeactivate\nRSV2026000001\nQATest\nQAT\n\tQACategories\tNo contrast · No fasting · No consent\tACTIVE\tEditDeactivate",
+  "url": "http://localhost:5173/radiology/services"
+}

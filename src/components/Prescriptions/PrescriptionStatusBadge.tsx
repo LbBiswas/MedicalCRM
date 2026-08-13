@@ -1,5 +1,8 @@
 import type { PrescriptionStatus } from '../../types/api';
-import { getPrescriptionStatusColor, getPrescriptionStatusLabel } from '../../utils/prescriptionUtils';
+import {
+  getPrescriptionStatusColor,
+  getPrescriptionStatusLabel,
+} from '../../utils/prescriptionUtils';
 
 interface PrescriptionStatusBadgeProps {
   status: PrescriptionStatus;

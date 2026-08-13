@@ -38,7 +38,14 @@ const categoryOptions = Object.values(LAB_TEST_CATEGORY).map((category) => ({
   value: category,
 }));
 
-export function LabTestForm({ errorMessage, initialValue, loading = false, mode, onCancel, onSubmit }: LabTestFormProps) {
+export function LabTestForm({
+  errorMessage,
+  initialValue,
+  loading = false,
+  mode,
+  onCancel,
+  onSubmit,
+}: LabTestFormProps) {
   const [formError, setFormError] = useState<string | undefined>(errorMessage);
   const defaultValues = useMemo<LabTestFormValues>(
     () => ({
@@ -83,7 +90,9 @@ export function LabTestForm({ errorMessage, initialValue, loading = false, mode,
       active: values.active,
     };
     const schema = mode === 'create' ? createLabTestSchema : updateLabTestSchema;
-    const parsed = schema.safeParse(mode === 'create' ? payload : { ...payload, expectedVersion: initialValue?.version });
+    const parsed = schema.safeParse(
+      mode === 'create' ? payload : { ...payload, expectedVersion: initialValue?.version }
+    );
 
     if (!parsed.success) {
       setFormError(parsed.error.issues[0]?.message ?? 'Please correct the highlighted fields.');
@@ -98,7 +107,10 @@ export function LabTestForm({ errorMessage, initialValue, loading = false, mode,
     <Card shadow>
       <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
         {formError && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <div
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            role="alert"
+          >
             {formError}
           </div>
         )}
@@ -143,16 +155,28 @@ export function LabTestForm({ errorMessage, initialValue, loading = false, mode,
               setValueAs: (value) => (value === '' ? undefined : Number(value)),
             })}
           />
-          <Input label="Department ID" placeholder="Optional department UUID" {...register('departmentId')} />
+          <Input
+            label="Department ID"
+            placeholder="Optional department UUID"
+            {...register('departmentId')}
+          />
         </div>
         <Textarea label="Description" rows={3} resize="vertical" {...register('description')} />
         <Textarea label="Preparation" rows={3} resize="vertical" {...register('preparation')} />
-        <Checkbox label="Active" description="Inactive tests cannot be selected for new orders." {...register('active')} />
+        <Checkbox
+          label="Active"
+          description="Inactive tests cannot be selected for new orders."
+          {...register('active')}
+        />
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onCancel} disabled={loading}>
             Cancel
           </Button>
-          <Button type="submit" loading={loading} disabled={mode === 'edit' && !isDirty && !loading}>
+          <Button
+            type="submit"
+            loading={loading}
+            disabled={mode === 'edit' && !isDirty && !loading}
+          >
             {mode === 'create' ? 'Create Lab Test' : 'Save Changes'}
           </Button>
         </div>

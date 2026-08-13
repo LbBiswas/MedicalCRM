@@ -5,7 +5,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import type { Doctor } from '../../types';
 import type { DepartmentDto, DoctorDto, SpecializationDto } from '../../types/api';
-import { createDoctor, updateDoctor, searchDepartments, searchSpecializations } from '../../services/api';
+import {
+  createDoctor,
+  updateDoctor,
+  searchDepartments,
+  searchSpecializations,
+} from '../../services/api';
 import { getCurrentHospitalId } from '../../utils/hospitalManager';
 
 interface DoctorFormData {
@@ -15,7 +20,7 @@ interface DoctorFormData {
   phone: string;
   specializations: string[];
   licenseNumber: string;
-  department: string; 
+  department: string;
   experience: number;
   consultationCharge: number;
   hospitalId: string;
@@ -51,6 +56,8 @@ type DoctorPayload = {
   active: boolean;
 };
 
+type DoctorUpdatePayload = Omit<DoctorPayload, 'hospitalId'>;
+
 type ApiErrorLike = {
   readonly response?: {
     readonly data?: {
@@ -67,12 +74,26 @@ interface DoctorFormProps {
   onCancel: () => void;
 }
 
-const getSpecializationLabel = (specialization: Pick<SpecializationDto, 'speciality' | 'name' | 'nameSpecialization' | 'nameSpecilization'>): string =>
-  specialization.speciality || specialization.name || specialization.nameSpecialization || specialization.nameSpecilization || 'Unnamed Specialization';
+const getSpecializationLabel = (
+  specialization: Pick<
+    SpecializationDto,
+    'speciality' | 'name' | 'nameSpecialization' | 'nameSpecilization'
+  >
+): string =>
+  specialization.speciality ||
+  specialization.name ||
+  specialization.nameSpecialization ||
+  specialization.nameSpecilization ||
+  'Unnamed Specialization';
 
 const getErrorMessage = (error: unknown, fallback: string): string => {
   const apiError = error as ApiErrorLike;
-  return apiError.response?.data?.message ?? apiError.response?.data?.error ?? apiError.message ?? fallback;
+  return (
+    apiError.response?.data?.message ??
+    apiError.response?.data?.error ??
+    apiError.message ??
+    fallback
+  );
 };
 
 export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps) {
@@ -85,29 +106,37 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   const doctorDepartmentId =
     typeof doctor?.department === 'object'
       ? doctor.department.id
-      : doctor?.departmentId || doctor?.departmentDTO?.id || (typeof doctor?.department === 'string' ? doctor.department : '');
+      : doctor?.departmentId ||
+        doctor?.departmentDTO?.id ||
+        (typeof doctor?.department === 'string' ? doctor.department : '');
   const doctorExperience = doctor?.experienceYears ?? doctor?.experience ?? 0;
 
-  const [degrees, setDegrees] = useState<{
-    degreeName: string;
-    institute: string;
-    yearOfPassing: number;
-    licenseCode: string;
-  }[]>([{
-    degreeName: '',
-    institute: '',
-    yearOfPassing: new Date().getFullYear(),
-    licenseCode: ''
-  }]);
+  const [degrees, setDegrees] = useState<
+    {
+      degreeName: string;
+      institute: string;
+      yearOfPassing: number;
+      licenseCode: string;
+    }[]
+  >([
+    {
+      degreeName: '',
+      institute: '',
+      yearOfPassing: new Date().getFullYear(),
+      licenseCode: '',
+    },
+  ]);
 
   useEffect(() => {
     if (doctor?.degrees?.length) {
-      setDegrees(doctor.degrees.map(degree => ({
-        degreeName: degree.degreeName,
-        institute: degree.institute,
-        yearOfPassing: degree.yearOfPassing,
-        licenseCode: degree.licenseCode
-      })));
+      setDegrees(
+        doctor.degrees.map((degree) => ({
+          degreeName: degree.degreeName,
+          institute: degree.institute,
+          yearOfPassing: degree.yearOfPassing,
+          licenseCode: degree.licenseCode,
+        }))
+      );
     }
   }, [doctor]);
 
@@ -126,7 +155,7 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     };
 
     window.addEventListener('hospitalChange', handleHospitalChange as EventListener);
-    
+
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
     };
@@ -136,20 +165,20 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     data: departmentData,
     isLoading: departmentLoading,
     isError: departmentError,
-    refetch: refetchDepartments
+    refetch: refetchDepartments,
   } = useQuery({
     queryKey: ['departments', 'mdm', 'doctor-form', hospitalCode],
-    queryFn: () => searchDepartments({
-      status: 'ACTIVE',
-      page: 0,
-      size: 100,
-      sortBy: 'name',
-      sortDirection: 'asc'
-    }),
+    queryFn: () =>
+      searchDepartments({
+        status: 'ACTIVE',
+        page: 0,
+        size: 100,
+        sortBy: 'name',
+        sortDirection: 'asc',
+      }),
     staleTime: 1000 * 60,
     enabled: !!hospitalCode,
   });
-
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -174,32 +203,36 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     watch,
     setValue,
     reset,
-    formState: { errors, isValid }
+    formState: { errors, isValid },
   } = useForm<DoctorFormData>({
     defaultValues: {
       firstName: doctor?.firstName || '',
       lastName: doctor?.lastName || '',
       email: doctor?.email || '',
       phone: doctor?.phone || '',
-      specializations: doctor?.specializations?.map(spec => spec.id) || [],
+      specializations: doctor?.specializations?.map((spec) => spec.id) || [],
       licenseNumber: doctor?.degrees?.[0]?.licenseCode || '',
       department: doctorDepartmentId,
       experience: doctorExperience,
       consultationCharge: doctor?.consultationCharge || 0,
       hospitalId: hospitalCode,
-      degrees: doctor?.degrees?.length ? doctor.degrees.map(degree => ({
-        degreeName: degree.degreeName,
-        institute: degree.institute,
-        yearOfPassing: degree.yearOfPassing,
-        licenseCode: degree.licenseCode
-      })) : [{
-        degreeName: '',
-        institute: '',
-        yearOfPassing: new Date().getFullYear(),
-        licenseCode: ''
-      }],
+      degrees: doctor?.degrees?.length
+        ? doctor.degrees.map((degree) => ({
+            degreeName: degree.degreeName,
+            institute: degree.institute,
+            yearOfPassing: degree.yearOfPassing,
+            licenseCode: degree.licenseCode,
+          }))
+        : [
+            {
+              degreeName: '',
+              institute: '',
+              yearOfPassing: new Date().getFullYear(),
+              licenseCode: '',
+            },
+          ],
     },
-    mode: 'onChange'
+    mode: 'onChange',
   });
 
   const selectedDepartmentId = watch('department');
@@ -207,7 +240,9 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
 
   const activeDepartments = useMemo(() => departmentData?.content ?? [], [departmentData?.content]);
   const currentDoctorDepartment =
-    doctorDepartmentId && doctor?.departmentDTO && !activeDepartments.some((department) => department.id === doctorDepartmentId)
+    doctorDepartmentId &&
+    doctor?.departmentDTO &&
+    !activeDepartments.some((department) => department.id === doctorDepartmentId)
       ? ({
           id: doctor.departmentDTO.id,
           hospitalId: doctor.hospitalId ?? hospitalCode,
@@ -218,121 +253,140 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
           phone: null,
           headDoctorId: null,
           active: doctor.departmentDTO.active,
-          status: doctor.departmentDTO.active ? 'ACTIVE' : 'INACTIVE'
+          status: doctor.departmentDTO.active ? 'ACTIVE' : 'INACTIVE',
         } satisfies DepartmentDto)
       : null;
   const departments = useMemo(() => {
     if (!currentDoctorDepartment) return activeDepartments;
-    return [currentDoctorDepartment, ...activeDepartments.filter((department) => department.id !== currentDoctorDepartment.id)];
+    return [
+      currentDoctorDepartment,
+      ...activeDepartments.filter((department) => department.id !== currentDoctorDepartment.id),
+    ];
   }, [activeDepartments, currentDoctorDepartment]);
 
   const {
     data: specializationData,
     isLoading: specializationLoading,
     isError: specializationError,
-    refetch: refetchSpecializations
+    refetch: refetchSpecializations,
   } = useQuery({
     queryKey: ['specializations', 'mdm', 'doctor-form', selectedDepartmentId],
-    queryFn: () => searchSpecializations({
-      departmentId: selectedDepartmentId,
-      status: 'ACTIVE',
-      page: 0,
-      size: 100,
-      sortBy: 'name',
-      sortDirection: 'asc'
-    }),
+    queryFn: () =>
+      searchSpecializations({
+        departmentId: selectedDepartmentId,
+        status: 'ACTIVE',
+        page: 0,
+        size: 100,
+        sortBy: 'name',
+        sortDirection: 'asc',
+      }),
     staleTime: 1000 * 60,
     enabled: !!selectedDepartmentId,
   });
 
-  const activeSpecializations = useMemo<SpecializationOption[]>(() => specializationData?.content ?? [], [specializationData?.content]);
+  const activeSpecializations = useMemo<SpecializationOption[]>(
+    () => specializationData?.content ?? [],
+    [specializationData?.content]
+  );
   const currentDoctorSpecializations = useMemo<SpecializationOption[]>(() => {
     if (!doctor?.specializations?.length) return [];
     return doctor.specializations
-      .filter((specialization) => !activeSpecializations.some((activeSpecialization) => activeSpecialization.id === specialization.id))
+      .filter(
+        (specialization) =>
+          !activeSpecializations.some(
+            (activeSpecialization) => activeSpecialization.id === specialization.id
+          )
+      )
       .map((specialization) => ({
         ...specialization,
         hospitalId: doctor.hospitalId ?? hospitalCode,
         departmentId: doctorDepartmentId,
         speciality: getSpecializationLabel(specialization),
       }));
-  }, [activeSpecializations, doctor?.hospitalId, doctor?.specializations, doctorDepartmentId, hospitalCode]);
+  }, [
+    activeSpecializations,
+    doctor?.hospitalId,
+    doctor?.specializations,
+    doctorDepartmentId,
+    hospitalCode,
+  ]);
   const specializations = useMemo(
     () => [...currentDoctorSpecializations, ...activeSpecializations],
     [activeSpecializations, currentDoctorSpecializations]
   );
 
   useEffect(() => {
-    register('specializations', { 
+    register('specializations', {
       required: 'Please select at least one specialization',
-      validate: (value) => value && value.length > 0 ? true : 'Please select at least one specialization'
+      validate: (value) =>
+        value && value.length > 0 ? true : 'Please select at least one specialization',
     });
   }, [register]);
 
   useEffect(() => {
     if (doctor) {
-      
       const formData = {
         firstName: doctor.firstName || '',
         lastName: doctor.lastName || '',
         email: doctor.email || '',
         phone: doctor.phone || '',
-        specializations: doctor.specializations?.map(spec => spec.id) || [],
+        specializations: doctor.specializations?.map((spec) => spec.id) || [],
         licenseNumber: doctor.degrees?.[0]?.licenseCode || '',
         department: doctorDepartmentId,
         experience: doctorExperience,
         consultationCharge: doctor.consultationCharge || 0,
         hospitalId: hospitalCode,
-        degrees: doctor.degrees?.length ? doctor.degrees.map(degree => ({
-          degreeName: degree.degreeName,
-          institute: degree.institute,
-          yearOfPassing: degree.yearOfPassing,
-          licenseCode: degree.licenseCode
-        })) : [{
-          degreeName: '',
-          institute: '',
-          yearOfPassing: new Date().getFullYear(),
-          licenseCode: ''
-        }]
+        degrees: doctor.degrees?.length
+          ? doctor.degrees.map((degree) => ({
+              degreeName: degree.degreeName,
+              institute: degree.institute,
+              yearOfPassing: degree.yearOfPassing,
+              licenseCode: degree.licenseCode,
+            }))
+          : [
+              {
+                degreeName: '',
+                institute: '',
+                yearOfPassing: new Date().getFullYear(),
+                licenseCode: '',
+              },
+            ],
       };
-      
+
       reset(formData);
     }
   }, [doctor, reset, hospitalCode, doctorDepartmentId, doctorExperience]);
 
   const createDoctorMutation = useMutation({
     mutationFn: (data: DoctorPayload) => createDoctor(data),
-    onSuccess: (response) => {
-      
-    
-      toast.success(response?.message || 'Doctor registered successfully!');
+    onSuccess: () => {
+      toast.success('Doctor registered successfully!');
 
       queryClient.invalidateQueries({ queryKey: ['doctors'] });
-      
+
       setTimeout(() => {
-        onSave(response);
-      }, 1500); 
+        onSave({});
+      }, 1500);
     },
-    onError: (error: unknown) => toast.error(getErrorMessage(error, 'Failed to register doctor. Please try again.')),
+    onError: (error: unknown) =>
+      toast.error(getErrorMessage(error, 'Failed to register doctor. Please try again.')),
   });
 
   // Update doctor mutation
   const updateDoctorMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: DoctorPayload }) => updateDoctor(id, data),
-    onSuccess: (response) => {
-      
-    
-      toast.success(response?.message || 'Doctor updated successfully!');
+    mutationFn: ({ id, data }: { id: string; data: DoctorUpdatePayload }) => updateDoctor(id, data),
+    onSuccess: () => {
+      toast.success('Doctor updated successfully!');
 
-     
       queryClient.invalidateQueries({ queryKey: ['doctors'] });
       queryClient.invalidateQueries({ queryKey: ['doctor', doctor?.id] });
 
       setTimeout(() => {
-        onSave(response);
+        onSave({});
       }, 1500);
     },
-    onError: (error: unknown) => toast.error(getErrorMessage(error, 'Failed to update doctor. Please try again.')),
+    onError: (error: unknown) =>
+      toast.error(getErrorMessage(error, 'Failed to update doctor. Please try again.')),
   });
 
   const previousDepartmentRef = useRef(selectedDepartmentId);
@@ -350,9 +404,8 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       toast.error('No hospital selected. Please select a hospital first.');
       return;
     }
-    
-    const payload: DoctorPayload = {
-      hospitalId: hospitalCode,
+
+    const payload: DoctorUpdatePayload = {
       departmentId: data.department,
       firstName: data.firstName,
       lastName: data.lastName,
@@ -360,52 +413,53 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       phone: data.phone,
       experienceYears: Number(data.experience) || 0,
       consultationCharge: Number(data.consultationCharge) || 0,
-      specializationIds: Array.isArray(data.specializations) ? data.specializations : [data.specializations].filter(Boolean),
+      specializationIds: Array.isArray(data.specializations)
+        ? data.specializations
+        : [data.specializations].filter(Boolean),
       active: true,
-      degrees: data.degrees.filter(degree => 
-        degree.degreeName.trim() !== '' || 
-        degree.institute.trim() !== '' || 
-        degree.licenseCode.trim() !== ''
-      )
+      degrees: data.degrees.filter(
+        (degree) =>
+          degree.degreeName.trim() !== '' ||
+          degree.institute.trim() !== '' ||
+          degree.licenseCode.trim() !== ''
+      ),
     };
-    
- 
+
     if (doctor?.id) {
-  
       updateDoctorMutation.mutate({ id: doctor.id, data: payload });
     } else {
-     
-      createDoctorMutation.mutate(payload);
+      createDoctorMutation.mutate({ ...payload, hospitalId: hospitalCode });
     }
   };
 
   const handleSpecializationChange = (specializationId: string) => {
     const currentSpecializations = watchedSpecializations || [];
     const isSelected = currentSpecializations.includes(specializationId);
-    
+
     if (isSelected) {
-     
-      const updated = currentSpecializations.filter(s => s !== specializationId);
+      const updated = currentSpecializations.filter((s) => s !== specializationId);
       setValue('specializations', updated, { shouldValidate: true });
     } else {
-   
       const updated = [...currentSpecializations, specializationId];
       setValue('specializations', updated, { shouldValidate: true });
     }
   };
 
   const getSpecializationName = (specializationId: string): string => {
-    const specialization = specializations.find(spec => spec.id === specializationId);
+    const specialization = specializations.find((spec) => spec.id === specializationId);
     return specialization ? getSpecializationLabel(specialization) : specializationId;
   };
 
   const addDegreeRow = () => {
-    const newDegrees = [...degrees, {
-      degreeName: '',
-      institute: '',
-      yearOfPassing: new Date().getFullYear(),
-      licenseCode: ''
-    }];
+    const newDegrees = [
+      ...degrees,
+      {
+        degreeName: '',
+        institute: '',
+        yearOfPassing: new Date().getFullYear(),
+        licenseCode: '',
+      },
+    ];
     setDegrees(newDegrees);
     setValue('degrees', newDegrees);
   };
@@ -418,14 +472,16 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     }
   };
 
-  const handleDegreeChange = (index: number, field: keyof typeof degrees[0], value: string | number) => {
+  const handleDegreeChange = (
+    index: number,
+    field: keyof (typeof degrees)[0],
+    value: string | number
+  ) => {
     const newDegrees = [...degrees];
     newDegrees[index] = { ...newDegrees[index], [field]: value };
     setDegrees(newDegrees);
     setValue('degrees', newDegrees);
   };
-
-
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -458,14 +514,12 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
             <h3 className="text-lg font-medium text-gray-900 mb-4">Personal Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  First Name *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
                 <input
                   type="text"
-                  {...register('firstName', { 
+                  {...register('firstName', {
                     required: 'First name is required',
-                    minLength: { value: 2, message: 'First name must be at least 2 characters' }
+                    minLength: { value: 2, message: 'First name must be at least 2 characters' },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -474,14 +528,12 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Last Name *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
                 <input
                   type="text"
-                  {...register('lastName', { 
+                  {...register('lastName', {
                     required: 'Last name is required',
-                    minLength: { value: 2, message: 'Last name must be at least 2 characters' }
+                    minLength: { value: 2, message: 'Last name must be at least 2 characters' },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -490,17 +542,15 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
                 <input
                   type="email"
-                  {...register('email', { 
+                  {...register('email', {
                     required: 'Email is required',
-                    pattern: { 
+                    pattern: {
                       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                      message: 'Invalid email address'
-                    }
+                      message: 'Invalid email address',
+                    },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -509,17 +559,15 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
                 <input
                   type="tel"
-                  {...register('phone', { 
+                  {...register('phone', {
                     required: 'Phone number is required',
-                    pattern: { 
+                    pattern: {
                       value: /^[0-9]{10,15}$/,
-                      message: 'Phone number must be 10-15 digits'
-                    }
+                      message: 'Phone number must be 10-15 digits',
+                    },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -587,16 +635,16 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                         <span className="text-gray-500">Select specializations...</span>
                       )}
                     </div>
-                    <ChevronDown 
+                    <ChevronDown
                       className={`w-4 h-4 text-gray-400 transition-transform ${
                         isSpecializationDropdownOpen ? 'rotate-180' : ''
-                      }`} 
+                      }`}
                     />
                   </div>
 
                   {/* Dropdown Options */}
                   {isSpecializationDropdownOpen && (
-                    <div 
+                    <div
                       className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto"
                       role="listbox"
                       aria-multiselectable="true"
@@ -609,7 +657,11 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                       ) : specializationError ? (
                         <div className="px-3 py-2 text-sm text-red-600">
                           <div>Error loading specializations</div>
-                          <button type="button" className="mt-1 font-medium underline" onClick={() => refetchSpecializations()}>
+                          <button
+                            type="button"
+                            className="mt-1 font-medium underline"
+                            onClick={() => refetchSpecializations()}
+                          >
                             Retry
                           </button>
                         </div>
@@ -634,9 +686,15 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                               tabIndex={-1}
                             />
                             <div className="flex-1">
-                              <span className="text-sm text-gray-900">{getSpecializationLabel(spec)}</span>
+                              <span className="text-sm text-gray-900">
+                                {getSpecializationLabel(spec)}
+                              </span>
                               <div className="text-xs text-gray-500">
-                                {spec.departmentDTO?.name || departments.find((department) => department.id === spec.departmentId)?.name || 'Not Assigned'}
+                                {spec.departmentDTO?.name ||
+                                  departments.find(
+                                    (department) => department.id === spec.departmentId
+                                  )?.name ||
+                                  'Not Assigned'}
                                 {spec.active === false && ' (inactive)'}
                               </div>
                             </div>
@@ -653,16 +711,18 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                   <p className="text-red-500 text-xs mt-1">{errors.specializations.message}</p>
                 )}
                 {watchedSpecializations && watchedSpecializations.length === 0 && (
-                  <p className="text-red-500 text-xs mt-1">Please select at least one specialization</p>
+                  <p className="text-red-500 text-xs mt-1">
+                    Please select at least one specialization
+                  </p>
                 )}
                 {!selectedDepartmentId && (
-                  <p className="text-gray-500 text-xs mt-1">Select a department to load available specializations.</p>
+                  <p className="text-gray-500 text-xs mt-1">
+                    Select a department to load available specializations.
+                  </p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Department *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Department *</label>
                 <select
                   {...register('department', { required: 'Department is required' })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -672,8 +732,13 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                     {departmentLoading ? 'Loading departments...' : 'Select Department'}
                   </option>
                   {departments.map((dept) => (
-                    <option key={dept.id} value={dept.id} disabled={dept.active === false && dept.id !== doctorDepartmentId}>
-                      {dept.name}{dept.active === false ? ' (inactive)' : ''}
+                    <option
+                      key={dept.id}
+                      value={dept.id}
+                      disabled={dept.active === false && dept.id !== doctorDepartmentId}
+                    >
+                      {dept.name}
+                      {dept.active === false ? ' (inactive)' : ''}
                     </option>
                   ))}
                 </select>
@@ -683,7 +748,11 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 {departmentError && (
                   <p className="text-red-500 text-xs mt-1">
                     Failed to load departments.{' '}
-                    <button type="button" className="font-medium underline" onClick={() => refetchDepartments()}>
+                    <button
+                      type="button"
+                      className="font-medium underline"
+                      onClick={() => refetchDepartments()}
+                    >
                       Retry
                     </button>
                   </p>
@@ -701,9 +770,12 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 </label>
                 <input
                   type="text"
-                  {...register('licenseNumber', { 
+                  {...register('licenseNumber', {
                     required: 'License number is required',
-                    minLength: { value: 3, message: 'License number must be at least 3 characters' }
+                    minLength: {
+                      value: 3,
+                      message: 'License number must be at least 3 characters',
+                    },
                   })}
                   placeholder="e.g., MD12345"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -718,10 +790,10 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 </label>
                 <input
                   type="number"
-                  {...register('experience', { 
+                  {...register('experience', {
                     required: 'Experience is required',
                     min: { value: 0, message: 'Experience cannot be negative' },
-                    max: { value: 50, message: 'Experience cannot exceed 50 years' }
+                    max: { value: 50, message: 'Experience cannot exceed 50 years' },
                   })}
                   min="0"
                   max="50"
@@ -733,8 +805,7 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
               </div>
             </div>
           </div>
-{/* {Degree} */}
-
+          {/* {Degree} */}
 
           {/* Consultation Charge */}
           <div>
@@ -746,9 +817,9 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 </label>
                 <input
                   type="number"
-                  {...register('consultationCharge', { 
+                  {...register('consultationCharge', {
                     required: 'Consultation charge is required',
-                    min: { value: 0, message: 'Consultation charge cannot be negative' }
+                    min: { value: 0, message: 'Consultation charge cannot be negative' },
                   })}
                   min="0"
                   step="50"
@@ -776,7 +847,7 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                 <span>Add Degree</span>
               </button>
             </div>
-            
+
             <div className="space-y-4">
               {degrees.map((degree, index) => (
                 <div key={index} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
@@ -792,7 +863,7 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                       </button>
                     )}
                   </div>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1">
@@ -806,7 +877,7 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
                     </div>
-                    
+
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1">
                         Institute *
@@ -819,7 +890,7 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
                     </div>
-                    
+
                     <div className="relative year-picker-container" style={{ zIndex: 60 }}>
                       <label className="block text-xs font-medium text-gray-600 mb-1">
                         Year of Passing *
@@ -834,13 +905,14 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                           placeholder="Select year"
                         />
                         <Calendar className="absolute right-3 top-2 w-4 h-4 text-gray-400 pointer-events-none" />
-                        
+
                         {openYearPicker === index && (
-                          <div 
+                          <div
                             className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-xl max-h-24 overflow-y-auto"
                             style={{
-                              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-                              zIndex: 9999
+                              boxShadow:
+                                '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                              zIndex: 9999,
                             }}
                           >
                             <div className="grid grid-cols-3 gap-1 p-2">
@@ -855,8 +927,8 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                                       setOpenYearPicker(null);
                                     }}
                                     className={`px-2 py-1 text-xs rounded hover:bg-blue-100 transition-colors ${
-                                      degree.yearOfPassing === year 
-                                        ? 'bg-blue-500 text-white' 
+                                      degree.yearOfPassing === year
+                                        ? 'bg-blue-500 text-white'
                                         : 'text-gray-700'
                                     }`}
                                   >
@@ -869,7 +941,7 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
                         )}
                       </div>
                     </div>
-                    
+
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1">
                         License Code *
@@ -900,19 +972,27 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
             </button>
             <button
               type="submit"
-              disabled={(createDoctorMutation.isPending || updateDoctorMutation.isPending) || !isValid || !watchedSpecializations?.length}
+              disabled={
+                createDoctorMutation.isPending ||
+                updateDoctorMutation.isPending ||
+                !isValid ||
+                !watchedSpecializations?.length
+              }
               className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center space-x-2 transition-colors disabled:opacity-50"
             >
-              {(createDoctorMutation.isPending || updateDoctorMutation.isPending) ? (
+              {createDoctorMutation.isPending || updateDoctorMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <Save className="w-4 h-4" />
               )}
               <span>
-                {(createDoctorMutation.isPending || updateDoctorMutation.isPending)
-                  ? (doctor ? 'Updating...' : 'Creating...') 
-                  : (doctor ? 'Update Doctor' : 'Add Doctor')
-                }
+                {createDoctorMutation.isPending || updateDoctorMutation.isPending
+                  ? doctor
+                    ? 'Updating...'
+                    : 'Creating...'
+                  : doctor
+                    ? 'Update Doctor'
+                    : 'Add Doctor'}
               </span>
             </button>
           </div>

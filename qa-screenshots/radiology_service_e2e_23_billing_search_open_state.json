@@ -1,0 +1,124 @@
+{
+  "buttons": [
+    {
+      "disabled": false,
+      "i": 0,
+      "text": "Logout"
+    },
+    {
+      "disabled": false,
+      "i": 1,
+      "text": "Search Billing Service"
+    },
+    {
+      "disabled": false,
+      "i": 2,
+      "text": "Save Billing Configuration"
+    },
+    {
+      "disabled": false,
+      "i": 3,
+      "text": "Cancel"
+    },
+    {
+      "disabled": false,
+      "i": 5,
+      "text": "Search"
+    },
+    {
+      "disabled": false,
+      "i": 6,
+      "text": "Reset"
+    },
+    {
+      "disabled": false,
+      "i": 7,
+      "text": "Select AnimeshTest Billing 870382 (BILL-ANIMESH-870382, ₹1,500.00)"
+    },
+    {
+      "disabled": false,
+      "i": 8,
+      "text": "Select QA Charge Sheet Validation Service (QA-CHARGE-001, ₹250.00)"
+    },
+    {
+      "disabled": false,
+      "i": 9,
+      "text": "Select Radiology Service Billing QA Fixture (RAD-QA-FIXTURE, ₹2,500.00)"
+    }
+  ],
+  "inputs": [
+    {
+      "disabled": false,
+      "i": 0,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": null,
+      "value": "Not configured"
+    },
+    {
+      "disabled": false,
+      "i": 1,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": null,
+      "value": "INR"
+    },
+    {
+      "disabled": false,
+      "i": 2,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "date",
+      "value": "2026-08-13"
+    },
+    {
+      "disabled": false,
+      "i": 3,
+      "placeholder": null,
+      "tag": "INPUT",
+      "type": "date",
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "i": 4,
+      "placeholder": null,
+      "tag": "SELECT",
+      "type": null,
+      "value": "ACTIVE"
+    },
+    {
+      "disabled": false,
+      "i": 5,
+      "placeholder": "Service name or code",
+      "tag": "INPUT",
+      "type": null,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "i": 6,
+      "placeholder": "Optional",
+      "tag": "INPUT",
+      "type": null,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "i": 7,
+      "placeholder": null,
+      "tag": "SELECT",
+      "type": null,
+      "value": "serviceName"
+    },
+    {
+      "disabled": false,
+      "i": 8,
+      "placeholder": null,
+      "tag": "SELECT",
+      "type": null,
+      "value": "asc"
+    }
+  ],
+  "text": "Hospital Management System\n\nEnterprise clinical operations\n\nDevelopment Admin\nLogout\nHospital App\n\nHospital Management\n\nDashboard\nPatients\nDoctors\nAppointments\nMedical Records\nPrescriptions\nBilling\nLab Tests\nLab Orders\nRadiology\nDepartments\nDoctor Specializations\nAbout Us\nDashboard\n/\nRadiology\n/\nServices\n/\nRSV2026000006\nRadiology / Services / RSV2026000006\nAnimeshTest\n\nRSV2026000006\n\nEdit Service\nClinical Profile\nCATEGORY\nRadiology QA Fixture Category\nSHORT NAME\nAnimeshTest\nSTATUS\nACTIVE\nDEFAULT PRIORITY\nROUTINE\nESTIMATED DURATION\n30 minutes\nTURNAROUND TIME\n60 minutes\nGENDER RESTRICTION\nAny\nAGE RANGE\nAny\nDISPLAY ORDER\nNot specified\nBilling Configuration\n\nMap this Radiology Service to one approved Billing Service Version. Prices remain owned by Billing.\n\nBilling Service Version\n\nNo billing service version selected\n\nSearch Billing Service\n\nOnly approved active Billing Service Versions are selectable.\n\nService Charge\nCurrency\nEffective From\nEffective To\nMapping Status\nACTIVE\nINACTIVE\nVersion creation and approval remain Billing-owned. Select the exact approved Billing Service Version instead of entering a manual price.\nSave Billing Configuration\nCancel\nSelect Approved Billing Service Version\n\nSearch approved active billing service versions for this charge item.\n\nSearch\nCategory\nSort By\nService Name\nService Code\nCategory\nPrice\nEffective From\nDirection\nAscending\nDescending\nSearch\nReset\nSERVICE\tCATEGORY\tPRICE\tUNIT\tVERSION\tEFFECTIVE FROM\t\n\n\nAnimeshTest Billing 870382\n\nBILL-ANIMESH-870382\n\n\tRADIOLOGY\t₹1,500.00\tEACH\tv1\t2026-08-13\tSelect AnimeshTest Billing 870382 (BILL-ANIMESH-870382, ₹1,500.00)\n\n\nQA Charge Sheet Validation Service\n\nQA-CHARGE-001\n\n\tOTHER\t₹250.00\tEach\tv1\t2026-01-01\tSelect QA Charge Sheet Validation Service (QA-CHARGE-001, ₹250.00)\n\n\nRadiology Service Billing QA Fixture\n\nRAD-QA-FIXTURE\n\n\tRADIOLOGY\t₹2,500.00\tEACH\tv1\t2026-01-01\tSelect Radiology Service Billing QA Fixture (RAD-QA-FIXTURE, ₹2,500.00)\nREQUIREMENTS\nContrast: Not required\nFasting: Not required\nConsent: Not required\nINSTRUCTIONS\n\nNo preparation instructions recorded.\n\nDESCRIPTION\n\nE2E QA radiology service for billing mapping certification."
+}

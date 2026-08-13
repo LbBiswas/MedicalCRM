@@ -12,6 +12,7 @@ describe("Sprint 5B laboratory protected endpoint security", () => {
 
   it.each([
     ["GET", `/hms/api/patients/${id}/lab-results`],
+    ["GET", "/hms/api/lab-orders/number/LAB2026000001"],
     ["GET", `/hms/api/lab-results/${id}`],
     ["POST", `/hms/api/lab-order-items/${id}/results`],
     ["PUT", `/hms/api/lab-results/${id}`],

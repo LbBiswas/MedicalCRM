@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { PrescriptionListItemDto } from '../../types/api';
 import { formatPrescriptionDate } from '../../utils/prescriptionUtils';
+import PrescriptionReferenceDisplay from './PrescriptionReferenceDisplay';
 import PrescriptionStatusBadge from './PrescriptionStatusBadge';
 
 interface PrescriptionTableProps {
@@ -50,10 +51,10 @@ export default function PrescriptionTable({ prescriptions, canRead }: Prescripti
                 <div className="text-xs text-gray-500">Version {prescription.version}</div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
-                <div className="font-mono text-sm text-gray-900">{prescription.patientId}</div>
+                <PrescriptionReferenceDisplay id={prescription.patientId} kind="patient" />
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
-                <div className="font-mono text-sm text-gray-900">{prescription.doctorId}</div>
+                <PrescriptionReferenceDisplay id={prescription.doctorId} kind="doctor" />
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
                 <PrescriptionStatusBadge status={prescription.status} />

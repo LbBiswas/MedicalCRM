@@ -131,7 +131,9 @@ export function mapLabResult(record: LabResult): LabResultResponseDto {
   };
 }
 
-export function mapPatientLabHistory(record: PatientLabHistoryRecord): PatientLabHistoryResponseDto {
+export function mapPatientLabHistory(
+  record: PatientLabHistoryRecord
+): PatientLabHistoryResponseDto {
   return {
     resultId: record.id,
     labOrderId: record.labOrderItem.labOrder.id,

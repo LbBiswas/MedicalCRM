@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import type { TransactionClient } from "../../database/transaction";
 import { runInTransaction } from "../../database/transaction";
+import { BusinessIdentifierResolver } from "../../shared/business-identifier";
 import { BusinessRuleError, ConflictError, NotFoundError } from "../../shared/errors/app-error";
 import { NUMBER_SEQUENCE_ENTITIES } from "../../shared/number-generator/number-generator.constants";
 import { NumberGeneratorService } from "../../shared/number-generator/number-generator.service";
@@ -9,6 +10,10 @@ import { DoctorsRepository } from "../doctors/doctors.repository";
 import { PrismaEncounterRepository } from "../medical-records/medical-records.repository";
 import type { EncounterRepository } from "../medical-records/medical-records.repository.interface";
 import { PatientsRepository } from "../patients/patients.repository";
+import {
+  laboratoryChargeAutomationService,
+  type LaboratoryChargeAutomationService
+} from "./laboratory-charge.service";
 import {
   LAB_ORDER_CANCELLABLE_STATUSES,
   LAB_ORDER_ITEM_STATUS,
@@ -68,21 +73,35 @@ export class LaboratoryService {
   public constructor(
     private readonly repositoryFactory: RepositoryFactory = (client?: TransactionClient) =>
       new PrismaLaboratoryRepository(client),
-    private readonly numberGenerator: Pick<NumberGeneratorService, "generate"> = new NumberGeneratorService(),
+    private readonly numberGenerator: Pick<
+      NumberGeneratorService,
+      "generate"
+    > = new NumberGeneratorService(),
     private readonly references: LaboratoryReferenceRepositories = {
       departments: new DepartmentsRepository(),
       patients: new PatientsRepository(),
       doctors: new DoctorsRepository(),
       encounters: new PrismaEncounterRepository()
     },
-    private readonly transactionRunner: TransactionRunner = runInTransaction
+    private readonly transactionRunner: TransactionRunner = runInTransaction,
+    private readonly laboratoryChargeAutomation: Pick<
+      LaboratoryChargeAutomationService,
+      "provisionForSampleReceivedItem"
+    > = laboratoryChargeAutomationService,
+    private readonly identifierResolver: Pick<
+      BusinessIdentifierResolver,
+      "resolvePatientId"
+    > = new BusinessIdentifierResolver()
   ) {}
 
   public async searchLabTests(
     context: LaboratoryServiceContext,
     input: Omit<LabTestSearchFilters, "hospitalId">
   ): Promise<PaginatedResponseDto<LabTestResponseDto>> {
-    const result = await this.repositoryFactory().searchLabTests({ ...input, hospitalId: context.hospitalId });
+    const result = await this.repositoryFactory().searchLabTests({
+      ...input,
+      hospitalId: context.hospitalId
+    });
     return mapPaginated({ ...result, page: input.page, size: input.size }, mapLabTest);
   }
 
@@ -130,7 +149,10 @@ export class LaboratoryService {
     const existing = await this.repositoryFactory().findLabTestById(context.hospitalId, id);
     if (!existing) throw new NotFoundError("Lab test not found");
     this.ensureExpectedVersion(existing.version, input.expectedVersion);
-    await this.ensureDepartmentBelongsToHospital(context.hospitalId, input.departmentId ?? undefined);
+    await this.ensureDepartmentBelongsToHospital(
+      context.hospitalId,
+      input.departmentId ?? undefined
+    );
     if (input.testCode && input.testCode !== existing.testCode) {
       await this.ensureUniqueLabTestCode(context.hospitalId, input.testCode, id);
     }
@@ -159,10 +181,15 @@ export class LaboratoryService {
     if (existing.active) throw new BusinessRuleError("Lab test is already active");
 
     try {
-      const labTest = await this.repositoryFactory().updateLabTest(context.hospitalId, id, expectedVersion, {
-        active: true,
-        updater: { connect: { id: context.actorUserId } }
-      });
+      const labTest = await this.repositoryFactory().updateLabTest(
+        context.hospitalId,
+        id,
+        expectedVersion,
+        {
+          active: true,
+          updater: { connect: { id: context.actorUserId } }
+        }
+      );
       return mapLabTest(labTest);
     } catch (error) {
       this.mapPersistenceError(error);
@@ -180,10 +207,15 @@ export class LaboratoryService {
     if (!existing.active) throw new BusinessRuleError("Lab test is already inactive");
 
     try {
-      const labTest = await this.repositoryFactory().updateLabTest(context.hospitalId, id, expectedVersion, {
-        active: false,
-        updater: { connect: { id: context.actorUserId } }
-      });
+      const labTest = await this.repositoryFactory().updateLabTest(
+        context.hospitalId,
+        id,
+        expectedVersion,
+        {
+          active: false,
+          updater: { connect: { id: context.actorUserId } }
+        }
+      );
       return mapLabTest(labTest);
     } catch (error) {
       this.mapPersistenceError(error);
@@ -194,7 +226,10 @@ export class LaboratoryService {
     context: LaboratoryServiceContext,
     input: Omit<LabOrderSearchFilters, "hospitalId">
   ): Promise<PaginatedResponseDto<LabOrderResponseDto>> {
-    const result = await this.repositoryFactory().searchLabOrders({ ...input, hospitalId: context.hospitalId });
+    const result = await this.repositoryFactory().searchLabOrders({
+      ...input,
+      hospitalId: context.hospitalId
+    });
     return mapPaginated({ ...result, page: input.page, size: input.size }, mapLabOrder);
   }
 
@@ -203,6 +238,18 @@ export class LaboratoryService {
     id: string
   ): Promise<LabOrderResponseDto> {
     const labOrder = await this.repositoryFactory().findLabOrderById(context.hospitalId, id);
+    if (!labOrder) throw new NotFoundError("Lab order not found");
+    return mapLabOrder(labOrder);
+  }
+
+  public async getLabOrderByNumber(
+    context: LaboratoryServiceContext,
+    orderNumber: string
+  ): Promise<LabOrderResponseDto> {
+    const labOrder = await this.repositoryFactory().findLabOrderByNumber(
+      context.hospitalId,
+      orderNumber
+    );
     if (!labOrder) throw new NotFoundError("Lab order not found");
     return mapLabOrder(labOrder);
   }
@@ -270,7 +317,11 @@ export class LaboratoryService {
   ): Promise<LabOrderResponseDto> {
     const existing = await this.repositoryFactory().findLabOrderById(context.hospitalId, id);
     if (!existing) throw new NotFoundError("Lab order not found");
-    this.ensureExpectedVersion(existing.version, input.expectedVersion, "Lab order version conflict");
+    this.ensureExpectedVersion(
+      existing.version,
+      input.expectedVersion,
+      "Lab order version conflict"
+    );
     this.assertLabOrderStatusTransition(existing.status, input.status);
 
     try {
@@ -293,7 +344,11 @@ export class LaboratoryService {
   ): Promise<LabOrderResponseDto> {
     const existing = await this.repositoryFactory().findLabOrderById(context.hospitalId, id);
     if (!existing) throw new NotFoundError("Lab order not found");
-    this.ensureExpectedVersion(existing.version, input.expectedVersion, "Lab order version conflict");
+    this.ensureExpectedVersion(
+      existing.version,
+      input.expectedVersion,
+      "Lab order version conflict"
+    );
     if (existing.status === LAB_ORDER_STATUS.CANCELLED) {
       throw new ConflictError("Lab order is already cancelled");
     }
@@ -352,14 +407,18 @@ export class LaboratoryService {
     input: EnterLabResultDto
   ): Promise<LabResultResponseDto> {
     this.validateResultContent(input);
-    const item = await this.repositoryFactory().findLabOrderItemById(context.hospitalId, labOrderItemId);
+    const item = await this.repositoryFactory().findLabOrderItemById(
+      context.hospitalId,
+      labOrderItemId
+    );
     if (!item) throw new NotFoundError("Lab order item not found");
     this.assertResultEntryAllowed(item);
     const existingResult = await this.repositoryFactory().findLabResultByOrderItemId(
       context.hospitalId,
       labOrderItemId
     );
-    if (existingResult) throw new BusinessRuleError("Lab result already exists for this order item");
+    if (existingResult)
+      throw new BusinessRuleError("Lab result already exists for this order item");
 
     try {
       const result = await this.transactionRunner(async (client) => {
@@ -395,7 +454,11 @@ export class LaboratoryService {
     this.validateResultContent(input);
     const existing = await this.repositoryFactory().findLabResultById(context.hospitalId, id);
     if (!existing) throw new NotFoundError("Lab result not found");
-    this.ensureExpectedVersion(existing.version, input.expectedVersion, "Lab result version conflict");
+    this.ensureExpectedVersion(
+      existing.version,
+      input.expectedVersion,
+      "Lab result version conflict"
+    );
     this.assertResultUpdateAllowed(existing);
 
     try {
@@ -417,7 +480,11 @@ export class LaboratoryService {
   ): Promise<LabResultResponseDto> {
     const existing = await this.repositoryFactory().findLabResultById(context.hospitalId, id);
     if (!existing) throw new NotFoundError("Lab result not found");
-    this.ensureExpectedVersion(existing.version, input.expectedVersion, "Lab result version conflict");
+    this.ensureExpectedVersion(
+      existing.version,
+      input.expectedVersion,
+      "Lab result version conflict"
+    );
     this.assertResultVerificationAllowed(existing);
 
     try {
@@ -436,9 +503,13 @@ export class LaboratoryService {
     context: LaboratoryServiceContext,
     input: Omit<PatientLabHistoryFilters, "hospitalId">
   ): Promise<PaginatedResponseDto<PatientLabHistoryResponseDto>> {
-    await this.ensurePatientBelongsToHospital(context.hospitalId, input.patientId);
+    const patient = await this.identifierResolver.resolvePatientId(
+      context.hospitalId,
+      input.patientId
+    );
     const result = await this.repositoryFactory().searchPatientLabHistory({
       ...input,
+      patientId: patient.id,
       hospitalId: context.hospitalId
     });
     return mapPaginated({ ...result, page: input.page, size: input.size }, mapPatientLabHistory);
@@ -464,7 +535,10 @@ export class LaboratoryService {
     if (!department) throw new NotFoundError("Department not found");
   }
 
-  private async ensurePatientBelongsToHospital(hospitalId: string, patientId: string): Promise<void> {
+  private async ensurePatientBelongsToHospital(
+    hospitalId: string,
+    patientId: string
+  ): Promise<void> {
     const patient = await this.references.patients.findById(hospitalId, patientId);
     if (!patient) throw new NotFoundError("Patient not found");
   }
@@ -525,7 +599,10 @@ export class LaboratoryService {
     }
 
     if (input.encounterId) {
-      const encounter = await this.references.encounters.findById(context.hospitalId, input.encounterId);
+      const encounter = await this.references.encounters.findById(
+        context.hospitalId,
+        input.encounterId
+      );
       if (!encounter) throw new NotFoundError("Encounter not found");
       if (encounter.patientId !== input.patientId) {
         throw new BusinessRuleError("Encounter does not belong to the selected patient");
@@ -538,13 +615,16 @@ export class LaboratoryService {
     this.validateOrderItems(input.items);
   }
 
-  private validateOrderItems(items: readonly { readonly labTestId: string; readonly lineNumber: number }[]): void {
+  private validateOrderItems(
+    items: readonly { readonly labTestId: string; readonly lineNumber: number }[]
+  ): void {
     if (items.length === 0) throw new BusinessRuleError("At least one lab test is required");
     const testIds = new Set<string>();
     const lineNumbers = new Set<number>();
     items.forEach((item) => {
       if (testIds.has(item.labTestId)) throw new ConflictError("Duplicate lab test in order");
-      if (lineNumbers.has(item.lineNumber)) throw new ConflictError("Duplicate line number in order");
+      if (lineNumbers.has(item.lineNumber))
+        throw new ConflictError("Duplicate line number in order");
       testIds.add(item.labTestId);
       lineNumbers.add(item.lineNumber);
     });
@@ -560,7 +640,8 @@ export class LaboratoryService {
   }
 
   private assertLabOrderStatusTransition(currentStatus: string, nextStatus: string): void {
-    const allowed = LAB_ORDER_STATUS_TRANSITIONS[currentStatus as keyof typeof LAB_ORDER_STATUS_TRANSITIONS];
+    const allowed =
+      LAB_ORDER_STATUS_TRANSITIONS[currentStatus as keyof typeof LAB_ORDER_STATUS_TRANSITIONS];
     if (!(allowed as readonly string[]).includes(nextStatus)) {
       throw new BusinessRuleError("Invalid lab order status transition");
     }
@@ -573,8 +654,15 @@ export class LaboratoryService {
   ): Promise<LabOrderItemResponseDto> {
     const existing = await this.repositoryFactory().findLabOrderItemById(context.hospitalId, id);
     if (!existing) throw new NotFoundError("Lab order item not found");
-    this.ensureExpectedVersion(existing.version, input.expectedVersion, "Lab order item version conflict");
+    this.ensureExpectedVersion(
+      existing.version,
+      input.expectedVersion,
+      "Lab order item version conflict"
+    );
     this.assertLabOrderItemCanTransition(existing, input.status);
+    const shouldProvisionLaboratoryCharge =
+      input.status === LAB_ORDER_ITEM_STATUS.SAMPLE_RECEIVED &&
+      existing.status !== LAB_ORDER_ITEM_STATUS.SAMPLE_RECEIVED;
 
     try {
       const updated = await this.repositoryFactory().updateLabOrderItem(
@@ -582,6 +670,14 @@ export class LaboratoryService {
         input.expectedVersion,
         this.toLabOrderItemStatusUpdateInput(context.actorUserId, input.status)
       );
+      if (shouldProvisionLaboratoryCharge) {
+        await this.laboratoryChargeAutomation.provisionForSampleReceivedItem(context, {
+          ...existing,
+          ...updated,
+          labOrder: existing.labOrder,
+          labTest: existing.labTest
+        });
+      }
       return mapLabOrderItem(updated);
     } catch (error) {
       this.mapPersistenceError(error);
@@ -611,7 +707,9 @@ export class LaboratoryService {
     }
 
     const allowed =
-      LAB_ORDER_ITEM_STATUS_TRANSITIONS[current.status as keyof typeof LAB_ORDER_ITEM_STATUS_TRANSITIONS];
+      LAB_ORDER_ITEM_STATUS_TRANSITIONS[
+        current.status as keyof typeof LAB_ORDER_ITEM_STATUS_TRANSITIONS
+      ];
     if (!(allowed as readonly string[]).includes(nextStatus)) {
       if (nextStatus === LAB_ORDER_ITEM_STATUS.SAMPLE_RECEIVED && !current.sampleCollectedAt) {
         throw new BusinessRuleError("Sample cannot be received before collection");
@@ -638,7 +736,10 @@ export class LaboratoryService {
   private assertResultUpdateAllowed(current: {
     readonly verifiedBy: string | null;
     readonly verifiedAt: Date | null;
-    readonly labOrderItem: { readonly status: string; readonly labOrder: { readonly status: string } };
+    readonly labOrderItem: {
+      readonly status: string;
+      readonly labOrder: { readonly status: string };
+    };
   }): void {
     if (current.verifiedBy || current.verifiedAt) {
       throw new BusinessRuleError("Verified lab results cannot be updated");
@@ -654,7 +755,10 @@ export class LaboratoryService {
   private assertResultVerificationAllowed(current: {
     readonly verifiedBy: string | null;
     readonly verifiedAt: Date | null;
-    readonly labOrderItem: { readonly status: string; readonly labOrder: { readonly status: string } };
+    readonly labOrderItem: {
+      readonly status: string;
+      readonly labOrder: { readonly status: string };
+    };
   }): void {
     if (current.verifiedBy || current.verifiedAt) {
       throw new ConflictError("Lab result is already verified");
@@ -672,9 +776,7 @@ export class LaboratoryService {
 
   private validateResultContent(input: EnterLabResultDto): void {
     const hasText = typeof input.resultText === "string" && input.resultText.trim().length > 0;
-    const hasJson =
-      input.resultJson !== undefined &&
-      Object.keys(input.resultJson).length > 0;
+    const hasJson = input.resultJson !== undefined && Object.keys(input.resultJson).length > 0;
 
     if (!hasText && !hasJson) {
       throw new BusinessRuleError("Lab result content is required");
@@ -737,9 +839,7 @@ export class LaboratoryService {
       completedAt: status === LAB_ORDER_ITEM_STATUS.COMPLETED ? now : undefined,
       cancelledAt: status === LAB_ORDER_ITEM_STATUS.CANCELLED ? now : undefined,
       canceller:
-        status === LAB_ORDER_ITEM_STATUS.CANCELLED
-          ? { connect: { id: actorUserId } }
-          : undefined,
+        status === LAB_ORDER_ITEM_STATUS.CANCELLED ? { connect: { id: actorUserId } } : undefined,
       updater: { connect: { id: actorUserId } }
     };
   }

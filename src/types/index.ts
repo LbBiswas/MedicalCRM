@@ -1,5 +1,13 @@
+export interface PatientDocument {
+  id: string;
+  type: 'aadhar' | 'pan' | 'voter' | 'ration' | 'driving_license' | 'passport';
+  number: string;
+  isVerified: boolean;
+}
+
 export interface Patient {
   id: string;
+  patientId?: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -12,8 +20,15 @@ export interface Patient {
   bloodType: string;
   allergies: string[];
   medicalHistory: string;
+  documents?: PatientDocument[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DoctorAvailability {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
 }
 
 export interface Doctor {
@@ -46,26 +61,34 @@ export interface Doctor {
   createdAt: string;
   updatedAt: string;
   active: boolean;
-  // Legacy fields for backward compatibility
   specialization?: string;
   licenseNumber?: string;
   availability?: DoctorAvailability[];
 }
 
-export interface DoctorAvailability {
-  dayOfWeek: number; // 0-6 (Sunday-Saturday)
-  startTime: string;
-  endTime: string;
-}
-
 export interface Appointment {
   id: string;
+  appointmentNumber?: string;
+  visitNumber?: string;
   patientId: string;
   doctorId: string;
+  departmentId?: string;
   appointmentDate: string;
   appointmentTime: string;
-  status: 'scheduled' | 'completed' | 'cancelled' | 'no-show';
+  status:
+    | 'draft'
+    | 'scheduled'
+    | 'confirmed'
+    | 'checked_in'
+    | 'completed'
+    | 'cancelled'
+    | 'no_show'
+    | 'no-show';
+  visitType?: string;
   reason: string;
+  chiefComplaint?: string;
+  priority?: string | null;
+  referralSource?: string | null;
   notes?: string;
   createdAt: string;
   updatedAt: string;
@@ -100,19 +123,6 @@ export interface Department {
   updatedAt: string;
 }
 
-export interface Staff {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  role: 'nurse' | 'admin' | 'technician' | 'pharmacist';
-  department: string;
-  employeeId: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface Medicine {
   id: string;
   name: string;
@@ -135,48 +145,17 @@ export interface Medicine {
   updatedAt: string;
 }
 
-export interface MedicineBatch {
-  id: string;
-  medicineId: string;
-  batchNumber: string;
-  manufacturingDate: string;
-  expiryDate: string;
-  quantity: number;
-  costPrice: number;
-  sellingPrice: number;
-  sgstRate: number;
-  cgstRate: number;
-  igstRate: number;
-  serviceTaxRate: number;
-  isExpired: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface PatientDocument {
-  id: string;
-  type: 'aadhar' | 'pan' | 'voter' | 'ration' | 'driving_license' | 'passport';
-  number: string;
-  isVerified: boolean;
-}
-
-// Add documents to Patient interface
-export interface Patient {
-  id: string;
-  patientId?: string; // Add patientId field
-  firstName: string;
-  lastName: string;
-  email: string;
+export interface MedicalTest {
   phone: string;
-  dateOfBirth: string;
-  gender: 'male' | 'female' | 'other';
-  address: string;
-  emergencyContact: string;
-  emergencyPhone: string;
-  bloodType: string;
-  allergies: string[];
-  medicalHistory: string;
-  documents?: PatientDocument[]; // Add documents field
+  id: string;
+  name: string;
+  category: 'blood' | 'urine' | 'imaging' | 'cardiac' | 'neurological' | 'other';
+  description: string;
+  price: number;
+  duration: number;
+  preparation: string;
+  department: string;
+  documents: PatientDocument[];
   createdAt: string;
   updatedAt: string;
 }
@@ -211,29 +190,6 @@ export interface NonICUBed {
   patient?: Patient;
 }
 
-export interface MedicalTest {
-  phone: string; // Required field
-  id: string;
-  name: string;
-  category: 'blood' | 'urine' | 'imaging' | 'cardiac' | 'neurological' | 'other';
-  description: string;
-  price: number;
-  duration: number; // in minutes
-  preparation: string;
-  department: string;
-  documents: PatientDocument[]; // Required - at least one document
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface TaxCalculation {
-  sgst: number;
-  cgst: number;
-  igst: number;
-  serviceTax: number;
-  totalTax: number;
-}
-
 export interface TestOrder {
   id: string;
   patientId: string;
@@ -256,8 +212,8 @@ export interface BillItem {
   id: string;
   type: 'consultation' | 'medicine' | 'test' | 'bed' | 'procedure' | 'other';
   description: string;
-  batchId?: string; // For medicines
-  selectedItemId?: string; // For dynamic item selection
+  batchId?: string;
+  selectedItemId?: string;
   quantity: number;
   unitPrice: number;
   sgstRate: number;
@@ -346,3 +302,5 @@ export interface IPDAdmission {
   bed?: ICUBed | NonICUBed;
   entries?: IPDEntry[];
 }
+
+export type { PageMetadata, SelectOption } from './foundation';

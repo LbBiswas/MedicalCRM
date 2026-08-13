@@ -50,4 +50,3 @@ Some frontend files still contain broad response unwrapping and limited `any` us
 The backend README still contains Sprint 2-era wording even though backend modules through Sprint 3B are implemented.
 
 Recommended future work: update backend module summary documentation before final production release.
-

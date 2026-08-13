@@ -71,9 +71,7 @@ export default function Pagination({
             </label>
           )}
 
-          <div className="text-sm text-gray-500">
-            Total: {totalElements.toLocaleString()}
-          </div>
+          <div className="text-sm text-gray-500">Total: {totalElements.toLocaleString()}</div>
         </div>
       </div>
     </nav>

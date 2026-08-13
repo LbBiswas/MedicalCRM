@@ -30,9 +30,11 @@ export default function LabTestCatalogPage() {
   const [filters, setFilters] = useState<SearchLabTestsDto>(initialFilters);
   const [selectedLabTest, setSelectedLabTest] = useState<LabTestResponseDto | null>(null);
   const [pendingStatusChange, setPendingStatusChange] = useState<PendingStatusChange | null>(null);
-  const [toast, setToast] = useState<{ readonly title: string; readonly message?: string; readonly variant: 'success' | 'error' } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{
+    readonly title: string;
+    readonly message?: string;
+    readonly variant: 'success' | 'error';
+  } | null>(null);
 
   const canCreate = hasPermission(user, LABORATORY_PERMISSIONS.LAB_TESTS_CREATE);
   const canUpdate = hasPermission(user, LABORATORY_PERMISSIONS.LAB_TESTS_UPDATE);
@@ -52,7 +54,8 @@ export default function LabTestCatalogPage() {
 
   const handleStatusConfirm = () => {
     if (!pendingStatusChange) return;
-    const mutation = pendingStatusChange.action === 'activate' ? activateMutation : deactivateMutation;
+    const mutation =
+      pendingStatusChange.action === 'activate' ? activateMutation : deactivateMutation;
     mutation.mutate(
       { id: pendingStatusChange.labTest.id, expectedVersion: pendingStatusChange.labTest.version },
       {
@@ -62,7 +65,11 @@ export default function LabTestCatalogPage() {
           setToast({ title: 'Lab test updated', variant: 'success' });
         },
         onError: (error) => {
-          setToast({ title: 'Unable to update lab test', message: getErrorMessage(error, 'Request failed'), variant: 'error' });
+          setToast({
+            title: 'Unable to update lab test',
+            message: getErrorMessage(error, 'Request failed'),
+            variant: 'error',
+          });
         },
       }
     );
@@ -75,10 +82,21 @@ export default function LabTestCatalogPage() {
           <h1 className="text-2xl font-bold text-gray-900">Lab Test Catalog</h1>
           <p className="text-sm text-gray-500">Search and manage laboratory test definitions.</p>
         </div>
-        {canCreate && <Button onClick={() => navigate(LABORATORY_ROUTES.LAB_TEST_CREATE)}>Create Lab Test</Button>}
+        {canCreate && (
+          <Button onClick={() => navigate(LABORATORY_ROUTES.LAB_TEST_CREATE)}>
+            Create Lab Test
+          </Button>
+        )}
       </div>
 
-      {toast && <Toast title={toast.title} message={toast.message} variant={toast.variant} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          title={toast.title}
+          message={toast.message}
+          variant={toast.variant}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       <LabTestFilters
         filters={filters}
@@ -91,7 +109,11 @@ export default function LabTestCatalogPage() {
         <LabTestTable
           labTests={labTests}
           loading={labTestsQuery.isLoading}
-          error={labTestsQuery.error ? getErrorMessage(labTestsQuery.error, 'Unable to load lab tests') : undefined}
+          error={
+            labTestsQuery.error
+              ? getErrorMessage(labTestsQuery.error, 'Unable to load lab tests')
+              : undefined
+          }
           canUpdate={canUpdate}
           mutationLoading={mutationLoading}
           onRetry={() => void labTestsQuery.refetch()}
@@ -113,7 +135,9 @@ export default function LabTestCatalogPage() {
 
       <ConfirmDialog
         open={Boolean(pendingStatusChange)}
-        title={pendingStatusChange?.action === 'activate' ? 'Activate lab test' : 'Deactivate lab test'}
+        title={
+          pendingStatusChange?.action === 'activate' ? 'Activate lab test' : 'Deactivate lab test'
+        }
         description={confirmDescription}
         confirmText={pendingStatusChange?.action === 'activate' ? 'Activate' : 'Deactivate'}
         loading={mutationLoading}

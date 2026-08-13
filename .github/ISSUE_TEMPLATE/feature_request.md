@@ -1,9 +1,9 @@
 ---
 name: Feature request
 about: Propose a new approved feature or enhancement
-title: "[Feature]: "
+title: '[Feature]: '
 labels: feature
-assignees: ""
+assignees: ''
 ---
 
 ## Summary

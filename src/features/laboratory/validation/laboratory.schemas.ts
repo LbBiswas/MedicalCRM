@@ -22,7 +22,12 @@ export const laboratorySortDirectionSchema = z.enum(sortDirectionValues);
 
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(0).default(0),
-  size: z.coerce.number().int().min(1).max(LABORATORY_LIMITS.MAX_PAGE_SIZE).default(LABORATORY_LIMITS.DEFAULT_PAGE_SIZE),
+  size: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(LABORATORY_LIMITS.MAX_PAGE_SIZE)
+    .default(LABORATORY_LIMITS.DEFAULT_PAGE_SIZE),
 });
 
 export const searchLabTestsSchema = paginationSchema
@@ -108,7 +113,11 @@ export const updateLabOrderStatusSchema = z
 
 export const cancelLabOrderSchema = z
   .object({
-    cancellationReason: z.string().trim().min(1).max(LABORATORY_LIMITS.CANCELLATION_REASON_MAX_LENGTH),
+    cancellationReason: z
+      .string()
+      .trim()
+      .min(1)
+      .max(LABORATORY_LIMITS.CANCELLATION_REASON_MAX_LENGTH),
     expectedVersion: z.number().int().min(1),
   })
   .strict();

@@ -1,0 +1,1 @@
+export const ADJUSTMENT_NUMBER_PREFIX = "ADJ";

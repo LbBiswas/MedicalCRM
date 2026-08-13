@@ -296,7 +296,10 @@ describe("Sprint 4B.1 medical record services", () => {
     expect(transaction.spy).toHaveBeenCalledTimes(1);
     const auditInput = firstAuditInput(auditRepository);
     expect(auditInput.action).toBe("medical_records.lock");
-    expect(auditInput.metadata).toMatchObject({ previousStatus: "completed", nextStatus: "locked" });
+    expect(auditInput.metadata).toMatchObject({
+      previousStatus: "completed",
+      nextStatus: "locked"
+    });
   });
 
   it("creates an amendment as a new version without changing the locked parent", async () => {
@@ -372,7 +375,9 @@ describe("Sprint 4B.1 medical record services", () => {
 describe("Sprint 4B.1 encounter service", () => {
   it("rejects encounters that do not belong to the selected patient", async () => {
     const encounterRepository = encounterRepositoryMock({
-      findById: jest.fn().mockResolvedValue(encounter({ patientId: "99999999-9999-4999-8999-999999999999" }))
+      findById: jest
+        .fn()
+        .mockResolvedValue(encounter({ patientId: "99999999-9999-4999-8999-999999999999" }))
     });
     const service = new EncounterService(encounterRepository);
 

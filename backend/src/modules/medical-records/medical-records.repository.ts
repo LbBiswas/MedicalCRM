@@ -27,9 +27,10 @@ export class PrismaEncounterRepository implements EncounterRepository {
       orderBy: { startedAt: "desc" }
     });
     const count = this.client.encounter.count({ where });
-    const [content, totalElements] = "$transaction" in this.client
-      ? await this.client.$transaction([findMany, count])
-      : await Promise.all([findMany, count]);
+    const [content, totalElements] =
+      "$transaction" in this.client
+        ? await this.client.$transaction([findMany, count])
+        : await Promise.all([findMany, count]);
     return { content, totalElements };
   }
 
@@ -71,15 +72,16 @@ export class PrismaMedicalRecordsRepository implements MedicalRecordsRepository 
           : undefined
     };
     const findMany = this.client.medicalRecord.findMany({
-        where,
-        skip: input.skip,
-        take: input.take,
-        orderBy: { recordDate: "desc" }
+      where,
+      skip: input.skip,
+      take: input.take,
+      orderBy: { recordDate: "desc" }
     });
     const count = this.client.medicalRecord.count({ where });
-    const [content, totalElements] = "$transaction" in this.client
-      ? await this.client.$transaction([findMany, count])
-      : await Promise.all([findMany, count]);
+    const [content, totalElements] =
+      "$transaction" in this.client
+        ? await this.client.$transaction([findMany, count])
+        : await Promise.all([findMany, count]);
     return { content, totalElements };
   }
 

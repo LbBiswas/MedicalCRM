@@ -27,8 +27,7 @@ export class BaseMasterDataService<
   TDto extends MasterDataDto,
   TCreateInput extends MasterDataCreateInput,
   TUpdateInput extends MasterDataUpdateInput
-> implements MasterDataServicePort<TDto, TCreateInput, TUpdateInput>
-{
+> implements MasterDataServicePort<TDto, TCreateInput, TUpdateInput> {
   public constructor(
     private readonly config: MasterDataServiceConfig<TRecord, TDto, TCreateInput, TUpdateInput>
   ) {}

@@ -1,0 +1,26 @@
+Error: Timed out after 3000ms waiting for selector internal:role=button[name=/Activate/i]: Browser Use encountered an error interacting with this webpage: Error: No element matched selector
+    at <anonymous>:223:31
+    at <anonymous>:225:11
+    at <anonymous>:226:11
+waiting on click for selector internal:role=button[name=/Activate/i]
+Locator diagnostics: {"kind":"no_matches","action":"click","locator":"internal:role=button[name=/Activate/i]","matchCount":0,"matches":[],"visibleCount":0,"truncated":false}
+Error: Timed out after 3000ms waiting for selector internal:role=button[name=/Activate/i]: Browser Use encountered an error interacting with this webpage: Error: No element matched selector
+    at <anonymous>:223:31
+    at <anonymous>:225:11
+    at <anonymous>:226:11
+waiting on click for selector internal:role=button[name=/Activate/i]
+Locator diagnostics: {"kind":"no_matches","action":"click","locator":"internal:role=button[name=/Activate/i]","matchCount":0,"matches":[],"visibleCount":0,"truncated":false}
+Error: Timed out after 3000ms waiting for selector internal:role=button[name=/Activate/i]: Browser Use encountered an error interacting with this webpage: Error: No element matched selector
+    at <anonymous>:223:31
+    at <anonymous>:225:11
+    at <anonymous>:226:11
+    at mI (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1407:524)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async e.evaluateOnPlaywrightSelectorWithTarget (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1073:478)
+    at async e.resolvePointerActionTarget (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1086:2701)
+    at async e.performPointerAction (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1086:2301)
+    at async e.clickLocator (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1086:362)
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1019:10011
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:2429
+    at async FP (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:6993)
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:7255

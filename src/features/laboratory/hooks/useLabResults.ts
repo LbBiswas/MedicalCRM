@@ -13,11 +13,18 @@ export const useLabResult = (id: string, enabled = true) =>
 export const useEnterLabResult = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ orderItemId, payload }: { readonly orderItemId: string; readonly payload: EnterLabResultDto }) =>
-      labResultsApi.enter(orderItemId, payload),
+    mutationFn: ({
+      orderItemId,
+      payload,
+    }: {
+      readonly orderItemId: string;
+      readonly payload: EnterLabResultDto;
+    }) => labResultsApi.enter(orderItemId, payload),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.results.detail(data.id) });
-      queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.orderItems.detail(data.labOrderItemId) });
+      queryClient.invalidateQueries({
+        queryKey: laboratoryQueryKeys.orderItems.detail(data.labOrderItemId),
+      });
     },
   });
 };
@@ -27,7 +34,8 @@ export const useUpdateLabResult = () => {
   return useMutation({
     mutationFn: ({ id, payload }: { readonly id: string; readonly payload: UpdateLabResultDto }) =>
       labResultsApi.update(id, payload),
-    onSuccess: (data) => queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.results.detail(data.id) }),
+    onSuccess: (data) =>
+      queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.results.detail(data.id) }),
   });
 };
 

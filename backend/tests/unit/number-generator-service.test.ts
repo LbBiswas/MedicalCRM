@@ -35,12 +35,9 @@ describe("number generator service", () => {
     const transaction = transactionRunnerSpy();
     const service = new NumberGeneratorService(() => repository, transaction.runner);
 
-    const result = await service.generate(
-      hospitalId,
-      NUMBER_SEQUENCE_ENTITIES.PRESCRIPTION,
-      "RX",
-      { year: 2026 }
-    );
+    const result = await service.generate(hospitalId, NUMBER_SEQUENCE_ENTITIES.PRESCRIPTION, "RX", {
+      year: 2026
+    });
 
     expect(result).toBe("RX2026000042");
     expect(transaction.spy).toHaveBeenCalledTimes(1);
@@ -78,12 +75,9 @@ describe("number generator service", () => {
     const transaction = transactionRunnerSpy();
     const service = new NumberGeneratorService(() => repository, transaction.runner);
 
-    const result = await service.generate(
-      hospitalId,
-      NUMBER_SEQUENCE_ENTITIES.PRESCRIPTION,
-      "RX",
-      { year: 2026 }
-    );
+    const result = await service.generate(hospitalId, NUMBER_SEQUENCE_ENTITIES.PRESCRIPTION, "RX", {
+      year: 2026
+    });
 
     expect(result).toBe("RX2026000002");
     expect(transaction.spy).toHaveBeenCalledTimes(2);

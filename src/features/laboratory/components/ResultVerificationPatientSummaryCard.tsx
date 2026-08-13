@@ -10,7 +10,9 @@ const patientName = (labOrder?: LabOrderResponseDto) => {
   return `${labOrder.patient.firstName} ${labOrder.patient.lastName}`.trim();
 };
 
-export function ResultVerificationPatientSummaryCard({ labOrder }: ResultVerificationPatientSummaryCardProps) {
+export function ResultVerificationPatientSummaryCard({
+  labOrder,
+}: ResultVerificationPatientSummaryCardProps) {
   return (
     <Card shadow>
       <CardHeader>
@@ -23,8 +25,12 @@ export function ResultVerificationPatientSummaryCard({ labOrder }: ResultVerific
             <dd className="mt-1 text-sm text-gray-900">{patientName(labOrder)}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Patient ID</dt>
-            <dd className="mt-1 text-sm text-gray-900">{labOrder?.patient?.patientId ?? labOrder?.patientId ?? '-'}</dd>
+            <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
+              Patient ID
+            </dt>
+            <dd className="mt-1 text-sm text-gray-900">
+              {labOrder?.patient?.patientId ?? labOrder?.patientId ?? '-'}
+            </dd>
           </div>
         </dl>
       </CardBody>

@@ -1,9 +1,14 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "../../database/prisma";
+import type { TransactionClient } from "../../database/transaction";
 
 const patientInclude = { documents: true } as const;
 
+type TransactionCapableClient = PrismaClient | TransactionClient;
+
 export class PatientsRepository {
+  public constructor(private readonly client: TransactionCapableClient = prisma) {}
+
   public async search(input: {
     readonly hospitalId: string;
     readonly search?: string;
@@ -36,21 +41,23 @@ export class PatientsRepository {
         : {})
     };
 
-    const [content, totalElements] = await prisma.$transaction([
-      prisma.patient.findMany({
-        where,
-        include: patientInclude,
-        skip: input.skip,
-        take: input.take,
-        orderBy: input.orderBy
-      }),
-      prisma.patient.count({ where })
-    ]);
+    const findMany = this.client.patient.findMany({
+      where,
+      include: patientInclude,
+      skip: input.skip,
+      take: input.take,
+      orderBy: input.orderBy
+    });
+    const count = this.client.patient.count({ where });
+    const [content, totalElements] =
+      "$transaction" in this.client
+        ? await this.client.$transaction([findMany, count])
+        : await Promise.all([findMany, count]);
     return { content, totalElements };
   }
 
   public findById(hospitalId: string, id: string) {
-    return prisma.patient.findFirst({
+    return this.client.patient.findFirst({
       where: { id, hospitalId, deletedAt: null },
       include: patientInclude
     });
@@ -64,7 +71,7 @@ export class PatientsRepository {
     readonly dateOfBirth: Date;
     readonly excludeId?: string;
   }) {
-    return prisma.patient.findFirst({
+    return this.client.patient.findFirst({
       where: {
         hospitalId: input.hospitalId,
         deletedAt: null,
@@ -86,7 +93,7 @@ export class PatientsRepository {
     }[];
     readonly excludePatientId?: string;
   }) {
-    return prisma.patientDocument.findFirst({
+    return this.client.patientDocument.findFirst({
       where: {
         hospitalId: input.hospitalId,
         patientId: input.excludePatientId ? { not: input.excludePatientId } : undefined,
@@ -104,7 +111,7 @@ export class PatientsRepository {
   }
 
   public findLastPatientId(hospitalId: string) {
-    return prisma.patient.findFirst({
+    return this.client.patient.findFirst({
       where: { hospitalId },
       orderBy: { createdAt: "desc" },
       select: { patientId: true }
@@ -115,8 +122,8 @@ export class PatientsRepository {
     readonly patient: Prisma.PatientCreateInput;
     readonly documents: Prisma.PatientDocumentCreateManyPatientInput[];
   }) {
-    return prisma.$transaction(async (tx) => {
-      const patient = await tx.patient.create({
+    const createPatient = (client: TransactionCapableClient) =>
+      client.patient.create({
         data: {
           ...input.patient,
           documents: {
@@ -125,8 +132,10 @@ export class PatientsRepository {
         },
         include: patientInclude
       });
-      return patient;
-    });
+
+    return "$transaction" in this.client
+      ? this.client.$transaction(async (tx) => createPatient(tx))
+      : createPatient(this.client);
   }
 
   public updateWithDocuments(input: {
@@ -135,14 +144,14 @@ export class PatientsRepository {
     readonly patient: Prisma.PatientUpdateInput;
     readonly documents?: Prisma.PatientDocumentCreateManyPatientInput[];
   }) {
-    return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const updatePatient = async (client: TransactionCapableClient) => {
       if (input.documents) {
-        await tx.patientDocument.deleteMany({
+        await client.patientDocument.deleteMany({
           where: { hospitalId: input.hospitalId, patientId: input.id }
         });
       }
 
-      return tx.patient.update({
+      return client.patient.update({
         where: { id: input.id },
         data: {
           ...input.patient,
@@ -156,11 +165,15 @@ export class PatientsRepository {
         },
         include: patientInclude
       });
-    });
+    };
+
+    return "$transaction" in this.client
+      ? this.client.$transaction(async (tx) => updatePatient(tx))
+      : updatePatient(this.client);
   }
 
   public softDelete(id: string, actorUserId?: string) {
-    return prisma.patient.update({
+    return this.client.patient.update({
       where: { id },
       data: { deletedAt: new Date(), status: "inactive", updatedBy: actorUserId }
     });

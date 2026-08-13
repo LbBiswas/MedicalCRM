@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const upperNoSpaces = (value: string): string => value.replace(/\s+/g, "").toUpperCase();
 const normalizedPhone = (value: string): string => value.replace(/[^\d]/g, "");
+const emptyToUndefined = (value: unknown): unknown =>
+  value === "" || value === null ? undefined : value;
 
 const patientStatusSchema = z.enum(["active", "inactive", "deceased"]);
 
@@ -38,7 +40,7 @@ const patientPayloadSchema = z
     patientId: z.string().min(1).max(40).optional(),
     firstName: z.string().min(1).max(100),
     lastName: z.string().min(1).max(100),
-    email: z.string().email().max(255).optional(),
+    email: z.preprocess(emptyToUndefined, z.string().email().max(255).optional()),
     phone: z
       .string()
       .min(1)
@@ -46,16 +48,22 @@ const patientPayloadSchema = z
       .pipe(z.string().regex(/^\d{10,15}$/, "Phone must contain 10-15 digits")),
     dateOfBirth: z.coerce.date().max(new Date(), "Date of birth must not be in the future"),
     genderCode: z.string().min(1).max(40).transform(upperNoSpaces),
-    address: z.string().max(2000).optional(),
-    emergencyContact: z.string().max(160).optional(),
-    emergencyPhone: z
-      .string()
-      .transform(normalizedPhone)
-      .pipe(z.string().regex(/^\d{10,15}$/, "Emergency phone must contain 10-15 digits"))
-      .optional(),
-    bloodTypeCode: z.string().max(40).transform(upperNoSpaces).optional(),
-    allergies: z.string().max(4000).optional(),
-    medicalHistory: z.string().max(4000).optional(),
+    address: z.preprocess(emptyToUndefined, z.string().max(2000).optional()),
+    emergencyContact: z.preprocess(emptyToUndefined, z.string().max(160).optional()),
+    emergencyPhone: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .transform(normalizedPhone)
+        .pipe(z.string().regex(/^\d{10,15}$/, "Emergency phone must contain 10-15 digits"))
+        .optional()
+    ),
+    bloodTypeCode: z.preprocess(
+      emptyToUndefined,
+      z.string().max(40).transform(upperNoSpaces).optional()
+    ),
+    allergies: z.preprocess(emptyToUndefined, z.string().max(4000).optional()),
+    medicalHistory: z.preprocess(emptyToUndefined, z.string().max(4000).optional()),
     status: patientStatusSchema.default("active")
   })
   .strict();
@@ -77,7 +85,7 @@ export const patientSearchSchema = z
 export const patientRegisterSchema = z
   .object({
     patientPayload: patientPayloadSchema,
-    patientDocumentPayload: z.array(patientDocumentSchema).min(1)
+    patientDocumentPayload: z.array(patientDocumentSchema).default([])
   })
   .strict();
 

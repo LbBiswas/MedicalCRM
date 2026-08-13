@@ -1,8 +1,11 @@
-export const DEFAULT_PAGE = 0;
-export const DEFAULT_PAGE_SIZE = 20;
-export const MAX_PAGE_SIZE = 100;
+import type { QueryClient } from '@tanstack/react-query';
 
-export const normalizePage = (page?: number) => Math.max(DEFAULT_PAGE, page ?? DEFAULT_PAGE);
+export const invalidateFeatureQueries = (
+  queryClient: QueryClient,
+  featureKey: readonly unknown[]
+): Promise<void> => queryClient.invalidateQueries({ queryKey: featureKey });
 
-export const normalizePageSize = (size?: number) =>
-  Math.min(MAX_PAGE_SIZE, Math.max(1, size ?? DEFAULT_PAGE_SIZE));
+export const resetFeatureQueries = (
+  queryClient: QueryClient,
+  featureKey: readonly unknown[]
+): Promise<void> => queryClient.resetQueries({ queryKey: featureKey });

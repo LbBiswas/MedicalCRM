@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { Plus, Search, Filter, TestTube, Clock, DollarSign, Edit, Trash2, Eye, Calendar } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Filter,
+  TestTube,
+  Clock,
+  DollarSign,
+  Edit,
+  Trash2,
+  Eye,
+  Calendar,
+} from 'lucide-react';
 import { MedicalTest, TestOrder } from '../../types';
 
 import MedicalTestForm from './MedicalTestForm';
@@ -11,7 +22,7 @@ const mockMedicalTests: MedicalTest[] = [
     name: 'Complete Blood Count (CBC)',
     category: 'blood',
     description: 'Comprehensive blood analysis including RBC, WBC, platelets',
-    price: 1200.00,
+    price: 1200.0,
     duration: 30,
     preparation: 'No special preparation required',
     department: 'Laboratory',
@@ -23,7 +34,7 @@ const mockMedicalTests: MedicalTest[] = [
     name: 'Chest X-Ray',
     category: 'imaging',
     description: 'Radiographic examination of chest and lungs',
-    price: 1500.00,
+    price: 1500.0,
     duration: 15,
     preparation: 'Remove jewelry and metal objects',
     department: 'Radiology',
@@ -35,7 +46,7 @@ const mockMedicalTests: MedicalTest[] = [
     name: 'Echocardiogram',
     category: 'cardiac',
     description: 'Ultrasound examination of the heart',
-    price: 2500.00,
+    price: 2500.0,
     duration: 45,
     preparation: 'Wear comfortable clothing',
     department: 'Cardiology',
@@ -80,42 +91,53 @@ export default function MedicalTestList() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [showTestForm, setShowTestForm] = useState(false);
 
-  const filteredTests = tests.filter(test => {
-    const matchesSearch = 
+  const filteredTests = tests.filter((test) => {
+    const matchesSearch =
       test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       test.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       test.department.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesCategory = categoryFilter === 'all' || test.category === categoryFilter;
-    
+
     return matchesSearch && matchesCategory;
   });
 
-  const filteredOrders = orders.filter(order => {
+  const filteredOrders = orders.filter((order) => {
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     return matchesStatus;
   });
 
-  const categories = Array.from(new Set(tests.map(t => t.category)));
+  const categories = Array.from(new Set(tests.map((t) => t.category)));
 
   const getCategoryColor = (category: string) => {
     switch (category) {
-      case 'blood': return 'bg-red-100 text-red-800';
-      case 'urine': return 'bg-yellow-100 text-yellow-800';
-      case 'imaging': return 'bg-blue-100 text-blue-800';
-      case 'cardiac': return 'bg-purple-100 text-purple-800';
-      case 'neurological': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'blood':
+        return 'bg-red-100 text-red-800';
+      case 'urine':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'imaging':
+        return 'bg-blue-100 text-blue-800';
+      case 'cardiac':
+        return 'bg-purple-100 text-purple-800';
+      case 'neurological':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'ordered': return 'bg-blue-100 text-blue-800';
-      case 'in-progress': return 'bg-yellow-100 text-yellow-800';
-      case 'completed': return 'bg-green-100 text-green-800';
-      case 'cancelled': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'ordered':
+        return 'bg-blue-100 text-blue-800';
+      case 'in-progress':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
@@ -131,7 +153,7 @@ export default function MedicalTestList() {
             <Calendar className="w-5 h-5" />
             <span>Schedule Test</span>
           </button>
-          <button 
+          <button
             onClick={() => setShowTestForm(true)}
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
           >
@@ -176,7 +198,11 @@ export default function MedicalTestList() {
                 <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder={activeTab === 'tests' ? "Search tests by name, description, or department..." : "Search orders..."}
+                  placeholder={
+                    activeTab === 'tests'
+                      ? 'Search tests by name, description, or department...'
+                      : 'Search orders...'
+                  }
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -192,7 +218,7 @@ export default function MedicalTestList() {
                       className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="all">All Categories</option>
-                      {categories.map(category => (
+                      {categories.map((category) => (
                         <option key={category} value={category}>
                           {category.charAt(0).toUpperCase() + category.slice(1)}
                         </option>
@@ -257,7 +283,9 @@ export default function MedicalTestList() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(test.category)}`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(test.category)}`}
+                        >
                           {test.category.charAt(0).toUpperCase() + test.category.slice(1)}
                         </span>
                       </td>
@@ -269,8 +297,8 @@ export default function MedicalTestList() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center text-sm text-gray-900">
-                          <DollarSign className="w-4 h-4 mr-1 text-gray-400" />
-                          ₹{test.price.toFixed(2)}
+                          <DollarSign className="w-4 h-4 mr-1 text-gray-400" />₹
+                          {test.price.toFixed(2)}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -278,13 +306,22 @@ export default function MedicalTestList() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-x-2">
-                          <button className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors" title="View Details">
+                          <button
+                            className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors"
+                            title="View Details"
+                          >
                             <Eye className="w-4 h-4" />
                           </button>
-                          <button className="text-green-600 hover:text-green-900 p-1 rounded transition-colors" title="Edit Test">
+                          <button
+                            className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
+                            title="Edit Test"
+                          >
                             <Edit className="w-4 h-4" />
                           </button>
-                          <button className="text-red-600 hover:text-red-900 p-1 rounded transition-colors" title="Delete Test">
+                          <button
+                            className="text-red-600 hover:text-red-900 p-1 rounded transition-colors"
+                            title="Delete Test"
+                          >
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -329,7 +366,9 @@ export default function MedicalTestList() {
                         <div className="text-sm text-gray-500">Doctor ID: {order.doctorId}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}
+                        >
                           {order.status.replace('-', ' ')}
                         </span>
                       </td>
@@ -350,10 +389,16 @@ export default function MedicalTestList() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-x-2">
-                          <button className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors" title="View Results">
+                          <button
+                            className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors"
+                            title="View Results"
+                          >
                             <Eye className="w-4 h-4" />
                           </button>
-                          <button className="text-green-600 hover:text-green-900 p-1 rounded transition-colors" title="Edit Order">
+                          <button
+                            className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
+                            title="Edit Order"
+                          >
                             <Edit className="w-4 h-4" />
                           </button>
                         </div>
@@ -365,7 +410,7 @@ export default function MedicalTestList() {
             </div>
           )}
 
-          {((activeTab === 'tests' && filteredTests.length === 0) || 
+          {((activeTab === 'tests' && filteredTests.length === 0) ||
             (activeTab === 'orders' && filteredOrders.length === 0)) && (
             <div className="text-center py-12">
               <TestTube className="w-12 h-12 text-gray-400 mx-auto mb-4" />

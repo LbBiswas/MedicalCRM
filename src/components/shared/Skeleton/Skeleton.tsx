@@ -10,7 +10,10 @@ const roundedClasses: Record<SkeletonRounded, string> = {
 };
 
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
-  ({ animate = true, className = '', height = 'h-4', rounded = 'md', width = 'w-full', ...props }, ref) => (
+  (
+    { animate = true, className = '', height = 'h-4', rounded = 'md', width = 'w-full', ...props },
+    ref
+  ) => (
     <div
       ref={ref}
       className={`${animate ? 'animate-pulse' : ''} bg-gray-200 ${roundedClasses[rounded]} ${width} ${height} ${className}`}

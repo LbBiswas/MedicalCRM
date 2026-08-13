@@ -24,11 +24,13 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
     onSave(formData);
   };
 
-  const handleChange = (e: React.TargetEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.TargetEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ 
-      ...prev, 
-      [name]: name === 'price' || name === 'duration' ? Number(value) : value 
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === 'price' || name === 'duration' ? Number(value) : value,
     }));
   };
 
@@ -42,8 +44,16 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
   ];
 
   const departments = [
-    'Laboratory', 'Radiology', 'Cardiology', 'Neurology', 'Pathology',
-    'Nuclear Medicine', 'Ultrasound', 'CT Scan', 'MRI', 'X-Ray'
+    'Laboratory',
+    'Radiology',
+    'Cardiology',
+    'Neurology',
+    'Pathology',
+    'Nuclear Medicine',
+    'Ultrasound',
+    'CT Scan',
+    'MRI',
+    'X-Ray',
   ];
 
   return (
@@ -77,9 +87,7 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
             <h3 className="text-lg font-medium text-gray-900 mb-4">Test Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Test Name *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Test Name *</label>
                 <input
                   type="text"
                   name="name"
@@ -91,9 +99,7 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Category *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
                 <select
                   name="category"
                   value={formData.category}
@@ -101,7 +107,7 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
                   required
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  {categories.map(category => (
+                  {categories.map((category) => (
                     <option key={category.value} value={category.value}>
                       {category.label}
                     </option>
@@ -109,9 +115,7 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Department *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Department *</label>
                 <select
                   name="department"
                   value={formData.department}
@@ -120,8 +124,10 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="">Select Department</option>
-                  {departments.map(dept => (
-                    <option key={dept} value={dept}>{dept}</option>
+                  {departments.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -144,9 +150,7 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description *
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Description *</label>
             <textarea
               name="description"
               value={formData.description}
@@ -163,9 +167,7 @@ export default function MedicalTestForm({ test, onSave, onCancel }: MedicalTestF
             <h3 className="text-lg font-medium text-gray-900 mb-4">Pricing</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Price (₹) *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Price (₹) *</label>
                 <input
                   type="number"
                   name="price"

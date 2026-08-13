@@ -36,13 +36,37 @@ export function PatientLabHistoryTable({
           </div>
         ),
       },
-      { id: 'category', header: 'Category', cell: (record) => <LabTestCategoryChip category={record.category} /> },
+      {
+        id: 'category',
+        header: 'Category',
+        cell: (record) => <LabTestCategoryChip category={record.category} />,
+      },
       { id: 'doctor', header: 'Doctor', cell: (record) => formatPersonName(record.doctor) },
-      { id: 'result', header: 'Result', cell: (record) => <PatientLabHistoryResultSummary history={record} /> },
-      { id: 'flag', header: 'Flag', cell: (record) => <PatientLabHistoryStatusBadge abnormal={record.abnormalFlag} /> },
-      { id: 'orderDate', header: 'Order Date', cell: (record) => formatLabDateTime(record.orderDate) },
-      { id: 'verifiedAt', header: 'Verified At', cell: (record) => formatLabDateTime(record.verifiedAt) },
-      { id: 'publishedAt', header: 'Published At', cell: (record) => formatLabDateTime(record.publishedAt) },
+      {
+        id: 'result',
+        header: 'Result',
+        cell: (record) => <PatientLabHistoryResultSummary history={record} />,
+      },
+      {
+        id: 'flag',
+        header: 'Flag',
+        cell: (record) => <PatientLabHistoryStatusBadge abnormal={record.abnormalFlag} />,
+      },
+      {
+        id: 'orderDate',
+        header: 'Order Date',
+        cell: (record) => formatLabDateTime(record.orderDate),
+      },
+      {
+        id: 'verifiedAt',
+        header: 'Verified At',
+        cell: (record) => formatLabDateTime(record.verifiedAt),
+      },
+      {
+        id: 'publishedAt',
+        header: 'Published At',
+        cell: (record) => formatLabDateTime(record.publishedAt),
+      },
     ],
     []
   );
@@ -56,7 +80,11 @@ export function PatientLabHistoryTable({
       loading={loading}
       loadingContent={<Skeleton height="h-20" />}
       emptyContent={<PatientLabHistoryEmptyState />}
-      errorContent={error ? <ErrorState title="Laboratory history unavailable" message={error} onRetry={onRetry} /> : undefined}
+      errorContent={
+        error ? (
+          <ErrorState title="Laboratory history unavailable" message={error} onRetry={onRetry} />
+        ) : undefined
+      }
       rowActions={(record) => (
         <Button type="button" variant="secondary" size="sm" onClick={() => onViewResult(record)}>
           View Result

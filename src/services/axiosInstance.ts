@@ -1,8 +1,9 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
-import { API_BASE_URL, API_BASE_URLN } from "./config";
-import { getCurrentHospitalId } from "../utils/hospitalManager";
-import { refreshTokenRequest } from "./auth";
-import { normalizeApiError } from "./apiError";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { API_BASE_URL, API_BASE_URLN } from './config';
+import { getCurrentHospitalId } from '../utils/hospitalManager';
+import { normalizeApiError } from './apiError';
+import { apiConfig } from '../config';
+import type { ApiSuccess } from '../types/api';
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
@@ -10,12 +11,19 @@ type RetriableRequestConfig = InternalAxiosRequestConfig & {
 
 // Main API instance
 const axiosInstance = axios.create({
-  baseURL: API_BASE_URL
+  baseURL: API_BASE_URL,
+  timeout: apiConfig.timeoutMs,
 });
 
 // Secondary API instance for API_BASE_URLN
 const axiosInstanceN = axios.create({
-  baseURL: API_BASE_URLN
+  baseURL: API_BASE_URLN,
+  timeout: apiConfig.timeoutMs,
+});
+
+const publicAxiosInstance = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: apiConfig.timeoutMs,
 });
 
 // Request Interceptor (shared)
@@ -37,21 +45,23 @@ axiosInstanceN.interceptors.request.use(requestInterceptor);
 let refreshPromise: Promise<string | null> | null = null;
 
 const clearAuthState = () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('authUser');
-    sessionStorage.removeItem('userName');
-    sessionStorage.removeItem('userFullName');
-    sessionStorage.removeItem('userEmail');
-    sessionStorage.removeItem('userId');
+  localStorage.removeItem('authToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('authUser');
+  sessionStorage.removeItem('userName');
+  sessionStorage.removeItem('userFullName');
+  sessionStorage.removeItem('userEmail');
+  sessionStorage.removeItem('userId');
 };
 
 const refreshAccessToken = async (): Promise<string | null> => {
   const refreshToken = localStorage.getItem('refreshToken');
   if (!refreshToken) return null;
-  const response = await refreshTokenRequest(refreshToken);
-  const nextAccessToken = response.data.accessToken;
-  const nextRefreshToken = response.data.refreshToken;
+  const response = await publicAxiosInstance.post<
+    ApiSuccess<{ accessToken: string; refreshToken: string }>
+  >('/auth/refresh', { refreshToken });
+  const nextAccessToken = response.data.data.accessToken;
+  const nextRefreshToken = response.data.data.refreshToken;
   localStorage.setItem('authToken', nextAccessToken);
   localStorage.setItem('refreshToken', nextRefreshToken);
   return nextAccessToken;
@@ -78,5 +88,9 @@ const responseInterceptor = async (error: AxiosError) => {
 };
 axiosInstance.interceptors.response.use((response) => response, responseInterceptor);
 axiosInstanceN.interceptors.response.use((response) => response, responseInterceptor);
+publicAxiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => Promise.reject(normalizeApiError(error))
+);
 
-export { axiosInstance, axiosInstanceN };
+export { axiosInstance, axiosInstanceN, publicAxiosInstance };

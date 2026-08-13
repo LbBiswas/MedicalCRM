@@ -128,7 +128,10 @@ export class SpecializationsService {
     const existing = await this.specializationsRepository.findById(hospitalId, id);
     if (!existing) throw new NotFoundError("Specialization not found");
 
-    const doctorReferences = await this.specializationsRepository.countDoctorReferences(hospitalId, id);
+    const doctorReferences = await this.specializationsRepository.countDoctorReferences(
+      hospitalId,
+      id
+    );
     if (doctorReferences > 0) {
       throw new BusinessRuleError("Specialization is assigned to doctors and cannot be deleted");
     }

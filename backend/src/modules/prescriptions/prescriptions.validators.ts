@@ -6,7 +6,10 @@ const prescriptionStatusValues = Object.values(PRESCRIPTION_STATUS) as [string, 
 
 export const prescriptionStatusSchema = z.enum(prescriptionStatusValues);
 
-const editablePrescriptionStatusSchema = z.enum([PRESCRIPTION_STATUS.DRAFT, PRESCRIPTION_STATUS.ACTIVE]);
+const editablePrescriptionStatusSchema = z.enum([
+  PRESCRIPTION_STATUS.DRAFT,
+  PRESCRIPTION_STATUS.ACTIVE
+]);
 
 export const prescriptionIdParamsSchema = z.object({ id: z.string().uuid() }).strict();
 
@@ -17,7 +20,9 @@ export const patientPrescriptionApiParamsSchema = z
   .strict();
 
 export const prescriptionNumberParamsSchema = z
-  .object({ prescriptionNumber: z.string().min(1).max(PRESCRIPTION_LIMITS.PRESCRIPTION_NUMBER_MAX_LENGTH) })
+  .object({
+    prescriptionNumber: z.string().min(1).max(PRESCRIPTION_LIMITS.PRESCRIPTION_NUMBER_MAX_LENGTH)
+  })
   .strict();
 
 export const prescriptionItemSchema = z
@@ -185,7 +190,9 @@ export type PrescriptionItemInput = z.infer<typeof prescriptionItemSchema>;
 export type CreatePrescriptionInput = z.infer<typeof createPrescriptionSchema>;
 export type UpdatePrescriptionInput = z.infer<typeof updatePrescriptionSchema>;
 export type CancelPrescriptionInput = z.infer<typeof cancelPrescriptionSchema>;
-export type PatientPrescriptionSearchQueryInput = z.infer<typeof patientPrescriptionSearchQuerySchema>;
+export type PatientPrescriptionSearchQueryInput = z.infer<
+  typeof patientPrescriptionSearchQuerySchema
+>;
 export type CreatePrescriptionApiInput = z.infer<typeof createPrescriptionApiSchema>;
 export type UpdatePrescriptionApiInput = z.infer<typeof updatePrescriptionApiSchema>;
 export type CancelPrescriptionApiInput = z.infer<typeof cancelPrescriptionApiSchema>;

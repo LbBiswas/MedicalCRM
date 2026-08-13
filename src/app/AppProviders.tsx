@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../context/AuthContext';
-import { queryClient } from './queryClient';
 import { GlobalErrorBoundary } from '../components/shared/GlobalErrorBoundary';
+import { PermissionProvider, QueryProvider, ThemeProvider, ToastProvider } from '../providers';
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -11,9 +10,15 @@ interface AppProvidersProps {
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <GlobalErrorBoundary>
-      <AuthProvider>
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <PermissionProvider>
+            <QueryProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </QueryProvider>
+          </PermissionProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </GlobalErrorBoundary>
   );
 }

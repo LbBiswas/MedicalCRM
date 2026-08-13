@@ -28,14 +28,14 @@ Security is not a post-development checklist. For this Medical CRM, security con
 
 ### 2.2 Conflict Register
 
-| Topic | BDD/ISD Position | Security Concern | Security Decision |
-|---|---|---|---|
-| Token storage | Frontend currently stores `authToken` in `localStorage`; ISD preserves compatibility. | `localStorage` tokens are exposed to XSS. | Mandatory for MVP compatibility: support bearer access token. Recommended production path: short-lived access token in memory and refresh token in HttpOnly, Secure, SameSite cookie. |
-| Demo admin credentials | ISD allows demo admin in development seed. | Known credentials are dangerous if deployed. | Mandatory: demo credentials only when `NODE_ENV=development`; production seed must fail if default admin password is present. |
-| API docs route | ISD exposes `/hms/api/docs`. | Public docs may reveal attack surface. | Mandatory: docs require admin auth in staging/production, or are disabled publicly. |
-| Health endpoints | ISD exposes `/health` and `/ready`. | Readiness can leak internals. | Mandatory: `/health` returns generic status; `/ready` is internal/admin-only or network-restricted. |
-| Compatibility routes | BDD/ISD support legacy `/hms/api` paths. | Duplicate routes increase attack surface. | Mandatory: same middleware stack and permission checks for compatibility and v1 routes; deprecate compatibility routes after frontend migration. |
-| Error details | ISD defines field-level validation errors. | Server internals can leak through errors. | Mandatory: validation errors may identify fields; server errors never expose stack, SQL, file path, env, or secrets. |
+| Topic                  | BDD/ISD Position                                                                      | Security Concern                             | Security Decision                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Token storage          | Frontend currently stores `authToken` in `localStorage`; ISD preserves compatibility. | `localStorage` tokens are exposed to XSS.    | Mandatory for MVP compatibility: support bearer access token. Recommended production path: short-lived access token in memory and refresh token in HttpOnly, Secure, SameSite cookie. |
+| Demo admin credentials | ISD allows demo admin in development seed.                                            | Known credentials are dangerous if deployed. | Mandatory: demo credentials only when `NODE_ENV=development`; production seed must fail if default admin password is present.                                                         |
+| API docs route         | ISD exposes `/hms/api/docs`.                                                          | Public docs may reveal attack surface.       | Mandatory: docs require admin auth in staging/production, or are disabled publicly.                                                                                                   |
+| Health endpoints       | ISD exposes `/health` and `/ready`.                                                   | Readiness can leak internals.                | Mandatory: `/health` returns generic status; `/ready` is internal/admin-only or network-restricted.                                                                                   |
+| Compatibility routes   | BDD/ISD support legacy `/hms/api` paths.                                              | Duplicate routes increase attack surface.    | Mandatory: same middleware stack and permission checks for compatibility and v1 routes; deprecate compatibility routes after frontend migration.                                      |
+| Error details          | ISD defines field-level validation errors.                                            | Server internals can leak through errors.    | Mandatory: validation errors may identify fields; server errors never expose stack, SQL, file path, env, or secrets.                                                                  |
 
 ## 3. Security Goals
 
@@ -138,48 +138,48 @@ sequenceDiagram
 
 ### 6.1 Asset Inventory
 
-| Asset | Classification | Examples |
-|---|---|---|
-| Patient records | Restricted PHI/PII | demographics, phone, DOB, address, documents |
-| Medical records | Restricted PHI | diagnosis, treatment, prescriptions, notes |
-| Lab reports | Restricted PHI | result text, imaging, attachments |
-| Invoices/payments | Confidential financial | invoices, receipts, payment references |
-| JWT/refresh tokens | Restricted security secret | access tokens, refresh tokens, sessions |
-| Hospital data | Confidential tenant data | departments, doctors, beds, reports |
-| Files | Restricted PHI/PII | documents, PDFs, images |
-| Audit logs | Restricted compliance | who/what/when/where, before/after |
-| Database | Critical system | PostgreSQL records and backups |
-| Redis/queues | Confidential operational | jobs, cached permissions, notifications |
-| API | Critical entry point | REST endpoints |
-| Secrets | Critical security material | JWT secrets, DB URL, provider keys |
+| Asset              | Classification             | Examples                                     |
+| ------------------ | -------------------------- | -------------------------------------------- |
+| Patient records    | Restricted PHI/PII         | demographics, phone, DOB, address, documents |
+| Medical records    | Restricted PHI             | diagnosis, treatment, prescriptions, notes   |
+| Lab reports        | Restricted PHI             | result text, imaging, attachments            |
+| Invoices/payments  | Confidential financial     | invoices, receipts, payment references       |
+| JWT/refresh tokens | Restricted security secret | access tokens, refresh tokens, sessions      |
+| Hospital data      | Confidential tenant data   | departments, doctors, beds, reports          |
+| Files              | Restricted PHI/PII         | documents, PDFs, images                      |
+| Audit logs         | Restricted compliance      | who/what/when/where, before/after            |
+| Database           | Critical system            | PostgreSQL records and backups               |
+| Redis/queues       | Confidential operational   | jobs, cached permissions, notifications      |
+| API                | Critical entry point       | REST endpoints                               |
+| Secrets            | Critical security material | JWT secrets, DB URL, provider keys           |
 
 ### 6.2 Risk Matrix
 
-| Likelihood \ Impact | Low | Medium | High | Critical |
-|---|---|---|---|---|
-| Low | Low | Low | Medium | High |
-| Medium | Low | Medium | High | Critical |
-| High | Medium | High | Critical | Critical |
+| Likelihood \ Impact | Low    | Medium | High     | Critical |
+| ------------------- | ------ | ------ | -------- | -------- |
+| Low                 | Low    | Low    | Medium   | High     |
+| Medium              | Low    | Medium | High     | Critical |
+| High                | Medium | High   | Critical | Critical |
 
 ### 6.3 Asset Threat Table
 
-| Asset | Threat | Risk | Likelihood | Impact | Mitigation | Residual Risk |
-|---|---|---:|---:|---:|---|---|
-| Patient records | IDOR via changed patient ID | Critical | High | Critical | Tenant guard, ownership checks, permission middleware, audit reads | Low |
-| Patient records | Overexposed API fields | High | Medium | High | DTO allowlists, field-level filtering, no password/internal fields | Low |
-| Medical records | Unauthorized edits after lock | Critical | Medium | Critical | Record locking, immutable versions, amendment workflow | Low |
-| Medical records | PHI leaked in logs | High | Medium | High | Redaction, logging policy, security tests | Low |
-| Lab reports | File URL guessing | Critical | Medium | Critical | Private storage, signed URLs, permission checks | Low |
-| Invoices/payments | Client-side price manipulation | Critical | High | Critical | Server recalculates totals, idempotency, payment verification | Low |
-| JWT tokens | Token theft through XSS/localStorage | High | Medium | Critical | Short TTL, CSP, XSS prevention; future HttpOnly refresh cookie | Medium |
-| Refresh tokens | Replay of old refresh token | High | Medium | High | Rotation, hashed storage, reuse detection, revocation | Low |
-| Hospital data | Cross-tenant query leakage | Critical | Medium | Critical | Required `hospital_id` scoping, repository guards, tests | Low |
-| Files | Malware upload | High | Medium | High | MIME sniffing, size limit, malware scan, private bucket | Medium until scanner enabled |
-| Audit logs | Tampering by admin | Critical | Low | Critical | Append-only table, restricted DB grants, hash chaining recommended | Low |
-| Database | SQL injection | Critical | Medium | Critical | Prisma parameterization, no raw SQL without review, tests | Low |
-| Redis | Queue poisoning | High | Medium | High | Redis auth/TLS, namespaced queues, validated payloads | Low |
-| API | Brute-force login | High | High | High | Rate limits, lockout, MFA, alerts | Low |
-| Secrets | Hardcoded credentials | Critical | Medium | Critical | Secret scanning, env validation, `.env.example`, rotation policy | Low |
+| Asset             | Threat                               |     Risk | Likelihood |   Impact | Mitigation                                                         | Residual Risk                |
+| ----------------- | ------------------------------------ | -------: | ---------: | -------: | ------------------------------------------------------------------ | ---------------------------- |
+| Patient records   | IDOR via changed patient ID          | Critical |       High | Critical | Tenant guard, ownership checks, permission middleware, audit reads | Low                          |
+| Patient records   | Overexposed API fields               |     High |     Medium |     High | DTO allowlists, field-level filtering, no password/internal fields | Low                          |
+| Medical records   | Unauthorized edits after lock        | Critical |     Medium | Critical | Record locking, immutable versions, amendment workflow             | Low                          |
+| Medical records   | PHI leaked in logs                   |     High |     Medium |     High | Redaction, logging policy, security tests                          | Low                          |
+| Lab reports       | File URL guessing                    | Critical |     Medium | Critical | Private storage, signed URLs, permission checks                    | Low                          |
+| Invoices/payments | Client-side price manipulation       | Critical |       High | Critical | Server recalculates totals, idempotency, payment verification      | Low                          |
+| JWT tokens        | Token theft through XSS/localStorage |     High |     Medium | Critical | Short TTL, CSP, XSS prevention; future HttpOnly refresh cookie     | Medium                       |
+| Refresh tokens    | Replay of old refresh token          |     High |     Medium |     High | Rotation, hashed storage, reuse detection, revocation              | Low                          |
+| Hospital data     | Cross-tenant query leakage           | Critical |     Medium | Critical | Required `hospital_id` scoping, repository guards, tests           | Low                          |
+| Files             | Malware upload                       |     High |     Medium |     High | MIME sniffing, size limit, malware scan, private bucket            | Medium until scanner enabled |
+| Audit logs        | Tampering by admin                   | Critical |        Low | Critical | Append-only table, restricted DB grants, hash chaining recommended | Low                          |
+| Database          | SQL injection                        | Critical |     Medium | Critical | Prisma parameterization, no raw SQL without review, tests          | Low                          |
+| Redis             | Queue poisoning                      |     High |     Medium |     High | Redis auth/TLS, namespaced queues, validated payloads              | Low                          |
+| API               | Brute-force login                    |     High |       High |     High | Rate limits, lockout, MFA, alerts                                  | Low                          |
+| Secrets           | Hardcoded credentials                | Critical |     Medium | Critical | Secret scanning, env validation, `.env.example`, rotation policy   | Low                          |
 
 ## 7. Identity and Access Management
 
@@ -328,15 +328,15 @@ Mandatory:
 
 Mandatory minimums:
 
-| Endpoint Type | Limit |
-|---|---|
-| Login | 5 attempts/minute/IP and username |
-| Password reset | 3/hour/account and IP |
-| Refresh token | 30/minute/session |
-| File upload | 20/hour/user, configurable |
-| Search | 60/minute/user |
-| Reports export | 5/hour/user |
-| Payments | 10/minute/user with idempotency |
+| Endpoint Type  | Limit                             |
+| -------------- | --------------------------------- |
+| Login          | 5 attempts/minute/IP and username |
+| Password reset | 3/hour/account and IP             |
+| Refresh token  | 30/minute/session                 |
+| File upload    | 20/hour/user, configurable        |
+| Search         | 60/minute/user                    |
+| Reports export | 5/hour/user                       |
+| Payments       | 10/minute/user with idempotency   |
 
 ### 8.6 Replay Protection and Idempotency
 
@@ -392,30 +392,30 @@ Mandatory:
 
 ### 10.1 Data Classes
 
-| Classification | Examples | Controls |
-|---|---|---|
-| Public | app name, public hospital contact | normal integrity controls |
-| Internal | department names, non-sensitive settings | auth required |
-| Confidential | staff data, invoices, reports | RBAC, audit, TLS, encrypted backups |
+| Classification     | Examples                                                        | Controls                                   |
+| ------------------ | --------------------------------------------------------------- | ------------------------------------------ |
+| Public             | app name, public hospital contact                               | normal integrity controls                  |
+| Internal           | department names, non-sensitive settings                        | auth required                              |
+| Confidential       | staff data, invoices, reports                                   | RBAC, audit, TLS, encrypted backups        |
 | Restricted PHI/PII | patient, medical records, lab reports, prescriptions, documents | strict RBAC, audit, masking, private files |
-| Secrets | JWT secrets, DB URL, provider keys | secret manager/env, rotation, never logged |
+| Secrets            | JWT secrets, DB URL, provider keys                              | secret manager/env, rotation, never logged |
 
 ### 10.2 Field Protection Table
 
-| Field/Data | Encrypt at Rest | Field Encryption | Hash | Mask in UI/API | Notes |
-|---|---|---|---|---|---|
-| Password | DB encrypted volume | No | Argon2id/bcrypt | Never returned | Mandatory |
-| Refresh token | DB encrypted volume | No | SHA-256/HMAC hash | Never returned except creation | Mandatory |
-| JWT secret | Secret manager | N/A | N/A | Never logged | Mandatory |
-| Patient name | DB encrypted volume | Future optional | No | No for permitted users | PHI |
-| Phone/email | DB encrypted volume | Future optional | Optional search hash | Mask in lists for limited roles | PII |
-| Document number | DB encrypted volume | Recommended | Optional normalized hash for lookup | Mask by default | Restricted |
-| Diagnosis/treatment | DB encrypted volume | Recommended for high compliance | No | Role-filtered | PHI |
-| Lab result | DB encrypted volume | Recommended | No | Role-filtered | PHI |
-| Invoice totals | DB encrypted volume | No | No | Role-filtered | Financial |
-| Payment reference | DB encrypted volume | Recommended | No | Mask except billing/admin | Financial |
-| Audit log before/after | DB encrypted volume | Recommended for sensitive diffs | Hash chain recommended | Admin/auditor only | Immutable |
-| Files | Storage encryption | N/A | SHA-256 checksum | Private signed access | PHI/PII |
+| Field/Data             | Encrypt at Rest     | Field Encryption                | Hash                                | Mask in UI/API                  | Notes      |
+| ---------------------- | ------------------- | ------------------------------- | ----------------------------------- | ------------------------------- | ---------- |
+| Password               | DB encrypted volume | No                              | Argon2id/bcrypt                     | Never returned                  | Mandatory  |
+| Refresh token          | DB encrypted volume | No                              | SHA-256/HMAC hash                   | Never returned except creation  | Mandatory  |
+| JWT secret             | Secret manager      | N/A                             | N/A                                 | Never logged                    | Mandatory  |
+| Patient name           | DB encrypted volume | Future optional                 | No                                  | No for permitted users          | PHI        |
+| Phone/email            | DB encrypted volume | Future optional                 | Optional search hash                | Mask in lists for limited roles | PII        |
+| Document number        | DB encrypted volume | Recommended                     | Optional normalized hash for lookup | Mask by default                 | Restricted |
+| Diagnosis/treatment    | DB encrypted volume | Recommended for high compliance | No                                  | Role-filtered                   | PHI        |
+| Lab result             | DB encrypted volume | Recommended                     | No                                  | Role-filtered                   | PHI        |
+| Invoice totals         | DB encrypted volume | No                              | No                                  | Role-filtered                   | Financial  |
+| Payment reference      | DB encrypted volume | Recommended                     | No                                  | Mask except billing/admin       | Financial  |
+| Audit log before/after | DB encrypted volume | Recommended for sensitive diffs | Hash chain recommended              | Admin/auditor only              | Immutable  |
+| Files                  | Storage encryption  | N/A                             | SHA-256 checksum                    | Private signed access           | PHI/PII    |
 
 ### 10.3 Key Management
 
@@ -495,11 +495,11 @@ Capture:
 
 ### 12.3 Log Classification
 
-| Level | Use |
-|---|---|
-| INFO | normal operational events without PHI |
-| WARNING | suspicious but non-critical failures |
-| SECURITY | auth failures, permission denials, token anomalies |
+| Level    | Use                                                                |
+| -------- | ------------------------------------------------------------------ |
+| INFO     | normal operational events without PHI                              |
+| WARNING  | suspicious but non-critical failures                               |
+| SECURITY | auth failures, permission denials, token anomalies                 |
 | CRITICAL | suspected breach, tenant leak attempt, audit tamper, payment abuse |
 
 ### 12.4 Log Redaction
@@ -536,18 +536,18 @@ It must accept hospital id + resource id, or enforce an equivalent tenant predic
 
 ## 14. OWASP Top 10 Mapping
 
-| OWASP Risk | Medical CRM Attack | Mitigation | Testing |
-|---|---|---|---|
-| A01 Broken Access Control | Change patient/invoice/file ID to another hospital | RBAC, tenant guard, ownership checks | IDOR integration tests |
-| A02 Cryptographic Failures | PHI exposed in DB backup or token logs | TLS, encrypted backups, token redaction | config and log tests |
-| A03 Injection | Search filters or raw SQL abused | Zod, Prisma parameterization, no unsafe raw SQL | fuzz and injection tests |
-| A04 Insecure Design | Client controls billing totals | Server-side totals, idempotency, state machines | business logic tests |
-| A05 Security Misconfiguration | CORS `*`, debug errors, public docs | Helmet, env validation, strict CORS | pre-deploy audit |
-| A06 Vulnerable Components | Known vulnerable npm package | dependency scanning, lockfile review | npm audit/SCA |
-| A07 Auth Failures | Brute force, weak reset tokens | rate limits, lockout, secure reset, MFA | auth security tests |
-| A08 Integrity Failures | Untrusted uploads or job payloads | checksum, malware scan, signed jobs | file and queue tests |
-| A09 Logging Failures | No audit for PHI access | immutable audit logs and alerts | audit coverage tests |
-| A10 SSRF | Future URL fetch/import features abused | no arbitrary URL fetch; allowlist if added | SSRF tests when applicable |
+| OWASP Risk                    | Medical CRM Attack                                 | Mitigation                                      | Testing                    |
+| ----------------------------- | -------------------------------------------------- | ----------------------------------------------- | -------------------------- |
+| A01 Broken Access Control     | Change patient/invoice/file ID to another hospital | RBAC, tenant guard, ownership checks            | IDOR integration tests     |
+| A02 Cryptographic Failures    | PHI exposed in DB backup or token logs             | TLS, encrypted backups, token redaction         | config and log tests       |
+| A03 Injection                 | Search filters or raw SQL abused                   | Zod, Prisma parameterization, no unsafe raw SQL | fuzz and injection tests   |
+| A04 Insecure Design           | Client controls billing totals                     | Server-side totals, idempotency, state machines | business logic tests       |
+| A05 Security Misconfiguration | CORS `*`, debug errors, public docs                | Helmet, env validation, strict CORS             | pre-deploy audit           |
+| A06 Vulnerable Components     | Known vulnerable npm package                       | dependency scanning, lockfile review            | npm audit/SCA              |
+| A07 Auth Failures             | Brute force, weak reset tokens                     | rate limits, lockout, secure reset, MFA         | auth security tests        |
+| A08 Integrity Failures        | Untrusted uploads or job payloads                  | checksum, malware scan, signed jobs             | file and queue tests       |
+| A09 Logging Failures          | No audit for PHI access                            | immutable audit logs and alerts                 | audit coverage tests       |
+| A10 SSRF                      | Future URL fetch/import features abused            | no arbitrary URL fetch; allowlist if added      | SSRF tests when applicable |
 
 ## 15. Secure Coding Standards
 
@@ -640,11 +640,11 @@ Critical worker controls:
 
 ### 18.1 Alert Severity
 
-| Severity | Examples | Response |
-|---|---|---|
-| Low | single validation spike, non-sensitive 404 burst | observe |
-| Medium | repeated failed login, repeated upload rejection | investigate |
-| High | privilege changes, multiple cross-tenant denials, token reuse | immediate review |
+| Severity | Examples                                                        | Response          |
+| -------- | --------------------------------------------------------------- | ----------------- |
+| Low      | single validation spike, non-sensitive 404 burst                | observe           |
+| Medium   | repeated failed login, repeated upload rejection                | investigate       |
+| High     | privilege changes, multiple cross-tenant denials, token reuse   | immediate review  |
 | Critical | suspected PHI leak, audit tamper, admin takeover, payment abuse | incident response |
 
 ### 18.2 Mandatory Alerts
@@ -717,24 +717,24 @@ Recommended:
 
 ## 21. Security Implementation Checklist by Module
 
-| Module | Required Controls |
-|---|---|
-| Auth | rate limit, lockout, Argon2id/bcrypt, refresh rotation, token revocation, audit login/reset/logout |
-| Users/RBAC | permission checks, role change audit, hospital-scoped role assignment, no self-privilege escalation |
-| Hospitals | membership checks, tenant isolation, admin-only writes |
-| Patients | PHI audit, document validation, IDOR prevention, DTO filtering, duplicate checks |
-| Doctors | hospital scope, license uniqueness, role-limited updates |
-| Appointments | patient/doctor tenant check, slot conflict, status state machine, reminder audit |
-| Medical Records | lock/amendment model, doctor assignment policy, PHI audit |
-| Prescriptions | integrity after dispense, pharmacy permission, stock transaction linkage |
-| Lab | result verification, file security, patient/doctor tenant checks |
-| Pharmacy | stock ledger append-only, FEFO, no expired dispense, low-stock alerts |
-| Beds/IPD | one active bed assignment, admission/discharge transaction, ward/role policy |
-| Billing | server totals, finalized invoice lock, payment idempotency, refund approval |
-| Files | private storage, MIME/magic validation, signed URLs, malware scan hook |
-| Notifications | payload minimization, preference checks, read ownership |
-| Reports | export permission, async job permission re-check, PHI minimization |
-| Audit | append-only, restricted read, immutable retention, redacted diffs |
+| Module          | Required Controls                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| Auth            | rate limit, lockout, Argon2id/bcrypt, refresh rotation, token revocation, audit login/reset/logout  |
+| Users/RBAC      | permission checks, role change audit, hospital-scoped role assignment, no self-privilege escalation |
+| Hospitals       | membership checks, tenant isolation, admin-only writes                                              |
+| Patients        | PHI audit, document validation, IDOR prevention, DTO filtering, duplicate checks                    |
+| Doctors         | hospital scope, license uniqueness, role-limited updates                                            |
+| Appointments    | patient/doctor tenant check, slot conflict, status state machine, reminder audit                    |
+| Medical Records | lock/amendment model, doctor assignment policy, PHI audit                                           |
+| Prescriptions   | integrity after dispense, pharmacy permission, stock transaction linkage                            |
+| Lab             | result verification, file security, patient/doctor tenant checks                                    |
+| Pharmacy        | stock ledger append-only, FEFO, no expired dispense, low-stock alerts                               |
+| Beds/IPD        | one active bed assignment, admission/discharge transaction, ward/role policy                        |
+| Billing         | server totals, finalized invoice lock, payment idempotency, refund approval                         |
+| Files           | private storage, MIME/magic validation, signed URLs, malware scan hook                              |
+| Notifications   | payload minimization, preference checks, read ownership                                             |
+| Reports         | export permission, async job permission re-check, PHI minimization                                  |
+| Audit           | append-only, restricted read, immutable retention, redacted diffs                                   |
 
 ## 22. Secure SDLC
 
@@ -889,12 +889,12 @@ Mandatory:
 
 The uploaded framework is adopted as release gates:
 
-| Framework Check | ESAD Gate |
-|---|---|
-| Secret Leak Prevention | Secret scan, env-only secrets, `.env.example`, no token/secret logs |
-| Personal Data Flow Audit | Data classification, DTO filtering, log redaction, third-party minimization |
-| Pre-Deploy Production Audit | production config checklist, headers, rate limits, CORS, error hardening |
-| Deep Security Audit | auth, payment, input, file, SQL injection, password reset checks |
+| Framework Check             | ESAD Gate                                                                        |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| Secret Leak Prevention      | Secret scan, env-only secrets, `.env.example`, no token/secret logs              |
+| Personal Data Flow Audit    | Data classification, DTO filtering, log redaction, third-party minimization      |
+| Pre-Deploy Production Audit | production config checklist, headers, rate limits, CORS, error hardening         |
+| Deep Security Audit         | auth, payment, input, file, SQL injection, password reset checks                 |
 | Attacker Perspective Review | IDOR, login bypass, privilege escalation, feature abuse, internal exposure tests |
 
 ## 26. Approval Checklist
@@ -910,4 +910,3 @@ Approve before backend coding:
 - Whether `/hms/api/docs` is disabled or admin-only in production.
 - Whether field-level encryption is mandatory in MVP or future.
 - Whether patient self-service rights workflows are MVP or later.
-

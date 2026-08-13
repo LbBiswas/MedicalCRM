@@ -1,16 +1,17 @@
-import React from 'react';
-import { 
-  Users, 
-  Calendar, 
-  FileText, 
+import {
+  Users,
+  Calendar,
+  FileText,
   ClipboardList,
-  Building2, 
+  Building2,
   Activity,
   Home,
-  User
+  User,
+  WalletCards,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-
+import { useAnyPermission } from '../../hooks/usePermission';
+import { BILLING_PERMISSIONS, BILLING_ROUTES } from '../../features/billing';
 
 const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/' },
@@ -19,12 +20,28 @@ const menuItems = [
   { id: 'appointments', label: 'Appointments', icon: Calendar, path: '/appointments' },
   { id: 'medical-records', label: 'Medical Records', icon: FileText, path: '/medical-records' },
   { id: 'prescriptions', label: 'Prescriptions', icon: ClipboardList, path: '/prescriptions' },
+  {
+    id: 'billing',
+    label: 'Billing',
+    icon: WalletCards,
+    path: BILLING_ROUTES.ROOT,
+    permissions: [
+      BILLING_PERMISSIONS.READ,
+      BILLING_PERMISSIONS.CHARGE_SHEETS_READ,
+      BILLING_PERMISSIONS.INVOICES_SEARCH,
+    ],
+  },
   { id: 'departments', label: 'Departments', icon: Building2, path: '/departments' },
   { id: 'about', label: 'About Us', icon: Building2, path: '/about' },
 ];
 
 export default function Sidebar() {
   const location = useLocation();
+  const canAccessBilling = useAnyPermission([
+    BILLING_PERMISSIONS.READ,
+    BILLING_PERMISSIONS.CHARGE_SHEETS_READ,
+    BILLING_PERMISSIONS.INVOICES_SEARCH,
+  ]);
 
   return (
     <div className="w-64 bg-white shadow-lg h-full">
@@ -39,12 +56,18 @@ export default function Sidebar() {
           </div>
         </div>
       </div>
-      
+
       <nav className="mt-6">
         {menuItems.map((item) => {
+          if ('permissions' in item && !canAccessBilling) {
+            return null;
+          }
+
           const Icon = item.icon;
-          const isActive = location.pathname === item.path;
-          
+          const isActive =
+            location.pathname === item.path ||
+            (item.path !== '/' && location.pathname.startsWith(`${item.path}/`));
+
           return (
             <Link
               key={item.id}

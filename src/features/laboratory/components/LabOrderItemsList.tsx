@@ -18,8 +18,16 @@ export function LabOrderItemsList({ items, loading = false }: LabOrderItemsListP
       { id: 'testName', header: 'Test Name', cell: (item) => item.testNameSnapshot },
       { id: 'category', header: 'Category', cell: (item) => item.categorySnapshot },
       { id: 'price', header: 'Price', cell: (item) => formatCurrency(item.priceSnapshot) },
-      { id: 'status', header: 'Status', cell: (item) => <LabOrderStatusBadge status={item.status} /> },
-      { id: 'completedAt', header: 'Completed At', cell: (item) => formatLabDateTime(item.completedAt) },
+      {
+        id: 'status',
+        header: 'Status',
+        cell: (item) => <LabOrderStatusBadge status={item.status} />,
+      },
+      {
+        id: 'completedAt',
+        header: 'Completed At',
+        cell: (item) => formatLabDateTime(item.completedAt),
+      },
     ],
     []
   );
@@ -33,7 +41,12 @@ export function LabOrderItemsList({ items, loading = false }: LabOrderItemsListP
         getRowKey={(item) => item.id}
         loading={loading}
         loadingContent={<Skeleton height="h-20" />}
-        emptyContent={<EmptyState title="No tests attached" description="This order does not contain lab test items." />}
+        emptyContent={
+          <EmptyState
+            title="No tests attached"
+            description="This order does not contain lab test items."
+          />
+        }
       />
     </Card>
   );

@@ -1,15 +1,35 @@
+@import './features/document-framework/styles/document.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    --hms-color-background: #f9fafb;
+    --hms-color-surface: #ffffff;
+    --hms-color-text: #111827;
+    --hms-color-muted: #6b7280;
+    --hms-color-border: #e5e7eb;
+  }
+
+  :root[data-theme='dark'] {
+    --hms-color-background: #0f172a;
+    --hms-color-surface: #111827;
+    --hms-color-text: #f9fafb;
+    --hms-color-muted: #cbd5e1;
+    --hms-color-border: #334155;
+  }
+
+  body {
+    background: var(--hms-color-background);
+    color: var(--hms-color-text);
+  }
+}
 
 .rcw-widget-container {
   z-index: 9999 !important;
 }
 .react-chat-widget {
-  z-index: 9999 !important;
-}
-
-.rcw-widget-container {
   z-index: 9999 !important;
 }

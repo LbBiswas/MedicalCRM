@@ -9,5 +9,10 @@ const priorityLabels: Record<LabPriority, string> = {
 
 export const mapLabPriority = (priority: LabPriority): StatusDisplayViewModel => ({
   label: priorityLabels[priority],
-  variant: priority === LAB_PRIORITY.STAT ? 'danger' : priority === LAB_PRIORITY.URGENT ? 'warning' : 'default',
+  variant:
+    priority === LAB_PRIORITY.STAT
+      ? 'danger'
+      : priority === LAB_PRIORITY.URGENT
+        ? 'warning'
+        : 'default',
 });

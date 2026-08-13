@@ -23,9 +23,7 @@ import type {
   PrescriptionResponseDto
 } from "./prescriptions.dto";
 import { mapPrescription, mapPrescriptionList } from "./prescriptions.mapper";
-import {
-  PrismaPrescriptionsRepository
-} from "./prescriptions.repository";
+import { PrismaPrescriptionsRepository } from "./prescriptions.repository";
 import type {
   PrescriptionsRepository,
   PrescriptionWithItems
@@ -255,7 +253,8 @@ export class PrescriptionService {
     if (!doctor) throw new NotFoundError("Doctor not found");
     if (!doctor.active) throw new BusinessRuleError("Inactive doctors cannot create prescriptions");
     if (input.encounterId && !encounter) throw new NotFoundError("Encounter not found");
-    if (input.medicalRecordId && !medicalRecord) throw new NotFoundError("Medical record not found");
+    if (input.medicalRecordId && !medicalRecord)
+      throw new NotFoundError("Medical record not found");
   }
 
   private validateItems(items: readonly PrescriptionItemDto[]): void {
@@ -305,7 +304,8 @@ export class PrescriptionService {
   private validatePagination(page: number, size: number): void {
     if (page < 0) throw new BusinessRuleError("Page number cannot be negative");
     if (size < 1) throw new BusinessRuleError("Page size must be positive");
-    if (size > MAX_PAGE_SIZE) throw new BusinessRuleError("Page size exceeds maximum allowed limit");
+    if (size > MAX_PAGE_SIZE)
+      throw new BusinessRuleError("Page size exceeds maximum allowed limit");
   }
 
   private validateDateRange(dateFrom?: Date, dateTo?: Date): void {
@@ -314,7 +314,9 @@ export class PrescriptionService {
     }
   }
 
-  private toItemCreateInput(item: PrescriptionItemDto): Prisma.PrescriptionItemCreateWithoutPrescriptionInput {
+  private toItemCreateInput(
+    item: PrescriptionItemDto
+  ): Prisma.PrescriptionItemCreateWithoutPrescriptionInput {
     return {
       lineNumber: item.lineNumber,
       medicineId: item.medicineId,

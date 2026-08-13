@@ -10,7 +10,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <label className="block min-w-0">
         {label && <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>}
         <span className="relative block">
-          {prefix && <span className="absolute inset-y-0 left-3 flex items-center text-gray-500">{prefix}</span>}
+          {prefix && (
+            <span className="absolute inset-y-0 left-3 flex items-center text-gray-500">
+              {prefix}
+            </span>
+          )}
           <input
             ref={ref}
             id={inputId}
@@ -21,10 +25,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={error || helperText ? descriptionId : undefined}
             {...props}
           />
-          {suffix && <span className="absolute inset-y-0 right-3 flex items-center text-gray-500">{suffix}</span>}
+          {suffix && (
+            <span className="absolute inset-y-0 right-3 flex items-center text-gray-500">
+              {suffix}
+            </span>
+          )}
         </span>
         {(error || helperText) && descriptionId && (
-          <p id={descriptionId} className={`mt-1 text-sm ${error ? 'text-red-600' : 'text-gray-500'}`}>
+          <p
+            id={descriptionId}
+            className={`mt-1 text-sm ${error ? 'text-red-600' : 'text-gray-500'}`}
+          >
             {error ?? helperText}
           </p>
         )}

@@ -120,7 +120,11 @@ export default function SpecializationForm({
           <Button variant="secondary" onClick={onCancel} disabled={loading}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} loading={loading} disabled={departmentsLoading || Boolean(departmentsError)}>
+          <Button
+            onClick={handleSubmit}
+            loading={loading}
+            disabled={departmentsLoading || Boolean(departmentsError)}
+          >
             {specialization ? 'Update Specialization' : 'Create Specialization'}
           </Button>
         </div>
@@ -128,14 +132,24 @@ export default function SpecializationForm({
     >
       <div className="space-y-4">
         {serverError && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <div
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            role="alert"
+          >
             {serverError}
           </div>
         )}
         {departmentsError && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <div
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            role="alert"
+          >
             <div>{departmentsError}</div>
-            <button type="button" className="mt-1 font-medium underline" onClick={onRetryDepartments}>
+            <button
+              type="button"
+              className="mt-1 font-medium underline"
+              onClick={onRetryDepartments}
+            >
               Retry departments
             </button>
           </div>
@@ -146,7 +160,8 @@ export default function SpecializationForm({
           value={departmentId}
           onChange={(event) => {
             setDepartmentId(event.target.value);
-            if (errors.departmentId) setErrors((current) => ({ ...current, departmentId: undefined }));
+            if (errors.departmentId)
+              setErrors((current) => ({ ...current, departmentId: undefined }));
           }}
           placeholder={departmentsLoading ? 'Loading departments...' : 'Select Department'}
           options={departmentOptions}
@@ -175,7 +190,8 @@ export default function SpecializationForm({
           value={description}
           onChange={(event) => {
             setDescription(event.target.value);
-            if (errors.description) setErrors((current) => ({ ...current, description: undefined }));
+            if (errors.description)
+              setErrors((current) => ({ ...current, description: undefined }));
           }}
           error={errors.description}
           placeholder="Optional specialization description"

@@ -7,6 +7,7 @@
 The project is a Vite React TypeScript frontend for a multi-hospital medical CRM / hospital management system. It includes a small local mock Node HTTP server (`server/server.cjs`) backed by `server/data.json`, but it does not contain a production backend, database, migrations, secure authentication, authorization, business workflows, or persistent enterprise services.
 
 Frontend stack:
+
 - React 18, TypeScript, Vite
 - React Router v7
 - TanStack React Query
@@ -44,6 +45,7 @@ Important finding: `src/services/config.ts` currently hardcodes `https://hospita
 ### Routing
 
 Routes currently available:
+
 - `/`, `/dashboard`
 - `/patients`
 - `/patients/:patientId/ipd-entry`
@@ -65,6 +67,7 @@ Unauthenticated users see `LoginPage`; authenticated users enter `MainLayout`.
 ### Existing API-Backed Features
 
 Partially API-backed modules:
+
 - Authentication: `/auth/login`, `/auth/me`, `/auth/logout`
 - Hospitals assigned to user: `/user-hospitals/{username}/hospitals`
 - Common masters: `/commons/fetch-by-types/{type}`
@@ -81,6 +84,7 @@ Partially API-backed modules:
 ### Mock / Incomplete Features
 
 The following screens are not production-backed:
+
 - Dashboard analytics are not fully backed by dedicated aggregate APIs.
 - Header notifications are hardcoded.
 - Header global search is visual only.
@@ -99,6 +103,7 @@ The following screens are not production-backed:
 ### Existing Business Rules and Validation
 
 Frontend validations found:
+
 - Patient: first name, last name, email, phone, DOB, gender; phone pattern; at least one valid identity document.
 - Patient documents: Aadhaar, PAN, voter, ration, driving license, passport regex checks.
 - Doctor: first/last name, email, phone, at least one specialization, department, license number, experience, consultation charge, degree fields.
@@ -107,6 +112,7 @@ Frontend validations found:
 - Billing: frontend tax calculation supports SGST, CGST, IGST, service tax, discount.
 
 Missing backend rules:
+
 - Hospital tenant isolation on every resource.
 - Appointment slot conflict prevention.
 - Doctor availability schedules and leave management.
@@ -128,6 +134,7 @@ Missing backend rules:
 Purpose: provide a production-ready backend for a multi-hospital medical CRM covering patient registration, doctors, departments, appointments, IPD/OPD care, medical records, pharmacy inventory, lab tests, billing, notifications, reports, and administration.
 
 Target users:
+
 - Super Admin
 - Hospital Admin
 - Doctor
@@ -139,6 +146,7 @@ Target users:
 - Patient
 
 Workflow:
+
 1. User authenticates.
 2. User selects assigned hospital.
 3. Reception registers patient and schedules appointment/admission.
@@ -222,6 +230,7 @@ backend/
 ```
 
 Why:
+
 - Controllers adapt HTTP to use cases.
 - Services hold business rules and transactions.
 - Repositories isolate database access.
@@ -233,6 +242,7 @@ Why:
 ### Database Design
 
 Core tables:
+
 - `users`: login identity, profile, status, password hash.
 - `roles`, `permissions`, `role_permissions`, `user_roles`.
 - `sessions` / `refresh_tokens`.
@@ -291,11 +301,13 @@ users --< notifications
 Use versioned REST under `/hms/api/v1`. For frontend compatibility, either expose aliases for current paths or update `src/services/api.ts`.
 
 Common response:
+
 ```
 { "success": true, "message": "...", "data": {}, "meta": {} }
 ```
 
 Common errors:
+
 - 400 validation error
 - 401 unauthenticated
 - 403 forbidden
@@ -306,6 +318,7 @@ Common errors:
 - 500 server error
 
 Core endpoints:
+
 - `POST /auth/register`
 - `POST /auth/login`
 - `POST /auth/refresh`
@@ -357,6 +370,7 @@ Core endpoints:
 - `GET /audit-logs`
 
 Pagination/filtering/searching:
+
 - `page`, `size`, `sortBy`, `sortDir`, `search`
 - module filters such as `hospitalId`, `status`, `doctorId`, `patientId`, `dateFrom`, `dateTo`.
 
@@ -371,6 +385,7 @@ Pagination/filtering/searching:
 - Optional future OIDC/Keycloak integration can be supported through a provider abstraction.
 
 Suggested roles:
+
 - `SUPER_ADMIN`
 - `HOSPITAL_ADMIN`
 - `DOCTOR`
@@ -386,6 +401,7 @@ Suggested roles:
 Frontend calls Axios service -> Express route -> auth middleware -> hospital access middleware -> validator -> controller -> service -> repository -> PostgreSQL transaction -> response mapper -> JSON response.
 
 Major module examples:
+
 - Patient registration: validate patient + documents -> duplicate checks -> create patient and documents in transaction -> audit log.
 - Appointment booking: validate patient/doctor/hospital -> check doctor availability and slot conflict -> create appointment -> schedule reminder.
 - IPD admission: validate patient, doctor, bed -> ensure bed available -> create admission and bed assignment in transaction.
@@ -484,6 +500,7 @@ Missing production models include users, roles, permissions, refresh tokens, hos
 Complexity: Medium. Dependencies: database choice, environment setup.
 
 Deliver:
+
 - Express TypeScript backend scaffold.
 - Config/env validation.
 - PostgreSQL connection and migrations.
@@ -496,6 +513,7 @@ Deliver:
 Complexity: High. Dependencies: role model and token strategy.
 
 Deliver:
+
 - Users, roles, permissions, sessions.
 - Login, refresh, logout, me, password reset.
 - Hospital membership.
@@ -506,6 +524,7 @@ Deliver:
 Complexity: Medium.
 
 Deliver:
+
 - Common masters, taxes.
 - Departments/specializations.
 - Doctor profiles, degrees, availability, stats.
@@ -516,6 +535,7 @@ Deliver:
 Complexity: Medium.
 
 Deliver:
+
 - Patient CRUD/search.
 - Patient document validation.
 - Duplicate checks.
@@ -527,6 +547,7 @@ Deliver:
 Complexity: Medium-High.
 
 Deliver:
+
 - Appointment CRUD/search/counts.
 - Slot conflict validation.
 - Status lifecycle.
@@ -537,6 +558,7 @@ Deliver:
 Complexity: High.
 
 Deliver:
+
 - Encounters.
 - Medical records.
 - Prescriptions and items.
@@ -548,6 +570,7 @@ Deliver:
 Complexity: High.
 
 Deliver:
+
 - ICU/non-ICU beds.
 - Bed assignment.
 - IPD admission/discharge.
@@ -558,6 +581,7 @@ Deliver:
 Complexity: High.
 
 Deliver:
+
 - Medicines, batches, taxes.
 - Stock ledger.
 - Low-stock/expiry alerts.
@@ -568,6 +592,7 @@ Deliver:
 Complexity: High.
 
 Deliver:
+
 - Invoices, items, tax snapshots, discounts.
 - Payments/refunds.
 - Insurance policy and claim basics.
@@ -578,6 +603,7 @@ Deliver:
 Complexity: Medium-High.
 
 Deliver:
+
 - In-app notifications.
 - Email/SMS workers.
 - Global search.
@@ -589,10 +615,10 @@ Deliver:
 Complexity: High.
 
 Deliver:
+
 - Unit and integration tests.
 - Seed data.
 - API docs.
 - Docker compose.
 - CI-ready scripts.
 - Production hardening checklist.
-

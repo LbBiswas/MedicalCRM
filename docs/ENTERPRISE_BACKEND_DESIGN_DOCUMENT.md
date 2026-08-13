@@ -301,149 +301,151 @@ Use `deleted_at` for patients, doctors, departments, medicines, lab tests, beds,
 
 #### users
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| username | VARCHAR(80) | unique, not null |
-| email | VARCHAR(255) | unique, not null |
-| phone | VARCHAR(20) | nullable |
-| password_hash | TEXT | nullable for OIDC users |
-| full_name | VARCHAR(200) | not null |
-| status | VARCHAR(30) | active, inactive, locked, pending_verification |
-| email_verified_at | TIMESTAMPTZ | nullable |
-| phone_verified_at | TIMESTAMPTZ | nullable |
-| last_login_at | TIMESTAMPTZ | nullable |
-| failed_login_count | INT | default 0 |
-| locked_until | TIMESTAMPTZ | nullable |
-| provider | VARCHAR(30) | local, keycloak, oidc |
-| provider_subject | VARCHAR(255) | nullable |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column             | Type         | Rules                                          |
+| ------------------ | ------------ | ---------------------------------------------- |
+| id                 | UUID         | PK                                             |
+| username           | VARCHAR(80)  | unique, not null                               |
+| email              | VARCHAR(255) | unique, not null                               |
+| phone              | VARCHAR(20)  | nullable                                       |
+| password_hash      | TEXT         | nullable for OIDC users                        |
+| full_name          | VARCHAR(200) | not null                                       |
+| status             | VARCHAR(30)  | active, inactive, locked, pending_verification |
+| email_verified_at  | TIMESTAMPTZ  | nullable                                       |
+| phone_verified_at  | TIMESTAMPTZ  | nullable                                       |
+| last_login_at      | TIMESTAMPTZ  | nullable                                       |
+| failed_login_count | INT          | default 0                                      |
+| locked_until       | TIMESTAMPTZ  | nullable                                       |
+| provider           | VARCHAR(30)  | local, keycloak, oidc                          |
+| provider_subject   | VARCHAR(255) | nullable                                       |
+| created_at         | TIMESTAMPTZ  | not null                                       |
+| updated_at         | TIMESTAMPTZ  | not null                                       |
+| deleted_at         | TIMESTAMPTZ  | nullable                                       |
 
 Indexes:
+
 - unique `users_username_uq(username)`
 - unique `users_email_uq(email)`
 - index `users_status_idx(status)`
 
 #### roles
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| code | VARCHAR(60) | unique, not null |
-| name | VARCHAR(120) | not null |
-| description | TEXT | nullable |
-| is_system | BOOLEAN | default false |
-| created_at | TIMESTAMPTZ | not null |
+| Column      | Type         | Rules            |
+| ----------- | ------------ | ---------------- |
+| id          | UUID         | PK               |
+| code        | VARCHAR(60)  | unique, not null |
+| name        | VARCHAR(120) | not null         |
+| description | TEXT         | nullable         |
+| is_system   | BOOLEAN      | default false    |
+| created_at  | TIMESTAMPTZ  | not null         |
 
 Seed roles: `SUPER_ADMIN`, `HOSPITAL_ADMIN`, `DOCTOR`, `NURSE`, `RECEPTIONIST`, `LAB_STAFF`, `PHARMACIST`, `BILLING_STAFF`, `ACCOUNTANT`, `PATIENT`, `AUDITOR`.
 
 #### permissions
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| code | VARCHAR(100) | unique, not null |
-| module | VARCHAR(60) | not null |
-| action | VARCHAR(40) | create, read, update, delete, approve, export, manage |
-| description | TEXT | nullable |
+| Column      | Type         | Rules                                                 |
+| ----------- | ------------ | ----------------------------------------------------- |
+| id          | UUID         | PK                                                    |
+| code        | VARCHAR(100) | unique, not null                                      |
+| module      | VARCHAR(60)  | not null                                              |
+| action      | VARCHAR(40)  | create, read, update, delete, approve, export, manage |
+| description | TEXT         | nullable                                              |
 
 Examples: `patients.read`, `patients.create`, `billing.payments.create`, `audit.read`, `settings.manage`.
 
 #### role_permissions
 
-| Column | Type | Rules |
-|---|---|---|
-| role_id | UUID | FK roles |
+| Column        | Type | Rules          |
+| ------------- | ---- | -------------- |
+| role_id       | UUID | FK roles       |
 | permission_id | UUID | FK permissions |
 
 PK: `(role_id, permission_id)`
 
 #### user_hospitals
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| user_id | UUID | FK users, not null |
-| hospital_id | UUID | FK hospitals, not null |
-| employee_id | VARCHAR(80) | nullable |
-| status | VARCHAR(30) | active, inactive |
-| joined_at | DATE | nullable |
+| Column      | Type        | Rules                  |
+| ----------- | ----------- | ---------------------- |
+| id          | UUID        | PK                     |
+| user_id     | UUID        | FK users, not null     |
+| hospital_id | UUID        | FK hospitals, not null |
+| employee_id | VARCHAR(80) | nullable               |
+| status      | VARCHAR(30) | active, inactive       |
+| joined_at   | DATE        | nullable               |
 
 Unique: `(user_id, hospital_id)`
 
 #### user_hospital_roles
 
-| Column | Type | Rules |
-|---|---|---|
+| Column           | Type | Rules             |
+| ---------------- | ---- | ----------------- |
 | user_hospital_id | UUID | FK user_hospitals |
-| role_id | UUID | FK roles |
+| role_id          | UUID | FK roles          |
 
 PK: `(user_hospital_id, role_id)`
 
 #### refresh_tokens
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| user_id | UUID | FK users |
-| token_hash | TEXT | unique, not null |
-| session_id | UUID | not null |
-| device_label | VARCHAR(200) | nullable |
-| ip_address | INET | nullable |
-| user_agent | TEXT | nullable |
-| expires_at | TIMESTAMPTZ | not null |
-| revoked_at | TIMESTAMPTZ | nullable |
-| replaced_by_token_id | UUID | nullable |
-| created_at | TIMESTAMPTZ | not null |
+| Column               | Type         | Rules            |
+| -------------------- | ------------ | ---------------- |
+| id                   | UUID         | PK               |
+| user_id              | UUID         | FK users         |
+| token_hash           | TEXT         | unique, not null |
+| session_id           | UUID         | not null         |
+| device_label         | VARCHAR(200) | nullable         |
+| ip_address           | INET         | nullable         |
+| user_agent           | TEXT         | nullable         |
+| expires_at           | TIMESTAMPTZ  | not null         |
+| revoked_at           | TIMESTAMPTZ  | nullable         |
+| replaced_by_token_id | UUID         | nullable         |
+| created_at           | TIMESTAMPTZ  | not null         |
 
 ### 8.2 Hospitals and Masters
 
 #### hospitals
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_code | VARCHAR(40) | unique, not null |
-| name | VARCHAR(200) | not null |
-| legal_name | VARCHAR(240) | nullable |
-| registration_number | VARCHAR(100) | nullable |
-| gst_number | VARCHAR(30) | nullable |
-| phone | VARCHAR(20) | nullable |
-| email | VARCHAR(255) | nullable |
-| address_line1 | VARCHAR(255) | nullable |
-| address_line2 | VARCHAR(255) | nullable |
-| city | VARCHAR(100) | nullable |
-| state | VARCHAR(100) | nullable |
-| postal_code | VARCHAR(20) | nullable |
-| country | VARCHAR(80) | default India |
-| timezone | VARCHAR(80) | default Asia/Kolkata |
-| status | VARCHAR(30) | active, inactive |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column              | Type         | Rules                |
+| ------------------- | ------------ | -------------------- |
+| id                  | UUID         | PK                   |
+| hospital_code       | VARCHAR(40)  | unique, not null     |
+| name                | VARCHAR(200) | not null             |
+| legal_name          | VARCHAR(240) | nullable             |
+| registration_number | VARCHAR(100) | nullable             |
+| gst_number          | VARCHAR(30)  | nullable             |
+| phone               | VARCHAR(20)  | nullable             |
+| email               | VARCHAR(255) | nullable             |
+| address_line1       | VARCHAR(255) | nullable             |
+| address_line2       | VARCHAR(255) | nullable             |
+| city                | VARCHAR(100) | nullable             |
+| state               | VARCHAR(100) | nullable             |
+| postal_code         | VARCHAR(20)  | nullable             |
+| country             | VARCHAR(80)  | default India        |
+| timezone            | VARCHAR(80)  | default Asia/Kolkata |
+| status              | VARCHAR(30)  | active, inactive     |
+| created_at          | TIMESTAMPTZ  | not null             |
+| updated_at          | TIMESTAMPTZ  | not null             |
+| deleted_at          | TIMESTAMPTZ  | nullable             |
 
 #### common_masters
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | nullable for global masters |
-| common_type_desc | VARCHAR(80) | not null |
-| common_code | VARCHAR(80) | not null |
-| common_desc | VARCHAR(160) | not null |
-| parent_common_code | VARCHAR(80) | nullable |
-| common_srl_no | INT | default 0 |
-| editable | BOOLEAN | default false |
-| active | BOOLEAN | default true |
-| metadata | JSONB | default `{}` |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
+| Column             | Type         | Rules                       |
+| ------------------ | ------------ | --------------------------- |
+| id                 | UUID         | PK                          |
+| hospital_id        | UUID         | nullable for global masters |
+| common_type_desc   | VARCHAR(80)  | not null                    |
+| common_code        | VARCHAR(80)  | not null                    |
+| common_desc        | VARCHAR(160) | not null                    |
+| parent_common_code | VARCHAR(80)  | nullable                    |
+| common_srl_no      | INT          | default 0                   |
+| editable           | BOOLEAN      | default false               |
+| active             | BOOLEAN      | default true                |
+| metadata           | JSONB        | default `{}`                |
+| created_at         | TIMESTAMPTZ  | not null                    |
+| updated_at         | TIMESTAMPTZ  | not null                    |
 
 Unique: `(hospital_id, common_type_desc, common_code)`
 
 Master types required by frontend:
+
 - `GENDER`
 - `DOCUMENT_TYPE`
 - `BLOOD_TYPE`
@@ -458,18 +460,18 @@ Master types required by frontend:
 
 #### taxes
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | nullable |
-| tax_code | VARCHAR(40) | not null |
-| tax_name | VARCHAR(120) | not null |
-| rate | NUMERIC(7,4) | not null |
-| description | TEXT | nullable |
-| active | BOOLEAN | default true |
-| effective_from | DATE | not null |
-| effective_to | DATE | nullable |
-| created_at | TIMESTAMPTZ | not null |
+| Column         | Type         | Rules        |
+| -------------- | ------------ | ------------ |
+| id             | UUID         | PK           |
+| hospital_id    | UUID         | nullable     |
+| tax_code       | VARCHAR(40)  | not null     |
+| tax_name       | VARCHAR(120) | not null     |
+| rate           | NUMERIC(7,4) | not null     |
+| description    | TEXT         | nullable     |
+| active         | BOOLEAN      | default true |
+| effective_from | DATE         | not null     |
+| effective_to   | DATE         | nullable     |
+| created_at     | TIMESTAMPTZ  | not null     |
 
 Unique: `(hospital_id, tax_code, effective_from)`
 
@@ -477,56 +479,56 @@ Unique: `(hospital_id, tax_code, effective_from)`
 
 #### departments
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals, not null |
-| dept_code | VARCHAR(40) | not null |
-| name | VARCHAR(120) | not null |
-| description | TEXT | nullable |
-| location | VARCHAR(200) | nullable |
-| phone | VARCHAR(20) | nullable |
-| head_doctor_id | UUID | nullable FK doctor_profiles |
-| active | BOOLEAN | default true |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column         | Type         | Rules                       |
+| -------------- | ------------ | --------------------------- |
+| id             | UUID         | PK                          |
+| hospital_id    | UUID         | FK hospitals, not null      |
+| dept_code      | VARCHAR(40)  | not null                    |
+| name           | VARCHAR(120) | not null                    |
+| description    | TEXT         | nullable                    |
+| location       | VARCHAR(200) | nullable                    |
+| phone          | VARCHAR(20)  | nullable                    |
+| head_doctor_id | UUID         | nullable FK doctor_profiles |
+| active         | BOOLEAN      | default true                |
+| created_at     | TIMESTAMPTZ  | not null                    |
+| updated_at     | TIMESTAMPTZ  | not null                    |
+| deleted_at     | TIMESTAMPTZ  | nullable                    |
 
 Unique: `(hospital_id, dept_code)`, `(hospital_id, name)`
 
 #### specializations
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| department_id | UUID | FK departments |
-| speciality | VARCHAR(160) | not null |
-| description | TEXT | nullable |
-| active | BOOLEAN | default true |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
+| Column        | Type         | Rules          |
+| ------------- | ------------ | -------------- |
+| id            | UUID         | PK             |
+| hospital_id   | UUID         | FK hospitals   |
+| department_id | UUID         | FK departments |
+| speciality    | VARCHAR(160) | not null       |
+| description   | TEXT         | nullable       |
+| active        | BOOLEAN      | default true   |
+| created_at    | TIMESTAMPTZ  | not null       |
+| updated_at    | TIMESTAMPTZ  | not null       |
 
 Unique: `(hospital_id, department_id, speciality)`
 
 #### staff_profiles
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| user_id | UUID | FK users |
-| department_id | UUID | nullable FK departments |
-| employee_id | VARCHAR(80) | not null |
-| first_name | VARCHAR(100) | not null |
-| last_name | VARCHAR(100) | not null |
-| phone | VARCHAR(20) | nullable |
-| role_label | VARCHAR(80) | nullable |
-| join_date | DATE | nullable |
-| status | VARCHAR(30) | active, inactive, on_leave |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column        | Type         | Rules                      |
+| ------------- | ------------ | -------------------------- |
+| id            | UUID         | PK                         |
+| hospital_id   | UUID         | FK hospitals               |
+| user_id       | UUID         | FK users                   |
+| department_id | UUID         | nullable FK departments    |
+| employee_id   | VARCHAR(80)  | not null                   |
+| first_name    | VARCHAR(100) | not null                   |
+| last_name     | VARCHAR(100) | not null                   |
+| phone         | VARCHAR(20)  | nullable                   |
+| role_label    | VARCHAR(80)  | nullable                   |
+| join_date     | DATE         | nullable                   |
+| status        | VARCHAR(30)  | active, inactive, on_leave |
+| created_at    | TIMESTAMPTZ  | not null                   |
+| updated_at    | TIMESTAMPTZ  | not null                   |
+| deleted_at    | TIMESTAMPTZ  | nullable                   |
 
 Unique: `(hospital_id, employee_id)`, `(hospital_id, user_id)`
 
@@ -534,120 +536,120 @@ Unique: `(hospital_id, employee_id)`, `(hospital_id, user_id)`
 
 #### doctor_profiles
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| user_id | UUID | nullable FK users |
-| department_id | UUID | FK departments |
-| doctor_code | VARCHAR(60) | nullable |
-| first_name | VARCHAR(100) | not null |
-| last_name | VARCHAR(100) | not null |
-| email | VARCHAR(255) | not null |
-| phone | VARCHAR(20) | not null |
-| experience_years | INT | default 0 |
-| consultation_charge | NUMERIC(12,2) | default 0 |
-| active | BOOLEAN | default true |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column              | Type          | Rules             |
+| ------------------- | ------------- | ----------------- |
+| id                  | UUID          | PK                |
+| hospital_id         | UUID          | FK hospitals      |
+| user_id             | UUID          | nullable FK users |
+| department_id       | UUID          | FK departments    |
+| doctor_code         | VARCHAR(60)   | nullable          |
+| first_name          | VARCHAR(100)  | not null          |
+| last_name           | VARCHAR(100)  | not null          |
+| email               | VARCHAR(255)  | not null          |
+| phone               | VARCHAR(20)   | not null          |
+| experience_years    | INT           | default 0         |
+| consultation_charge | NUMERIC(12,2) | default 0         |
+| active              | BOOLEAN       | default true      |
+| created_at          | TIMESTAMPTZ   | not null          |
+| updated_at          | TIMESTAMPTZ   | not null          |
+| deleted_at          | TIMESTAMPTZ   | nullable          |
 
 Unique: `(hospital_id, email)`, `(hospital_id, doctor_code)`
 
 #### doctor_degrees
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| doctor_id | UUID | FK doctor_profiles |
-| degree_name | VARCHAR(120) | not null |
-| institute | VARCHAR(200) | not null |
-| year_of_passing | INT | not null |
-| license_code | VARCHAR(100) | not null |
-| created_at | TIMESTAMPTZ | not null |
+| Column          | Type         | Rules              |
+| --------------- | ------------ | ------------------ |
+| id              | UUID         | PK                 |
+| doctor_id       | UUID         | FK doctor_profiles |
+| degree_name     | VARCHAR(120) | not null           |
+| institute       | VARCHAR(200) | not null           |
+| year_of_passing | INT          | not null           |
+| license_code    | VARCHAR(100) | not null           |
+| created_at      | TIMESTAMPTZ  | not null           |
 
 Unique: `(doctor_id, license_code)`
 
 #### doctor_specializations
 
-| Column | Type | Rules |
-|---|---|---|
-| doctor_id | UUID | FK doctor_profiles |
+| Column            | Type | Rules              |
+| ----------------- | ---- | ------------------ |
+| doctor_id         | UUID | FK doctor_profiles |
 | specialization_id | UUID | FK specializations |
 
 PK: `(doctor_id, specialization_id)`
 
 #### doctor_availability
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| doctor_id | UUID | FK doctor_profiles |
-| day_of_week | INT | 0-6 |
-| start_time | TIME | not null |
-| end_time | TIME | not null |
-| slot_minutes | INT | default 15 |
-| active | BOOLEAN | default true |
+| Column       | Type    | Rules              |
+| ------------ | ------- | ------------------ |
+| id           | UUID    | PK                 |
+| doctor_id    | UUID    | FK doctor_profiles |
+| day_of_week  | INT     | 0-6                |
+| start_time   | TIME    | not null           |
+| end_time     | TIME    | not null           |
+| slot_minutes | INT     | default 15         |
+| active       | BOOLEAN | default true       |
 
 Constraint: `end_time > start_time`
 
 #### doctor_leave
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| doctor_id | UUID | FK doctor_profiles |
-| leave_start | TIMESTAMPTZ | not null |
-| leave_end | TIMESTAMPTZ | not null |
-| reason | TEXT | nullable |
-| status | VARCHAR(30) | approved, cancelled |
+| Column      | Type        | Rules               |
+| ----------- | ----------- | ------------------- |
+| id          | UUID        | PK                  |
+| doctor_id   | UUID        | FK doctor_profiles  |
+| leave_start | TIMESTAMPTZ | not null            |
+| leave_end   | TIMESTAMPTZ | not null            |
+| reason      | TEXT        | nullable            |
+| status      | VARCHAR(30) | approved, cancelled |
 
 ### 8.5 Patients
 
 #### patients
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| patient_id | VARCHAR(40) | human-readable, not null |
-| first_name | VARCHAR(100) | not null |
-| last_name | VARCHAR(100) | not null |
-| email | VARCHAR(255) | nullable |
-| phone | VARCHAR(20) | not null |
-| date_of_birth | DATE | not null |
-| gender_code | VARCHAR(40) | FK common_masters logical |
-| address | TEXT | nullable |
-| emergency_contact | VARCHAR(160) | nullable |
-| emergency_phone | VARCHAR(20) | nullable |
-| blood_type_code | VARCHAR(40) | nullable |
-| allergies | TEXT | nullable |
-| medical_history | TEXT | nullable |
-| status | VARCHAR(30) | active, inactive, deceased |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
-| created_by | UUID | FK users |
-| updated_by | UUID | FK users |
+| Column            | Type         | Rules                      |
+| ----------------- | ------------ | -------------------------- |
+| id                | UUID         | PK                         |
+| hospital_id       | UUID         | FK hospitals               |
+| patient_id        | VARCHAR(40)  | human-readable, not null   |
+| first_name        | VARCHAR(100) | not null                   |
+| last_name         | VARCHAR(100) | not null                   |
+| email             | VARCHAR(255) | nullable                   |
+| phone             | VARCHAR(20)  | not null                   |
+| date_of_birth     | DATE         | not null                   |
+| gender_code       | VARCHAR(40)  | FK common_masters logical  |
+| address           | TEXT         | nullable                   |
+| emergency_contact | VARCHAR(160) | nullable                   |
+| emergency_phone   | VARCHAR(20)  | nullable                   |
+| blood_type_code   | VARCHAR(40)  | nullable                   |
+| allergies         | TEXT         | nullable                   |
+| medical_history   | TEXT         | nullable                   |
+| status            | VARCHAR(30)  | active, inactive, deceased |
+| created_at        | TIMESTAMPTZ  | not null                   |
+| updated_at        | TIMESTAMPTZ  | not null                   |
+| deleted_at        | TIMESTAMPTZ  | nullable                   |
+| created_by        | UUID         | FK users                   |
+| updated_by        | UUID         | FK users                   |
 
 Unique: `(hospital_id, patient_id)`  
 Indexes: `(hospital_id, phone)`, `(hospital_id, last_name, first_name)`, `(hospital_id, email)`
 
 #### patient_documents
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| patient_id | UUID | FK patients |
-| document_type_code | VARCHAR(60) | not null |
-| document_number | VARCHAR(80) | not null |
-| is_verified | BOOLEAN | default false |
-| verified_by | UUID | nullable FK users |
-| verified_at | TIMESTAMPTZ | nullable |
-| file_id | UUID | nullable FK files |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
+| Column             | Type        | Rules             |
+| ------------------ | ----------- | ----------------- |
+| id                 | UUID        | PK                |
+| hospital_id        | UUID        | FK hospitals      |
+| patient_id         | UUID        | FK patients       |
+| document_type_code | VARCHAR(60) | not null          |
+| document_number    | VARCHAR(80) | not null          |
+| is_verified        | BOOLEAN     | default false     |
+| verified_by        | UUID        | nullable FK users |
+| verified_at        | TIMESTAMPTZ | nullable          |
+| file_id            | UUID        | nullable FK files |
+| created_at         | TIMESTAMPTZ | not null          |
+| updated_at         | TIMESTAMPTZ | not null          |
 
 Unique: `(hospital_id, document_type_code, document_number)`
 
@@ -655,49 +657,49 @@ Unique: `(hospital_id, document_type_code, document_number)`
 
 #### appointments
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| appointment_number | VARCHAR(60) | not null |
-| patient_id | UUID | FK patients |
-| doctor_id | UUID | FK doctor_profiles |
-| department_id | UUID | nullable FK departments |
-| specialization_id | UUID | nullable FK specializations |
-| appointment_date | DATE | not null |
-| appointment_time | TIME | not null |
-| duration_minutes | INT | default 15 |
-| status | VARCHAR(30) | scheduled, pending, checked_in, completed, cancelled, no_show |
-| reason | VARCHAR(500) | not null |
-| notes | TEXT | nullable |
-| cancellation_reason | TEXT | nullable |
-| cancelled_by | UUID | nullable FK users |
-| cancelled_at | TIMESTAMPTZ | nullable |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column              | Type         | Rules                                                         |
+| ------------------- | ------------ | ------------------------------------------------------------- |
+| id                  | UUID         | PK                                                            |
+| hospital_id         | UUID         | FK hospitals                                                  |
+| appointment_number  | VARCHAR(60)  | not null                                                      |
+| patient_id          | UUID         | FK patients                                                   |
+| doctor_id           | UUID         | FK doctor_profiles                                            |
+| department_id       | UUID         | nullable FK departments                                       |
+| specialization_id   | UUID         | nullable FK specializations                                   |
+| appointment_date    | DATE         | not null                                                      |
+| appointment_time    | TIME         | not null                                                      |
+| duration_minutes    | INT          | default 15                                                    |
+| status              | VARCHAR(30)  | scheduled, pending, checked_in, completed, cancelled, no_show |
+| reason              | VARCHAR(500) | not null                                                      |
+| notes               | TEXT         | nullable                                                      |
+| cancellation_reason | TEXT         | nullable                                                      |
+| cancelled_by        | UUID         | nullable FK users                                             |
+| cancelled_at        | TIMESTAMPTZ  | nullable                                                      |
+| created_at          | TIMESTAMPTZ  | not null                                                      |
+| updated_at          | TIMESTAMPTZ  | not null                                                      |
+| deleted_at          | TIMESTAMPTZ  | nullable                                                      |
 
 Unique: `(hospital_id, appointment_number)`  
 Conflict index: `(hospital_id, doctor_id, appointment_date, appointment_time)` where status not in cancelled/no_show
 
 #### encounters
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| encounter_number | VARCHAR(60) | not null |
-| patient_id | UUID | FK patients |
-| doctor_id | UUID | nullable FK doctor_profiles |
-| appointment_id | UUID | nullable FK appointments |
-| ipd_admission_id | UUID | nullable FK ipd_admissions |
-| encounter_type | VARCHAR(30) | opd, ipd, emergency |
-| status | VARCHAR(30) | open, closed, cancelled |
-| started_at | TIMESTAMPTZ | not null |
-| closed_at | TIMESTAMPTZ | nullable |
-| chief_complaint | TEXT | nullable |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
+| Column           | Type        | Rules                       |
+| ---------------- | ----------- | --------------------------- |
+| id               | UUID        | PK                          |
+| hospital_id      | UUID        | FK hospitals                |
+| encounter_number | VARCHAR(60) | not null                    |
+| patient_id       | UUID        | FK patients                 |
+| doctor_id        | UUID        | nullable FK doctor_profiles |
+| appointment_id   | UUID        | nullable FK appointments    |
+| ipd_admission_id | UUID        | nullable FK ipd_admissions  |
+| encounter_type   | VARCHAR(30) | opd, ipd, emergency         |
+| status           | VARCHAR(30) | open, closed, cancelled     |
+| started_at       | TIMESTAMPTZ | not null                    |
+| closed_at        | TIMESTAMPTZ | nullable                    |
+| chief_complaint  | TEXT        | nullable                    |
+| created_at       | TIMESTAMPTZ | not null                    |
+| updated_at       | TIMESTAMPTZ | not null                    |
 
 Unique: `(hospital_id, encounter_number)`
 
@@ -705,469 +707,469 @@ Unique: `(hospital_id, encounter_number)`
 
 #### medical_records
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| patient_id | UUID | FK patients |
-| doctor_id | UUID | FK doctor_profiles |
-| appointment_id | UUID | nullable FK appointments |
-| encounter_id | UUID | nullable FK encounters |
-| record_type | VARCHAR(30) | opd, ipd, emergency |
-| diagnosis | TEXT | not null |
-| treatment | TEXT | not null |
-| prescription_text | TEXT | nullable |
-| notes | TEXT | nullable |
-| record_date | DATE | not null |
-| version | INT | default 1 |
-| locked_at | TIMESTAMPTZ | nullable |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| created_by | UUID | FK users |
+| Column            | Type        | Rules                    |
+| ----------------- | ----------- | ------------------------ |
+| id                | UUID        | PK                       |
+| hospital_id       | UUID        | FK hospitals             |
+| patient_id        | UUID        | FK patients              |
+| doctor_id         | UUID        | FK doctor_profiles       |
+| appointment_id    | UUID        | nullable FK appointments |
+| encounter_id      | UUID        | nullable FK encounters   |
+| record_type       | VARCHAR(30) | opd, ipd, emergency      |
+| diagnosis         | TEXT        | not null                 |
+| treatment         | TEXT        | not null                 |
+| prescription_text | TEXT        | nullable                 |
+| notes             | TEXT        | nullable                 |
+| record_date       | DATE        | not null                 |
+| version           | INT         | default 1                |
+| locked_at         | TIMESTAMPTZ | nullable                 |
+| created_at        | TIMESTAMPTZ | not null                 |
+| updated_at        | TIMESTAMPTZ | not null                 |
+| created_by        | UUID        | FK users                 |
 
 Clinical records are append-only after locking. Corrections create a new version.
 
 #### prescriptions
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| prescription_number | VARCHAR(60) | not null |
-| patient_id | UUID | FK patients |
-| doctor_id | UUID | FK doctor_profiles |
-| encounter_id | UUID | nullable FK encounters |
-| medical_record_id | UUID | nullable FK medical_records |
-| status | VARCHAR(30) | draft, active, dispensed, cancelled |
-| notes | TEXT | nullable |
-| prescribed_at | TIMESTAMPTZ | not null |
-| created_at | TIMESTAMPTZ | not null |
+| Column              | Type        | Rules                               |
+| ------------------- | ----------- | ----------------------------------- |
+| id                  | UUID        | PK                                  |
+| hospital_id         | UUID        | FK hospitals                        |
+| prescription_number | VARCHAR(60) | not null                            |
+| patient_id          | UUID        | FK patients                         |
+| doctor_id           | UUID        | FK doctor_profiles                  |
+| encounter_id        | UUID        | nullable FK encounters              |
+| medical_record_id   | UUID        | nullable FK medical_records         |
+| status              | VARCHAR(30) | draft, active, dispensed, cancelled |
+| notes               | TEXT        | nullable                            |
+| prescribed_at       | TIMESTAMPTZ | not null                            |
+| created_at          | TIMESTAMPTZ | not null                            |
 
 #### prescription_items
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| prescription_id | UUID | FK prescriptions |
-| medicine_id | UUID | nullable FK medicines |
-| medicine_name | VARCHAR(200) | not null |
-| dosage | VARCHAR(100) | nullable |
-| frequency | VARCHAR(100) | nullable |
-| duration | VARCHAR(100) | nullable |
-| quantity | NUMERIC(12,2) | nullable |
-| instructions | TEXT | nullable |
-| dispensed_quantity | NUMERIC(12,2) | default 0 |
+| Column             | Type          | Rules                 |
+| ------------------ | ------------- | --------------------- |
+| id                 | UUID          | PK                    |
+| prescription_id    | UUID          | FK prescriptions      |
+| medicine_id        | UUID          | nullable FK medicines |
+| medicine_name      | VARCHAR(200)  | not null              |
+| dosage             | VARCHAR(100)  | nullable              |
+| frequency          | VARCHAR(100)  | nullable              |
+| duration           | VARCHAR(100)  | nullable              |
+| quantity           | NUMERIC(12,2) | nullable              |
+| instructions       | TEXT          | nullable              |
+| dispensed_quantity | NUMERIC(12,2) | default 0             |
 
 ### 8.8 Lab
 
 #### lab_tests
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| test_code | VARCHAR(60) | not null |
-| name | VARCHAR(200) | not null |
-| category_code | VARCHAR(60) | blood, urine, imaging, cardiac, neurological, other |
-| description | TEXT | nullable |
-| price | NUMERIC(12,2) | not null |
-| duration_minutes | INT | nullable |
-| preparation | TEXT | nullable |
-| department_id | UUID | nullable FK departments |
-| active | BOOLEAN | default true |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column           | Type          | Rules                                               |
+| ---------------- | ------------- | --------------------------------------------------- |
+| id               | UUID          | PK                                                  |
+| hospital_id      | UUID          | FK hospitals                                        |
+| test_code        | VARCHAR(60)   | not null                                            |
+| name             | VARCHAR(200)  | not null                                            |
+| category_code    | VARCHAR(60)   | blood, urine, imaging, cardiac, neurological, other |
+| description      | TEXT          | nullable                                            |
+| price            | NUMERIC(12,2) | not null                                            |
+| duration_minutes | INT           | nullable                                            |
+| preparation      | TEXT          | nullable                                            |
+| department_id    | UUID          | nullable FK departments                             |
+| active           | BOOLEAN       | default true                                        |
+| created_at       | TIMESTAMPTZ   | not null                                            |
+| updated_at       | TIMESTAMPTZ   | not null                                            |
+| deleted_at       | TIMESTAMPTZ   | nullable                                            |
 
 Unique: `(hospital_id, test_code)`
 
 #### lab_orders
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| order_number | VARCHAR(60) | not null |
-| patient_id | UUID | FK patients |
-| doctor_id | UUID | nullable FK doctor_profiles |
-| encounter_id | UUID | nullable FK encounters |
-| status | VARCHAR(30) | ordered, sample_collected, in_progress, completed, cancelled |
-| order_date | TIMESTAMPTZ | not null |
-| scheduled_at | TIMESTAMPTZ | nullable |
-| completed_at | TIMESTAMPTZ | nullable |
-| notes | TEXT | nullable |
-| created_at | TIMESTAMPTZ | not null |
+| Column       | Type        | Rules                                                        |
+| ------------ | ----------- | ------------------------------------------------------------ |
+| id           | UUID        | PK                                                           |
+| hospital_id  | UUID        | FK hospitals                                                 |
+| order_number | VARCHAR(60) | not null                                                     |
+| patient_id   | UUID        | FK patients                                                  |
+| doctor_id    | UUID        | nullable FK doctor_profiles                                  |
+| encounter_id | UUID        | nullable FK encounters                                       |
+| status       | VARCHAR(30) | ordered, sample_collected, in_progress, completed, cancelled |
+| order_date   | TIMESTAMPTZ | not null                                                     |
+| scheduled_at | TIMESTAMPTZ | nullable                                                     |
+| completed_at | TIMESTAMPTZ | nullable                                                     |
+| notes        | TEXT        | nullable                                                     |
+| created_at   | TIMESTAMPTZ | not null                                                     |
 
 #### lab_order_items
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| lab_order_id | UUID | FK lab_orders |
-| lab_test_id | UUID | FK lab_tests |
-| status | VARCHAR(30) | ordered, in_progress, completed, cancelled |
-| price_snapshot | NUMERIC(12,2) | not null |
+| Column         | Type          | Rules                                      |
+| -------------- | ------------- | ------------------------------------------ |
+| id             | UUID          | PK                                         |
+| lab_order_id   | UUID          | FK lab_orders                              |
+| lab_test_id    | UUID          | FK lab_tests                               |
+| status         | VARCHAR(30)   | ordered, in_progress, completed, cancelled |
+| price_snapshot | NUMERIC(12,2) | not null                                   |
 
 #### lab_results
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| lab_order_item_id | UUID | FK lab_order_items |
-| result_text | TEXT | nullable |
-| result_json | JSONB | nullable |
-| abnormal_flag | BOOLEAN | default false |
-| file_id | UUID | nullable FK files |
-| verified_by | UUID | nullable FK users |
-| verified_at | TIMESTAMPTZ | nullable |
-| created_at | TIMESTAMPTZ | not null |
+| Column            | Type        | Rules              |
+| ----------------- | ----------- | ------------------ |
+| id                | UUID        | PK                 |
+| lab_order_item_id | UUID        | FK lab_order_items |
+| result_text       | TEXT        | nullable           |
+| result_json       | JSONB       | nullable           |
+| abnormal_flag     | BOOLEAN     | default false      |
+| file_id           | UUID        | nullable FK files  |
+| verified_by       | UUID        | nullable FK users  |
+| verified_at       | TIMESTAMPTZ | nullable           |
+| created_at        | TIMESTAMPTZ | not null           |
 
 ### 8.9 Beds and IPD
 
 #### beds
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| bed_number | VARCHAR(60) | not null |
-| ward | VARCHAR(120) | not null |
-| bed_type | VARCHAR(30) | icu, non_icu |
-| room_type | VARCHAR(30) | general, private, semi_private, icu |
-| status | VARCHAR(30) | available, occupied, maintenance, cleaning |
-| equipment | JSONB | default `[]` |
-| daily_rate | NUMERIC(12,2) | not null |
-| active | BOOLEAN | default true |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column      | Type          | Rules                                      |
+| ----------- | ------------- | ------------------------------------------ |
+| id          | UUID          | PK                                         |
+| hospital_id | UUID          | FK hospitals                               |
+| bed_number  | VARCHAR(60)   | not null                                   |
+| ward        | VARCHAR(120)  | not null                                   |
+| bed_type    | VARCHAR(30)   | icu, non_icu                               |
+| room_type   | VARCHAR(30)   | general, private, semi_private, icu        |
+| status      | VARCHAR(30)   | available, occupied, maintenance, cleaning |
+| equipment   | JSONB         | default `[]`                               |
+| daily_rate  | NUMERIC(12,2) | not null                                   |
+| active      | BOOLEAN       | default true                               |
+| created_at  | TIMESTAMPTZ   | not null                                   |
+| updated_at  | TIMESTAMPTZ   | not null                                   |
+| deleted_at  | TIMESTAMPTZ   | nullable                                   |
 
 Unique: `(hospital_id, bed_number)`
 
 #### ipd_admissions
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| admission_number | VARCHAR(60) | not null |
-| patient_id | UUID | FK patients |
-| primary_doctor_id | UUID | FK doctor_profiles |
-| current_bed_id | UUID | nullable FK beds |
-| admission_date | TIMESTAMPTZ | not null |
-| discharge_date | TIMESTAMPTZ | nullable |
-| admission_type | VARCHAR(30) | emergency, planned, transfer |
-| primary_diagnosis | TEXT | not null |
-| treatment_plan | TEXT | nullable |
-| discharge_summary | TEXT | nullable |
-| total_cost | NUMERIC(12,2) | default 0 |
-| status | VARCHAR(30) | admitted, discharged, transferred, cancelled |
-| notes | TEXT | nullable |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
+| Column            | Type          | Rules                                        |
+| ----------------- | ------------- | -------------------------------------------- |
+| id                | UUID          | PK                                           |
+| hospital_id       | UUID          | FK hospitals                                 |
+| admission_number  | VARCHAR(60)   | not null                                     |
+| patient_id        | UUID          | FK patients                                  |
+| primary_doctor_id | UUID          | FK doctor_profiles                           |
+| current_bed_id    | UUID          | nullable FK beds                             |
+| admission_date    | TIMESTAMPTZ   | not null                                     |
+| discharge_date    | TIMESTAMPTZ   | nullable                                     |
+| admission_type    | VARCHAR(30)   | emergency, planned, transfer                 |
+| primary_diagnosis | TEXT          | not null                                     |
+| treatment_plan    | TEXT          | nullable                                     |
+| discharge_summary | TEXT          | nullable                                     |
+| total_cost        | NUMERIC(12,2) | default 0                                    |
+| status            | VARCHAR(30)   | admitted, discharged, transferred, cancelled |
+| notes             | TEXT          | nullable                                     |
+| created_at        | TIMESTAMPTZ   | not null                                     |
+| updated_at        | TIMESTAMPTZ   | not null                                     |
 
 Unique: `(hospital_id, admission_number)`
 
 #### bed_assignments
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| bed_id | UUID | FK beds |
-| patient_id | UUID | FK patients |
-| ipd_admission_id | UUID | FK ipd_admissions |
-| assigned_at | TIMESTAMPTZ | not null |
-| released_at | TIMESTAMPTZ | nullable |
-| daily_rate_snapshot | NUMERIC(12,2) | not null |
-| assigned_by | UUID | FK users |
+| Column              | Type          | Rules             |
+| ------------------- | ------------- | ----------------- |
+| id                  | UUID          | PK                |
+| hospital_id         | UUID          | FK hospitals      |
+| bed_id              | UUID          | FK beds           |
+| patient_id          | UUID          | FK patients       |
+| ipd_admission_id    | UUID          | FK ipd_admissions |
+| assigned_at         | TIMESTAMPTZ   | not null          |
+| released_at         | TIMESTAMPTZ   | nullable          |
+| daily_rate_snapshot | NUMERIC(12,2) | not null          |
+| assigned_by         | UUID          | FK users          |
 
 Only one active assignment per bed.
 
 #### ipd_entries
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| ipd_admission_id | UUID | FK ipd_admissions |
-| patient_id | UUID | FK patients |
-| entry_date | DATE | not null |
-| entry_time | TIME | not null |
-| entry_type | VARCHAR(40) | doctor_visit, medication, lab_test, procedure, nursing_note |
-| doctor_id | UUID | nullable FK doctor_profiles |
-| medicine_id | UUID | nullable FK medicines |
-| lab_test_id | UUID | nullable FK lab_tests |
-| description | TEXT | not null |
-| quantity | NUMERIC(12,2) | nullable |
-| dosage | VARCHAR(100) | nullable |
-| frequency | VARCHAR(100) | nullable |
-| duration | VARCHAR(100) | nullable |
-| results | TEXT | nullable |
-| notes | TEXT | nullable |
-| created_by | UUID | FK users |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
+| Column           | Type          | Rules                                                       |
+| ---------------- | ------------- | ----------------------------------------------------------- |
+| id               | UUID          | PK                                                          |
+| hospital_id      | UUID          | FK hospitals                                                |
+| ipd_admission_id | UUID          | FK ipd_admissions                                           |
+| patient_id       | UUID          | FK patients                                                 |
+| entry_date       | DATE          | not null                                                    |
+| entry_time       | TIME          | not null                                                    |
+| entry_type       | VARCHAR(40)   | doctor_visit, medication, lab_test, procedure, nursing_note |
+| doctor_id        | UUID          | nullable FK doctor_profiles                                 |
+| medicine_id      | UUID          | nullable FK medicines                                       |
+| lab_test_id      | UUID          | nullable FK lab_tests                                       |
+| description      | TEXT          | not null                                                    |
+| quantity         | NUMERIC(12,2) | nullable                                                    |
+| dosage           | VARCHAR(100)  | nullable                                                    |
+| frequency        | VARCHAR(100)  | nullable                                                    |
+| duration         | VARCHAR(100)  | nullable                                                    |
+| results          | TEXT          | nullable                                                    |
+| notes            | TEXT          | nullable                                                    |
+| created_by       | UUID          | FK users                                                    |
+| created_at       | TIMESTAMPTZ   | not null                                                    |
+| updated_at       | TIMESTAMPTZ   | not null                                                    |
 
 ### 8.10 Pharmacy
 
 #### medicines
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| medicine_code | VARCHAR(60) | nullable |
-| name | VARCHAR(200) | not null |
-| generic_name | VARCHAR(200) | nullable |
-| manufacturer | VARCHAR(200) | nullable |
-| category_code | VARCHAR(60) | nullable |
-| dosage | VARCHAR(80) | nullable |
-| unit | VARCHAR(40) | nullable |
-| description | TEXT | nullable |
-| min_stock | NUMERIC(12,2) | default 10 |
-| active | BOOLEAN | default true |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column        | Type          | Rules        |
+| ------------- | ------------- | ------------ |
+| id            | UUID          | PK           |
+| hospital_id   | UUID          | FK hospitals |
+| medicine_code | VARCHAR(60)   | nullable     |
+| name          | VARCHAR(200)  | not null     |
+| generic_name  | VARCHAR(200)  | nullable     |
+| manufacturer  | VARCHAR(200)  | nullable     |
+| category_code | VARCHAR(60)   | nullable     |
+| dosage        | VARCHAR(80)   | nullable     |
+| unit          | VARCHAR(40)   | nullable     |
+| description   | TEXT          | nullable     |
+| min_stock     | NUMERIC(12,2) | default 10   |
+| active        | BOOLEAN       | default true |
+| created_at    | TIMESTAMPTZ   | not null     |
+| updated_at    | TIMESTAMPTZ   | not null     |
+| deleted_at    | TIMESTAMPTZ   | nullable     |
 
 Unique: `(hospital_id, medicine_code)`
 
 #### medicine_batches
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| medicine_id | UUID | FK medicines |
-| batch_number | VARCHAR(80) | not null |
-| manufacturing_date | DATE | nullable |
-| expiry_date | DATE | not null |
-| purchase_date | DATE | nullable |
-| cost_price | NUMERIC(12,2) | default 0 |
-| sell_price | NUMERIC(12,2) | not null |
-| opening_quantity | NUMERIC(12,2) | not null |
-| remaining_quantity | NUMERIC(12,2) | not null |
-| expired | BOOLEAN | default false |
-| low_stock | BOOLEAN | default false |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
+| Column             | Type          | Rules         |
+| ------------------ | ------------- | ------------- |
+| id                 | UUID          | PK            |
+| hospital_id        | UUID          | FK hospitals  |
+| medicine_id        | UUID          | FK medicines  |
+| batch_number       | VARCHAR(80)   | not null      |
+| manufacturing_date | DATE          | nullable      |
+| expiry_date        | DATE          | not null      |
+| purchase_date      | DATE          | nullable      |
+| cost_price         | NUMERIC(12,2) | default 0     |
+| sell_price         | NUMERIC(12,2) | not null      |
+| opening_quantity   | NUMERIC(12,2) | not null      |
+| remaining_quantity | NUMERIC(12,2) | not null      |
+| expired            | BOOLEAN       | default false |
+| low_stock          | BOOLEAN       | default false |
+| created_at         | TIMESTAMPTZ   | not null      |
+| updated_at         | TIMESTAMPTZ   | not null      |
 
 Unique: `(hospital_id, medicine_id, batch_number)`
 
 #### medicine_batch_taxes
 
-| Column | Type | Rules |
-|---|---|---|
-| batch_id | UUID | FK medicine_batches |
-| tax_id | UUID | FK taxes |
-| rate_snapshot | NUMERIC(7,4) | not null |
+| Column        | Type         | Rules               |
+| ------------- | ------------ | ------------------- |
+| batch_id      | UUID         | FK medicine_batches |
+| tax_id        | UUID         | FK taxes            |
+| rate_snapshot | NUMERIC(7,4) | not null            |
 
 PK: `(batch_id, tax_id)`
 
 #### medicine_stock_transactions
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| medicine_id | UUID | FK medicines |
-| batch_id | UUID | FK medicine_batches |
-| transaction_type | VARCHAR(40) | purchase, dispense, adjustment, return, expiry_writeoff |
-| quantity | NUMERIC(12,2) | not null |
-| previous_quantity | NUMERIC(12,2) | not null |
-| new_quantity | NUMERIC(12,2) | not null |
-| reference_type | VARCHAR(60) | prescription, invoice, manual |
-| reference_id | UUID | nullable |
-| notes | TEXT | nullable |
-| created_by | UUID | FK users |
-| created_at | TIMESTAMPTZ | not null |
+| Column            | Type          | Rules                                                   |
+| ----------------- | ------------- | ------------------------------------------------------- |
+| id                | UUID          | PK                                                      |
+| hospital_id       | UUID          | FK hospitals                                            |
+| medicine_id       | UUID          | FK medicines                                            |
+| batch_id          | UUID          | FK medicine_batches                                     |
+| transaction_type  | VARCHAR(40)   | purchase, dispense, adjustment, return, expiry_writeoff |
+| quantity          | NUMERIC(12,2) | not null                                                |
+| previous_quantity | NUMERIC(12,2) | not null                                                |
+| new_quantity      | NUMERIC(12,2) | not null                                                |
+| reference_type    | VARCHAR(60)   | prescription, invoice, manual                           |
+| reference_id      | UUID          | nullable                                                |
+| notes             | TEXT          | nullable                                                |
+| created_by        | UUID          | FK users                                                |
+| created_at        | TIMESTAMPTZ   | not null                                                |
 
 ### 8.11 Billing, Payments, Insurance
 
 #### invoices
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| patient_id | UUID | FK patients |
-| encounter_id | UUID | nullable FK encounters |
-| ipd_admission_id | UUID | nullable FK ipd_admissions |
-| invoice_number | VARCHAR(80) | not null |
-| status | VARCHAR(30) | draft, pending, paid, partially_paid, overdue, cancelled, refunded |
-| subtotal | NUMERIC(12,2) | not null |
-| total_sgst | NUMERIC(12,2) | default 0 |
-| total_cgst | NUMERIC(12,2) | default 0 |
-| total_igst | NUMERIC(12,2) | default 0 |
-| total_service_tax | NUMERIC(12,2) | default 0 |
-| total_tax | NUMERIC(12,2) | default 0 |
-| discount | NUMERIC(12,2) | default 0 |
-| discount_type | VARCHAR(20) | percentage, amount |
-| total_amount | NUMERIC(12,2) | not null |
-| paid_amount | NUMERIC(12,2) | default 0 |
-| balance_amount | NUMERIC(12,2) | not null |
-| invoice_date | DATE | not null |
-| due_date | DATE | nullable |
-| paid_at | TIMESTAMPTZ | nullable |
-| notes | TEXT | nullable |
-| finalized_at | TIMESTAMPTZ | nullable |
-| created_at | TIMESTAMPTZ | not null |
-| updated_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column            | Type          | Rules                                                              |
+| ----------------- | ------------- | ------------------------------------------------------------------ |
+| id                | UUID          | PK                                                                 |
+| hospital_id       | UUID          | FK hospitals                                                       |
+| patient_id        | UUID          | FK patients                                                        |
+| encounter_id      | UUID          | nullable FK encounters                                             |
+| ipd_admission_id  | UUID          | nullable FK ipd_admissions                                         |
+| invoice_number    | VARCHAR(80)   | not null                                                           |
+| status            | VARCHAR(30)   | draft, pending, paid, partially_paid, overdue, cancelled, refunded |
+| subtotal          | NUMERIC(12,2) | not null                                                           |
+| total_sgst        | NUMERIC(12,2) | default 0                                                          |
+| total_cgst        | NUMERIC(12,2) | default 0                                                          |
+| total_igst        | NUMERIC(12,2) | default 0                                                          |
+| total_service_tax | NUMERIC(12,2) | default 0                                                          |
+| total_tax         | NUMERIC(12,2) | default 0                                                          |
+| discount          | NUMERIC(12,2) | default 0                                                          |
+| discount_type     | VARCHAR(20)   | percentage, amount                                                 |
+| total_amount      | NUMERIC(12,2) | not null                                                           |
+| paid_amount       | NUMERIC(12,2) | default 0                                                          |
+| balance_amount    | NUMERIC(12,2) | not null                                                           |
+| invoice_date      | DATE          | not null                                                           |
+| due_date          | DATE          | nullable                                                           |
+| paid_at           | TIMESTAMPTZ   | nullable                                                           |
+| notes             | TEXT          | nullable                                                           |
+| finalized_at      | TIMESTAMPTZ   | nullable                                                           |
+| created_at        | TIMESTAMPTZ   | not null                                                           |
+| updated_at        | TIMESTAMPTZ   | not null                                                           |
+| deleted_at        | TIMESTAMPTZ   | nullable                                                           |
 
 Unique: `(hospital_id, invoice_number)`
 
 #### invoice_items
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| invoice_id | UUID | FK invoices |
-| item_type | VARCHAR(40) | consultation, medicine, test, bed, procedure, other |
-| reference_id | UUID | nullable |
-| batch_id | UUID | nullable FK medicine_batches |
-| description | VARCHAR(500) | not null |
-| quantity | NUMERIC(12,2) | not null |
-| unit_price | NUMERIC(12,2) | not null |
-| sgst_rate | NUMERIC(7,4) | default 0 |
-| cgst_rate | NUMERIC(7,4) | default 0 |
-| igst_rate | NUMERIC(7,4) | default 0 |
-| service_tax_rate | NUMERIC(7,4) | default 0 |
-| sgst_amount | NUMERIC(12,2) | default 0 |
-| cgst_amount | NUMERIC(12,2) | default 0 |
-| igst_amount | NUMERIC(12,2) | default 0 |
-| service_tax_amount | NUMERIC(12,2) | default 0 |
-| total_price | NUMERIC(12,2) | not null |
-| service_date | DATE | not null |
+| Column             | Type          | Rules                                               |
+| ------------------ | ------------- | --------------------------------------------------- |
+| id                 | UUID          | PK                                                  |
+| invoice_id         | UUID          | FK invoices                                         |
+| item_type          | VARCHAR(40)   | consultation, medicine, test, bed, procedure, other |
+| reference_id       | UUID          | nullable                                            |
+| batch_id           | UUID          | nullable FK medicine_batches                        |
+| description        | VARCHAR(500)  | not null                                            |
+| quantity           | NUMERIC(12,2) | not null                                            |
+| unit_price         | NUMERIC(12,2) | not null                                            |
+| sgst_rate          | NUMERIC(7,4)  | default 0                                           |
+| cgst_rate          | NUMERIC(7,4)  | default 0                                           |
+| igst_rate          | NUMERIC(7,4)  | default 0                                           |
+| service_tax_rate   | NUMERIC(7,4)  | default 0                                           |
+| sgst_amount        | NUMERIC(12,2) | default 0                                           |
+| cgst_amount        | NUMERIC(12,2) | default 0                                           |
+| igst_amount        | NUMERIC(12,2) | default 0                                           |
+| service_tax_amount | NUMERIC(12,2) | default 0                                           |
+| total_price        | NUMERIC(12,2) | not null                                            |
+| service_date       | DATE          | not null                                            |
 
 #### payments
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| invoice_id | UUID | FK invoices |
-| payment_number | VARCHAR(80) | not null |
-| amount | NUMERIC(12,2) | not null |
-| payment_method | VARCHAR(40) | cash, card, insurance, bank_transfer, upi |
-| transaction_reference | VARCHAR(160) | nullable |
-| payment_status | VARCHAR(30) | pending, success, failed, reversed |
-| paid_at | TIMESTAMPTZ | not null |
-| received_by | UUID | FK users |
-| idempotency_key | VARCHAR(120) | nullable |
-| notes | TEXT | nullable |
-| created_at | TIMESTAMPTZ | not null |
+| Column                | Type          | Rules                                     |
+| --------------------- | ------------- | ----------------------------------------- |
+| id                    | UUID          | PK                                        |
+| hospital_id           | UUID          | FK hospitals                              |
+| invoice_id            | UUID          | FK invoices                               |
+| payment_number        | VARCHAR(80)   | not null                                  |
+| amount                | NUMERIC(12,2) | not null                                  |
+| payment_method        | VARCHAR(40)   | cash, card, insurance, bank_transfer, upi |
+| transaction_reference | VARCHAR(160)  | nullable                                  |
+| payment_status        | VARCHAR(30)   | pending, success, failed, reversed        |
+| paid_at               | TIMESTAMPTZ   | not null                                  |
+| received_by           | UUID          | FK users                                  |
+| idempotency_key       | VARCHAR(120)  | nullable                                  |
+| notes                 | TEXT          | nullable                                  |
+| created_at            | TIMESTAMPTZ   | not null                                  |
 
 Unique: `(hospital_id, payment_number)`, `(hospital_id, idempotency_key)`
 
 #### refunds
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| payment_id | UUID | FK payments |
-| amount | NUMERIC(12,2) | not null |
-| reason | TEXT | not null |
-| status | VARCHAR(30) | pending, approved, rejected, completed |
-| approved_by | UUID | nullable FK users |
-| created_at | TIMESTAMPTZ | not null |
+| Column      | Type          | Rules                                  |
+| ----------- | ------------- | -------------------------------------- |
+| id          | UUID          | PK                                     |
+| payment_id  | UUID          | FK payments                            |
+| amount      | NUMERIC(12,2) | not null                               |
+| reason      | TEXT          | not null                               |
+| status      | VARCHAR(30)   | pending, approved, rejected, completed |
+| approved_by | UUID          | nullable FK users                      |
+| created_at  | TIMESTAMPTZ   | not null                               |
 
 #### insurance_policies
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| patient_id | UUID | FK patients |
-| provider_name | VARCHAR(200) | not null |
-| policy_number | VARCHAR(120) | not null |
-| holder_name | VARCHAR(200) | nullable |
-| coverage_amount | NUMERIC(12,2) | nullable |
-| valid_from | DATE | nullable |
-| valid_to | DATE | nullable |
-| status | VARCHAR(30) | active, expired, inactive |
+| Column          | Type          | Rules                     |
+| --------------- | ------------- | ------------------------- |
+| id              | UUID          | PK                        |
+| hospital_id     | UUID          | FK hospitals              |
+| patient_id      | UUID          | FK patients               |
+| provider_name   | VARCHAR(200)  | not null                  |
+| policy_number   | VARCHAR(120)  | not null                  |
+| holder_name     | VARCHAR(200)  | nullable                  |
+| coverage_amount | NUMERIC(12,2) | nullable                  |
+| valid_from      | DATE          | nullable                  |
+| valid_to        | DATE          | nullable                  |
+| status          | VARCHAR(30)   | active, expired, inactive |
 
 #### insurance_claims
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | FK hospitals |
-| invoice_id | UUID | FK invoices |
-| policy_id | UUID | FK insurance_policies |
-| claim_number | VARCHAR(120) | nullable |
-| claimed_amount | NUMERIC(12,2) | not null |
-| approved_amount | NUMERIC(12,2) | nullable |
-| status | VARCHAR(30) | draft, submitted, approved, rejected, settled |
-| submitted_at | TIMESTAMPTZ | nullable |
-| settled_at | TIMESTAMPTZ | nullable |
-| notes | TEXT | nullable |
+| Column          | Type          | Rules                                         |
+| --------------- | ------------- | --------------------------------------------- |
+| id              | UUID          | PK                                            |
+| hospital_id     | UUID          | FK hospitals                                  |
+| invoice_id      | UUID          | FK invoices                                   |
+| policy_id       | UUID          | FK insurance_policies                         |
+| claim_number    | VARCHAR(120)  | nullable                                      |
+| claimed_amount  | NUMERIC(12,2) | not null                                      |
+| approved_amount | NUMERIC(12,2) | nullable                                      |
+| status          | VARCHAR(30)   | draft, submitted, approved, rejected, settled |
+| submitted_at    | TIMESTAMPTZ   | nullable                                      |
+| settled_at      | TIMESTAMPTZ   | nullable                                      |
+| notes           | TEXT          | nullable                                      |
 
 ### 8.12 Files, Notifications, Logs
 
 #### files
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | nullable FK hospitals |
-| owner_type | VARCHAR(60) | patient, lab_result, invoice, prescription |
-| owner_id | UUID | nullable |
-| original_name | VARCHAR(255) | not null |
-| storage_key | TEXT | not null |
-| mime_type | VARCHAR(120) | not null |
-| file_size | BIGINT | not null |
-| checksum_sha256 | CHAR(64) | not null |
-| visibility | VARCHAR(30) | private, internal |
-| uploaded_by | UUID | FK users |
-| uploaded_at | TIMESTAMPTZ | not null |
-| deleted_at | TIMESTAMPTZ | nullable |
+| Column          | Type         | Rules                                      |
+| --------------- | ------------ | ------------------------------------------ |
+| id              | UUID         | PK                                         |
+| hospital_id     | UUID         | nullable FK hospitals                      |
+| owner_type      | VARCHAR(60)  | patient, lab_result, invoice, prescription |
+| owner_id        | UUID         | nullable                                   |
+| original_name   | VARCHAR(255) | not null                                   |
+| storage_key     | TEXT         | not null                                   |
+| mime_type       | VARCHAR(120) | not null                                   |
+| file_size       | BIGINT       | not null                                   |
+| checksum_sha256 | CHAR(64)     | not null                                   |
+| visibility      | VARCHAR(30)  | private, internal                          |
+| uploaded_by     | UUID         | FK users                                   |
+| uploaded_at     | TIMESTAMPTZ  | not null                                   |
+| deleted_at      | TIMESTAMPTZ  | nullable                                   |
 
 #### notifications
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | nullable FK hospitals |
-| user_id | UUID | FK users |
-| type | VARCHAR(40) | info, warning, alert, success |
-| channel | VARCHAR(30) | in_app, email, sms |
-| title | VARCHAR(200) | not null |
-| message | TEXT | not null |
-| payload | JSONB | default `{}` |
-| read_at | TIMESTAMPTZ | nullable |
-| delivered_at | TIMESTAMPTZ | nullable |
-| created_at | TIMESTAMPTZ | not null |
+| Column       | Type         | Rules                         |
+| ------------ | ------------ | ----------------------------- |
+| id           | UUID         | PK                            |
+| hospital_id  | UUID         | nullable FK hospitals         |
+| user_id      | UUID         | FK users                      |
+| type         | VARCHAR(40)  | info, warning, alert, success |
+| channel      | VARCHAR(30)  | in_app, email, sms            |
+| title        | VARCHAR(200) | not null                      |
+| message      | TEXT         | not null                      |
+| payload      | JSONB        | default `{}`                  |
+| read_at      | TIMESTAMPTZ  | nullable                      |
+| delivered_at | TIMESTAMPTZ  | nullable                      |
+| created_at   | TIMESTAMPTZ  | not null                      |
 
 #### audit_logs
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | nullable FK hospitals |
-| actor_user_id | UUID | nullable FK users |
-| action | VARCHAR(120) | not null |
-| resource_type | VARCHAR(80) | not null |
-| resource_id | UUID | nullable |
-| old_values | JSONB | nullable |
-| new_values | JSONB | nullable |
-| ip_address | INET | nullable |
-| user_agent | TEXT | nullable |
-| request_id | UUID | nullable |
-| created_at | TIMESTAMPTZ | not null |
+| Column        | Type         | Rules                 |
+| ------------- | ------------ | --------------------- |
+| id            | UUID         | PK                    |
+| hospital_id   | UUID         | nullable FK hospitals |
+| actor_user_id | UUID         | nullable FK users     |
+| action        | VARCHAR(120) | not null              |
+| resource_type | VARCHAR(80)  | not null              |
+| resource_id   | UUID         | nullable              |
+| old_values    | JSONB        | nullable              |
+| new_values    | JSONB        | nullable              |
+| ip_address    | INET         | nullable              |
+| user_agent    | TEXT         | nullable              |
+| request_id    | UUID         | nullable              |
+| created_at    | TIMESTAMPTZ  | not null              |
 
 #### activity_logs
 
-| Column | Type | Rules |
-|---|---|---|
-| id | UUID | PK |
-| hospital_id | UUID | nullable |
-| actor_user_id | UUID | nullable |
-| activity_type | VARCHAR(80) | not null |
-| description | TEXT | not null |
-| metadata | JSONB | default `{}` |
-| created_at | TIMESTAMPTZ | not null |
+| Column        | Type        | Rules        |
+| ------------- | ----------- | ------------ |
+| id            | UUID        | PK           |
+| hospital_id   | UUID        | nullable     |
+| actor_user_id | UUID        | nullable     |
+| activity_type | VARCHAR(80) | not null     |
+| description   | TEXT        | not null     |
+| metadata      | JSONB       | default `{}` |
+| created_at    | TIMESTAMPTZ | not null     |
 
 ## 9. ER Diagrams
 
@@ -1268,9 +1270,7 @@ Error:
   "message": "Validation failed",
   "error": {
     "code": "VALIDATION_ERROR",
-    "details": [
-      { "field": "phone", "message": "Phone is required" }
-    ]
+    "details": [{ "field": "phone", "message": "Phone is required" }]
   },
   "requestId": "uuid"
 }
@@ -1343,10 +1343,12 @@ Response:
 ```
 
 Validation:
+
 - `username` required.
 - `password` required.
 
 Errors:
+
 - 401 invalid credentials.
 - 423 account locked.
 - 429 too many attempts.
@@ -1448,9 +1450,7 @@ Response:
 ```json
 {
   "success": true,
-  "data": [
-    { "id": "uuid", "taxCode": "SGST", "taxName": "State GST", "rate": 9, "active": true }
-  ]
+  "data": [{ "id": "uuid", "taxCode": "SGST", "taxName": "State GST", "rate": 9, "active": true }]
 }
 ```
 
@@ -1564,6 +1564,7 @@ Request:
 ```
 
 Validation:
+
 - First name, last name required.
 - Phone required and normalized.
 - DOB must not be in future.
@@ -1573,6 +1574,7 @@ Validation:
 - Unique document per hospital.
 
 Business rules:
+
 - Generate `patientId` server-side if missing.
 - Duplicate warning on same phone + DOB + name.
 - Patient documents must belong to same hospital.
@@ -1631,6 +1633,7 @@ Response:
 #### POST `/doctor/register`
 
 Validation:
+
 - Email unique per hospital.
 - Phone required.
 - Department must exist and be active.
@@ -1640,12 +1643,14 @@ Validation:
 - Consultation charge >= 0.
 
 Business rules:
+
 - License code unique per doctor and preferably unique per hospital.
 - Doctor cannot be assigned to inactive department.
 
 ### 11.6 Departments and Specializations
 
 Endpoints:
+
 - `POST /department/search`
 - `GET /department/{id}`
 - `POST /department`
@@ -1657,6 +1662,7 @@ Endpoints:
 - `PUT /specialization/{id}`
 
 Business rules:
+
 - Cannot delete department with active doctors, appointments, lab tests, or beds unless soft delete is allowed and dependent records remain readable.
 - Head doctor must belong to same hospital and department.
 
@@ -1696,6 +1702,7 @@ Request:
 ```
 
 Validation:
+
 - Patient and doctor must belong to same hospital.
 - Doctor must be active.
 - Appointment date/time must match availability unless override permission is present.
@@ -1720,6 +1727,7 @@ stateDiagram-v2
 ### 11.8 Medical Records
 
 Endpoints:
+
 - `GET /medical-records?patientId=...`
 - `POST /medical-records/register`
 - `GET /medical-records/{id}`
@@ -1728,6 +1736,7 @@ Endpoints:
 - `POST /medical-records/{id}/amendments`
 
 Business rules:
+
 - Doctors can create records for their own encounters.
 - Nurses can add nursing notes but cannot alter diagnosis unless permission granted.
 - Locked medical records cannot be edited; amendments create new versions.
@@ -1735,6 +1744,7 @@ Business rules:
 ### 11.9 Lab Tests
 
 Endpoints:
+
 - `POST /lab-tests/search`
 - `GET /lab-tests/{id}`
 - `POST /lab-tests`
@@ -1747,6 +1757,7 @@ Endpoints:
 - `POST /lab-results/{id}/verify`
 
 Business rules:
+
 - Lab orders may originate from appointment, encounter, IPD entry, or manual bill entry.
 - Completed results require verification.
 - Result file upload uses `files` module.
@@ -1754,6 +1765,7 @@ Business rules:
 ### 11.10 Beds and IPD
 
 Endpoints:
+
 - `POST /beds/search`
 - `GET /beds/{id}`
 - `POST /beds`
@@ -1767,6 +1779,7 @@ Endpoints:
 - `POST /ipd/admissions/{id}/entries`
 
 Business rules:
+
 - A bed cannot have more than one active assignment.
 - Only available beds can be assigned.
 - Discharge releases the bed and generates final billable bed charges.
@@ -1775,6 +1788,7 @@ Business rules:
 ### 11.11 Pharmacy
 
 Endpoints:
+
 - `POST /medicine/search`
 - `GET /medicine/{id}`
 - `POST /medicine/register`
@@ -1784,6 +1798,7 @@ Endpoints:
 - `GET /medicine/{id}/stock-ledger`
 
 Business rules:
+
 - Stock changes only through stock transactions.
 - Dispense uses FEFO: first-expiring, first-out.
 - Cannot dispense expired batch.
@@ -1793,6 +1808,7 @@ Business rules:
 ### 11.12 Billing
 
 Endpoints:
+
 - `POST /invoices/search`
 - `GET /invoices/{id}`
 - `POST /invoices`
@@ -1828,6 +1844,7 @@ Invoice preview request:
 ```
 
 Business rules:
+
 - Draft invoice can be edited.
 - Finalized invoice cannot be edited except payment/refund/cancel flow.
 - Payments cannot exceed balance unless overpayment handling is enabled.
@@ -1837,6 +1854,7 @@ Business rules:
 ### 11.13 Notifications
 
 Endpoints:
+
 - `GET /notifications`
 - `PATCH /notifications/{id}/read`
 - `PATCH /notifications/read-all`
@@ -1844,6 +1862,7 @@ Endpoints:
 - `PUT /notification-preferences`
 
 Notification triggers:
+
 - Appointment reminders.
 - New admission.
 - Medicine low stock.
@@ -1855,9 +1874,11 @@ Notification triggers:
 ### 11.14 Search
 
 Endpoint:
+
 - `GET /search/global?q=&hospitalId=`
 
 Searchable resources:
+
 - Patients by name, phone, email, patient ID, document number.
 - Doctors by name, specialization, phone.
 - Appointments by patient/doctor/reason/date.
@@ -1867,6 +1888,7 @@ Searchable resources:
 ### 11.15 Reports and Dashboard
 
 Endpoints:
+
 - `GET /reports/dashboard?hospitalId=&date=`
 - `GET /reports/revenue?dateFrom=&dateTo=`
 - `GET /reports/appointments?dateFrom=&dateTo=`
@@ -1896,27 +1918,27 @@ Dashboard response:
 
 Legend: R read, C create, U update, D delete, A approve/action, E export.
 
-| Module | Super Admin | Hospital Admin | Doctor | Nurse | Receptionist | Lab Staff | Pharmacist | Billing | Patient | Auditor |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Hospitals | CRUD | R/U own | - | - | - | - | - | - | - | R |
-| Users/Roles | CRUD | CRUD own hospital | R self | R self | R self | R self | R self | R self | R self | R |
-| Patients | CRUD/E | CRUD/E | R/U clinical | R/U limited | CRUD | R limited | R limited | R billing | R self | R/E |
-| Documents | CRUD | CRUD | R clinical | R clinical | C/R | R lab | - | R billing | R self | R |
-| Doctors | CRUD | CRUD | R/U self | R | R | R | R | R | R | R |
-| Departments | CRUD | CRUD | R | R | R | R | R | R | R | R |
-| Appointments | CRUD | CRUD | R/U assigned | R/U check-in | CRUD | R | R | R | R self | R |
-| Medical Records | CRUD | R/E | CRUD assigned | C/R nursing | R limited | R related | R prescription | - | R self limited | R/E |
-| Prescriptions | CRUD | R | CRUD assigned | R | R | R | R/U dispense | R | R self | R |
-| Lab Tests Catalog | CRUD | CRUD | R | R | R | CRUD | R | R | R | R |
-| Lab Orders/Results | CRUD | R | C/R | C/R | C/R | CRUD/verify | R | R | R self | R |
-| Beds/IPD | CRUD | CRUD | R/U assigned | CRUD entries | C/R admissions | R | R | R | R self | R |
-| Pharmacy | CRUD | CRUD | R | R | R | R | CRUD | R | - | R |
-| Billing | CRUD | CRUD/E | R | R | C/R | R | R | CRUD | R self | R/E |
-| Payments/Refunds | CRUD | CRUD/A | - | - | C cash | - | - | CRUD/A | R self | R/E |
-| Insurance | CRUD | CRUD | R | - | C/R | - | - | CRUD | R self | R/E |
-| Notifications | CRUD | R/U own | R/U own | R/U own | R/U own | R/U own | R/U own | R/U own | R/U own | R |
-| Reports | CRUD/E | R/E | R limited | R limited | R limited | R lab | R pharmacy | R/E billing | - | R/E |
-| Audit Logs | R/E | R own hospital | - | - | - | - | - | - | - | R/E |
+| Module             | Super Admin | Hospital Admin    | Doctor        | Nurse        | Receptionist   | Lab Staff   | Pharmacist     | Billing     | Patient        | Auditor |
+| ------------------ | ----------- | ----------------- | ------------- | ------------ | -------------- | ----------- | -------------- | ----------- | -------------- | ------- |
+| Hospitals          | CRUD        | R/U own           | -             | -            | -              | -           | -              | -           | -              | R       |
+| Users/Roles        | CRUD        | CRUD own hospital | R self        | R self       | R self         | R self      | R self         | R self      | R self         | R       |
+| Patients           | CRUD/E      | CRUD/E            | R/U clinical  | R/U limited  | CRUD           | R limited   | R limited      | R billing   | R self         | R/E     |
+| Documents          | CRUD        | CRUD              | R clinical    | R clinical   | C/R            | R lab       | -              | R billing   | R self         | R       |
+| Doctors            | CRUD        | CRUD              | R/U self      | R            | R              | R           | R              | R           | R              | R       |
+| Departments        | CRUD        | CRUD              | R             | R            | R              | R           | R              | R           | R              | R       |
+| Appointments       | CRUD        | CRUD              | R/U assigned  | R/U check-in | CRUD           | R           | R              | R           | R self         | R       |
+| Medical Records    | CRUD        | R/E               | CRUD assigned | C/R nursing  | R limited      | R related   | R prescription | -           | R self limited | R/E     |
+| Prescriptions      | CRUD        | R                 | CRUD assigned | R            | R              | R           | R/U dispense   | R           | R self         | R       |
+| Lab Tests Catalog  | CRUD        | CRUD              | R             | R            | R              | CRUD        | R              | R           | R              | R       |
+| Lab Orders/Results | CRUD        | R                 | C/R           | C/R          | C/R            | CRUD/verify | R              | R           | R self         | R       |
+| Beds/IPD           | CRUD        | CRUD              | R/U assigned  | CRUD entries | C/R admissions | R           | R              | R           | R self         | R       |
+| Pharmacy           | CRUD        | CRUD              | R             | R            | R              | R           | CRUD           | R           | -              | R       |
+| Billing            | CRUD        | CRUD/E            | R             | R            | C/R            | R           | R              | CRUD        | R self         | R/E     |
+| Payments/Refunds   | CRUD        | CRUD/A            | -             | -            | C cash         | -           | -              | CRUD/A      | R self         | R/E     |
+| Insurance          | CRUD        | CRUD              | R             | -            | C/R            | -           | -              | CRUD        | R self         | R/E     |
+| Notifications      | CRUD        | R/U own           | R/U own       | R/U own      | R/U own        | R/U own     | R/U own        | R/U own     | R/U own        | R       |
+| Reports            | CRUD/E      | R/E               | R limited     | R limited    | R limited      | R lab       | R pharmacy     | R/E billing | -              | R/E     |
+| Audit Logs         | R/E         | R own hospital    | -             | -            | -              | -           | -              | -           | -              | R/E     |
 
 ## 13. Business Workflows
 
@@ -2242,12 +2264,14 @@ Use Zod schemas per endpoint. Validators must return field-level errors.
 ### 19.5 Testing Strategy
 
 Unit tests:
+
 - Services business rules.
 - Validators.
 - Tax calculation.
 - Permission policies.
 
 Integration tests:
+
 - Auth lifecycle.
 - Tenant isolation.
 - Patient registration/search.
@@ -2258,6 +2282,7 @@ Integration tests:
 - Stock ledger.
 
 Security tests:
+
 - Cross-hospital access blocked.
 - Missing permissions blocked.
 - Expired/invalid tokens blocked.
@@ -2266,6 +2291,7 @@ Security tests:
 ### 19.6 Seed Data
 
 Initial seeds:
+
 - System roles and permissions.
 - Master values.
 - Taxes.
@@ -2278,6 +2304,7 @@ Initial seeds:
 ### Stage 1: Compatibility Backend
 
 Implement current `/hms/api` routes exactly enough to replace the mock/remote API for:
+
 - Auth
 - Hospitals
 - Masters
@@ -2293,6 +2320,7 @@ Implement current `/hms/api` routes exactly enough to replace the mock/remote AP
 ### Stage 2: Mock Screen Backend Enablement
 
 Add APIs and frontend integration for:
+
 - ICU/non-ICU
 - IPD
 - Medical tests/lab orders
@@ -2303,6 +2331,7 @@ Add APIs and frontend integration for:
 ### Stage 3: Enterprise Hardening
 
 Add:
+
 - RBAC UI awareness
 - Audit logs
 - File uploads
@@ -2436,4 +2465,3 @@ Before implementation begins, approve or revise:
 - Docker compose.
 - Deployment docs.
 - Production hardening.
-

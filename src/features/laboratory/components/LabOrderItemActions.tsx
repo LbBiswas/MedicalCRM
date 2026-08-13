@@ -18,7 +18,10 @@ export function LabOrderItemActions({
   onUpdateStatus,
   onView,
 }: LabOrderItemActionsProps) {
-  const updateVisible = canUpdateStatus && item.status !== LAB_ORDER_ITEM_STATUS.COMPLETED && item.status !== LAB_ORDER_ITEM_STATUS.CANCELLED;
+  const updateVisible =
+    canUpdateStatus &&
+    item.status !== LAB_ORDER_ITEM_STATUS.COMPLETED &&
+    item.status !== LAB_ORDER_ITEM_STATUS.CANCELLED;
 
   return (
     <div className="flex flex-wrap justify-end gap-2">

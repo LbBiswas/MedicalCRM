@@ -1,4 +1,5 @@
 # AGENTS.md
+
 # Enterprise AI Development Playbook v1.0
 
 Project: Medical CRM / Hospital Management System
@@ -163,18 +164,23 @@ Every implementation MUST follow these documents.
 Priority Order
 
 1.
+
 Enterprise Security Architecture Document (ESAD)
 
 2.
+
 Implementation Specification Document (ISD)
 
 3.
+
 Backend Design Document (BDD)
 
 4.
+
 Frontend Implementation
 
 5.
+
 Developer Instructions
 
 Never violate this order.
@@ -3303,3 +3309,4 @@ Version 1.0
 Enterprise AI Development Playbook
 Medical CRM Backend
 
+```

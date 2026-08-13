@@ -1,0 +1,17 @@
+Error: Playwright selector deadline exceeded
+locator.fill failed for selector internal:attr=[placeholder="Enter your username"s]
+Locator diagnostics: {"kind":"no_matches","action":"fill","locator":"internal:attr=[placeholder=\"Enter your username\"s]","matchCount":0,"matches":[],"visibleCount":0,"truncated":false}
+Error: Playwright selector deadline exceeded
+locator.fill failed for selector internal:attr=[placeholder="Enter your username"s]
+Locator diagnostics: {"kind":"no_matches","action":"fill","locator":"internal:attr=[placeholder=\"Enter your username\"s]","matchCount":0,"matches":[],"visibleCount":0,"truncated":false}
+Error: Playwright selector deadline exceeded
+    at de (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1407:861)
+    at mI (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1407:297)
+    at async e.evaluateOnPlaywrightSelectorWithTarget (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1073:478)
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1019:10775
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:2429
+    at async FP (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:6993)
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:7255
+    at async Object.WH [as withCommandTelemetry] (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:7231)
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:2387
+    at async Object.run (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:3768)

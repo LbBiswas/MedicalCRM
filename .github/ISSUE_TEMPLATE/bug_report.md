@@ -1,9 +1,9 @@
 ---
 name: Bug report
 about: Report a reproducible defect
-title: "[Bug]: "
+title: '[Bug]: '
 labels: bug
-assignees: ""
+assignees: ''
 ---
 
 ## Summary
@@ -16,9 +16,9 @@ Identify the module, workflow, page, endpoint, or infrastructure area affected.
 
 ## Steps to Reproduce
 
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 ## Expected Behavior
 

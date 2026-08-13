@@ -1,7 +1,4 @@
-import {
-  ENCOUNTER_STATUS,
-  MEDICAL_RECORD_STATUS
-} from "./medical-records.constants";
+import { ENCOUNTER_STATUS, MEDICAL_RECORD_STATUS } from "./medical-records.constants";
 import type { EncounterStatus, MedicalRecordStatus } from "./medical-records.types";
 
 export class EncounterPolicy {
@@ -15,7 +12,10 @@ export class EncounterPolicy {
 }
 
 export class MedicalRecordPolicy {
-  public canTransition(currentStatus: MedicalRecordStatus, nextStatus: MedicalRecordStatus): boolean {
+  public canTransition(
+    currentStatus: MedicalRecordStatus,
+    nextStatus: MedicalRecordStatus
+  ): boolean {
     if (currentStatus === nextStatus) return true;
     const allowed: Record<MedicalRecordStatus, readonly MedicalRecordStatus[]> = {
       draft: [MEDICAL_RECORD_STATUS.IN_PROGRESS, MEDICAL_RECORD_STATUS.COMPLETED],

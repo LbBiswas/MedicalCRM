@@ -16,7 +16,10 @@ const sizeClasses: Record<BadgeSize, string> = {
 };
 
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ children, className = '', rounded = true, size = 'sm', variant = 'default', ...props }, ref) => (
+  (
+    { children, className = '', rounded = true, size = 'sm', variant = 'default', ...props },
+    ref
+  ) => (
     <span
       ref={ref}
       className={`inline-flex items-center font-medium ${rounded ? 'rounded-full' : 'rounded-md'} ${

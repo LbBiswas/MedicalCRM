@@ -64,8 +64,8 @@ describe("Sprint 3A patient validation", () => {
     expect(result.success).toBe(false);
   });
 
-  it("requires at least one document on create", () => {
-    const result = patientRegisterSchema.safeParse({
+  it("allows fast registration without patient documents", () => {
+    const result = patientRegisterSchema.parse({
       patientPayload: {
         hospitalId,
         firstName: "Rina",
@@ -73,11 +73,29 @@ describe("Sprint 3A patient validation", () => {
         phone: "9874563210",
         dateOfBirth: "1999-06-11",
         genderCode: "FEMALE"
+      }
+    });
+
+    expect(result.patientDocumentPayload).toEqual([]);
+  });
+
+  it("allows empty emergency contact values for fast registration", () => {
+    const result = patientRegisterSchema.parse({
+      patientPayload: {
+        hospitalId,
+        firstName: "Rina",
+        lastName: "Das",
+        phone: "9874563210",
+        dateOfBirth: "1999-06-11",
+        genderCode: "FEMALE",
+        emergencyContact: null,
+        emergencyPhone: ""
       },
       patientDocumentPayload: []
     });
 
-    expect(result.success).toBe(false);
+    expect(result.patientPayload.emergencyContact).toBeUndefined();
+    expect(result.patientPayload.emergencyPhone).toBeUndefined();
   });
 
   it("accepts paginated patient search filters", () => {

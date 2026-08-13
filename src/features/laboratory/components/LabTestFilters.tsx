@@ -17,9 +17,16 @@ const categoryOptions = Object.values(LAB_TEST_CATEGORY).map((category) => ({
   value: category,
 }));
 
-export function LabTestFilters({ filters, loading = false, onApply, onReset }: LabTestFiltersProps) {
+export function LabTestFilters({
+  filters,
+  loading = false,
+  onApply,
+  onReset,
+}: LabTestFiltersProps) {
   const [search, setSearch] = useState(filters.search ?? '');
-  const [categoryCode, setCategoryCode] = useState<LabTestCategory | ''>(filters.categoryCode ?? '');
+  const [categoryCode, setCategoryCode] = useState<LabTestCategory | ''>(
+    filters.categoryCode ?? ''
+  );
   const [departmentId, setDepartmentId] = useState(filters.departmentId ?? '');
   const [active, setActive] = useState<ActiveFilter>(
     filters.active === undefined ? 'ALL' : filters.active ? 'true' : 'false'

@@ -12,7 +12,9 @@ export class SpecializationsRepository {
     readonly sortBy?: "name" | "speciality" | "code" | "createdAt";
     readonly sortDirection?: "asc" | "desc";
   }) {
-    const orderField = ["name", "code"].includes(input.sortBy ?? "") ? "speciality" : (input.sortBy ?? "speciality");
+    const orderField = ["name", "code"].includes(input.sortBy ?? "")
+      ? "speciality"
+      : (input.sortBy ?? "speciality");
     const where: Prisma.SpecializationWhereInput = {
       hospitalId: input.hospitalId,
       departmentId: input.departmentId,

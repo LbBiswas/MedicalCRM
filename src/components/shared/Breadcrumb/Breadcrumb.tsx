@@ -1,7 +1,12 @@
 import { ChevronRight } from 'lucide-react';
 import type { BreadcrumbProps } from './Breadcrumb.types';
 
-export function Breadcrumb({ className = '', items, separator, 'data-testid': dataTestId }: BreadcrumbProps) {
+export function Breadcrumb({
+  className = '',
+  items,
+  separator,
+  'data-testid': dataTestId,
+}: BreadcrumbProps) {
   return (
     <nav aria-label="Breadcrumb" className={className} data-testid={dataTestId}>
       <ol className="flex flex-wrap items-center gap-1 text-sm text-gray-600">
@@ -23,7 +28,10 @@ export function Breadcrumb({ className = '', items, separator, 'data-testid': da
                   <span>{item.label}</span>
                 </a>
               ) : (
-                <span className="inline-flex items-center gap-1 font-medium text-gray-900" aria-current={current ? 'page' : undefined}>
+                <span
+                  className="inline-flex items-center gap-1 font-medium text-gray-900"
+                  aria-current={current ? 'page' : undefined}
+                >
                   {item.icon}
                   <span>{item.label}</span>
                 </span>

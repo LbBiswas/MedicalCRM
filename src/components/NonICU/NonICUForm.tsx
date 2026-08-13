@@ -25,15 +25,21 @@ export default function NonICUForm({ bed, onSave, onCancel }: NonICUFormProps) {
 
   const handleChange = (e: React.TargetEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ 
-      ...prev, 
-      [name]: name === 'dailyRate' ? Number(value) : value 
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === 'dailyRate' ? Number(value) : value,
     }));
   };
 
   const wards = [
-    'General Ward A', 'General Ward B', 'General Ward C', 'Private Ward',
-    'Semi-Private Ward', 'Maternity Ward', 'Pediatric Ward', 'Surgical Ward'
+    'General Ward A',
+    'General Ward B',
+    'General Ward C',
+    'Private Ward',
+    'Semi-Private Ward',
+    'Maternity Ward',
+    'Pediatric Ward',
+    'Surgical Ward',
   ];
 
   return (
@@ -67,9 +73,7 @@ export default function NonICUForm({ bed, onSave, onCancel }: NonICUFormProps) {
             <h3 className="text-lg font-medium text-gray-900 mb-4">Bed Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Bed Number *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Bed Number *</label>
                 <input
                   type="text"
                   name="bedNumber"
@@ -81,9 +85,7 @@ export default function NonICUForm({ bed, onSave, onCancel }: NonICUFormProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Ward *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Ward *</label>
                 <select
                   name="ward"
                   value={formData.ward}
@@ -92,15 +94,15 @@ export default function NonICUForm({ bed, onSave, onCancel }: NonICUFormProps) {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="">Select Ward</option>
-                  {wards.map(ward => (
-                    <option key={ward} value={ward}>{ward}</option>
+                  {wards.map((ward) => (
+                    <option key={ward} value={ward}>
+                      {ward}
+                    </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Room Type *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Room Type *</label>
                 <select
                   name="roomType"
                   value={formData.roomType}
@@ -114,9 +116,7 @@ export default function NonICUForm({ bed, onSave, onCancel }: NonICUFormProps) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Status *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status *</label>
                 <select
                   name="status"
                   value={formData.status}
@@ -152,7 +152,8 @@ export default function NonICUForm({ bed, onSave, onCancel }: NonICUFormProps) {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Suggested rates: General (₹2000-3000), Semi-Private (₹4000-5000), Private (₹6000-8000)
+                  Suggested rates: General (₹2000-3000), Semi-Private (₹4000-5000), Private
+                  (₹6000-8000)
                 </p>
               </div>
             </div>
@@ -163,9 +164,7 @@ export default function NonICUForm({ bed, onSave, onCancel }: NonICUFormProps) {
             <div>
               <h3 className="text-lg font-medium text-gray-900 mb-4">Patient Assignment</h3>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Patient ID
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Patient ID</label>
                 <input
                   type="text"
                   name="patientId"

@@ -1,0 +1,5 @@
+{
+  "buttons": ["Logout", "Refresh"],
+  "text": "Hospital Management System\n\nEnterprise clinical operations\n\nCertification Catalog Manager\nLogout\nHospital App\n\nHospital Management\n\nDashboard\nAbout Us\nDashboard\n/\nDashboard\nDashboard\n\nLive operational summary for the selected hospital.\n\nLast updated: 7:03:45 PM\nRefresh\n\nTotal Patients\n\n0\n\nToday's Appointments\n\n0\n\nMedical Records\n\n0\n\nDepartments\n\n0\n\nDoctors\n\n0\n\nToday's Appointments\nYou do not have access to appointment summaries.\nRecent Medical Records\nYou do not have access to medical record summaries.\nQuick Actions",
+  "url": "http://localhost:5173/dashboard"
+}

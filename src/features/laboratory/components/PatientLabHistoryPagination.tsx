@@ -10,7 +10,12 @@ interface PatientLabHistoryPaginationProps {
   readonly onPageSizeChange: (size: number) => void;
 }
 
-const pageSizeOptions = [10, LABORATORY_LIMITS.DEFAULT_PAGE_SIZE, 50, LABORATORY_LIMITS.MAX_PAGE_SIZE].map((size) => ({
+const pageSizeOptions = [
+  10,
+  LABORATORY_LIMITS.DEFAULT_PAGE_SIZE,
+  50,
+  LABORATORY_LIMITS.MAX_PAGE_SIZE,
+].map((size) => ({
   label: `${size} per page`,
   value: String(size),
 }));
@@ -33,7 +38,12 @@ export function PatientLabHistoryPagination({
         onChange={(event) => onPageSizeChange(Number(event.target.value))}
         disabled={disabled}
       />
-      <Pagination currentPage={currentPage} totalPages={totalPages} disabled={disabled} onPageChange={onPageChange} />
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        disabled={disabled}
+        onPageChange={onPageChange}
+      />
     </div>
   );
 }

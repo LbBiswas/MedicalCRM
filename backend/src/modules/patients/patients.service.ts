@@ -1,7 +1,16 @@
 import type { Prisma } from "@prisma/client";
 import type { Request } from "express";
+import { runInTransaction, type TransactionClient } from "../../database/transaction";
 import { ConflictError, NotFoundError } from "../../shared/errors/app-error";
 import { auditService } from "../audit/audit.service";
+import {
+  patientFinancialAccountAuditService,
+  type PatientFinancialAccountAuditService
+} from "../billing/patient-financial-accounts.audit";
+import {
+  patientFinancialAccountsService,
+  type PatientFinancialAccountsService
+} from "../billing/patient-financial-accounts.service";
 import { mapPatientWithDocuments } from "./patients.mapper";
 import { PatientsRepository } from "./patients.repository";
 import type {
@@ -13,6 +22,11 @@ import type {
 } from "./patients.validators";
 
 const PATIENT_ID_PREFIX = "PAT";
+
+type PatientsRepositoryFactory = (client?: TransactionClient) => PatientsRepository;
+type TransactionRunner = <TResult>(
+  operation: (client: TransactionClient) => Promise<TResult>
+) => Promise<TResult>;
 
 function parseSort(sort: readonly string[]): Prisma.PatientOrderByWithRelationInput {
   const [field = "createdAt", direction = "desc"] = (sort[0] ?? "createdAt,desc").split(",");
@@ -58,7 +72,15 @@ function documentData(
 }
 
 export class PatientsService {
-  public constructor(private readonly patientsRepository = new PatientsRepository()) {}
+  public constructor(
+    private readonly patientsRepository = new PatientsRepository(),
+    private readonly pfaService: PatientFinancialAccountsService = patientFinancialAccountsService,
+    private readonly transactionRunner: TransactionRunner = runInTransaction,
+    private readonly patientsRepositoryFactory: PatientsRepositoryFactory = (
+      client?: TransactionClient
+    ) => (client ? new PatientsRepository(client) : patientsRepository),
+    private readonly pfaAuditService: PatientFinancialAccountAuditService = patientFinancialAccountAuditService
+  ) {}
 
   public async search(input: PatientSearchInput) {
     const result = await this.patientsRepository.search({
@@ -104,30 +126,81 @@ export class PatientsService {
       : await this.patientsRepository.findLastPatientId(hospitalId);
     const patientId = payload.patientId ?? nextPatientId(lastPatient?.patientId);
 
-    const patient = await this.patientsRepository.createWithDocuments({
-      patient: {
-        hospital: { connect: { id: hospitalId } },
-        patientId,
-        firstName: payload.firstName,
-        lastName: payload.lastName,
-        email: payload.email,
-        phone: payload.phone,
-        dateOfBirth: payload.dateOfBirth,
-        genderCode: payload.genderCode,
-        address: payload.address,
-        emergencyContact: payload.emergencyContact,
-        emergencyPhone: payload.emergencyPhone,
-        bloodTypeCode: payload.bloodTypeCode,
-        allergies: payload.allergies,
-        medicalHistory: payload.medicalHistory,
-        status: payload.status,
-        creator: request.context.user?.id ? { connect: { id: request.context.user.id } } : undefined,
-        updater: request.context.user?.id ? { connect: { id: request.context.user.id } } : undefined
-      },
-      documents: documentData(hospitalId, input.patientDocumentPayload)
-    });
-    await auditService.record(request, "patients.create", "patient", patient.id);
-    return mapPatientWithDocuments(patient);
+    let attemptedPatientUuid: string | undefined;
+    let provisionedPfaId: string | undefined;
+    try {
+      const patient = await this.transactionRunner(async (client) => {
+        const repository = this.patientsRepositoryFactory(client);
+        const createdPatient = await repository.createWithDocuments({
+          patient: {
+            hospital: { connect: { id: hospitalId } },
+            patientId,
+            firstName: payload.firstName,
+            lastName: payload.lastName,
+            email: payload.email,
+            phone: payload.phone,
+            dateOfBirth: payload.dateOfBirth,
+            genderCode: payload.genderCode,
+            address: payload.address,
+            emergencyContact: payload.emergencyContact,
+            emergencyPhone: payload.emergencyPhone,
+            bloodTypeCode: payload.bloodTypeCode,
+            allergies: payload.allergies,
+            medicalHistory: payload.medicalHistory,
+            status: payload.status,
+            creator: request.context.user?.id
+              ? { connect: { id: request.context.user.id } }
+              : undefined,
+            updater: request.context.user?.id
+              ? { connect: { id: request.context.user.id } }
+              : undefined
+          },
+          documents: documentData(hospitalId, input.patientDocumentPayload)
+        });
+        attemptedPatientUuid = createdPatient.id;
+
+        const pfa = await this.pfaService.provisionForPatientInTransaction(
+          {
+            actorUserId: request.context.user?.id ?? "",
+            hospitalId,
+            requestId: request.context.requestId,
+            correlationId: request.context.correlationId
+          },
+          { patientId: createdPatient.id },
+          client
+        );
+        provisionedPfaId = pfa.id;
+
+        return createdPatient;
+      });
+
+      if (provisionedPfaId) {
+        await this.pfaAuditService.recordRegistrationSuccess({
+          patientId: patient.id,
+          pfaId: provisionedPfaId,
+          hospitalId,
+          actorUserId: request.context.user?.id,
+          requestId: request.context.requestId,
+          correlationId: request.context.correlationId
+        });
+      }
+
+      await auditService.record(request, "patients.create", "patient", patient.id);
+      return mapPatientWithDocuments(patient);
+    } catch (error) {
+      if (attemptedPatientUuid) {
+        await this.pfaAuditService.recordRegistrationFailed({
+          patientId: attemptedPatientUuid,
+          hospitalId,
+          actorUserId: request.context.user?.id,
+          requestId: request.context.requestId,
+          correlationId: request.context.correlationId,
+          errorCode: errorCode(error),
+          errorMessage: errorMessage(error)
+        });
+      }
+      throw error;
+    }
   }
 
   public async update(request: Request, id: string, input: PatientUpdateInput) {
@@ -139,7 +212,12 @@ export class PatientsService {
       await this.ensureNoDocumentConflict(hospitalId, input.patientDocumentPayload, id);
     }
 
-    if (input.patientPayload.firstName || input.patientPayload.lastName || input.patientPayload.phone || input.patientPayload.dateOfBirth) {
+    if (
+      input.patientPayload.firstName ||
+      input.patientPayload.lastName ||
+      input.patientPayload.phone ||
+      input.patientPayload.dateOfBirth
+    ) {
       await this.ensureNoDuplicate(
         {
           firstName: input.patientPayload.firstName ?? existing.firstName,
@@ -234,6 +312,19 @@ export class PatientsService {
       throw new ConflictError(`Likely duplicate patient ${duplicate.patientId}`);
     }
   }
+}
+
+function errorCode(error: unknown): string | undefined {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    return String((error as { readonly code?: unknown }).code);
+  }
+  if (error instanceof Error) return error.name;
+  return undefined;
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return "Unknown registration PFA provisioning failure";
 }
 
 export const patientsService = new PatientsService();

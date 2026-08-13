@@ -4,6 +4,7 @@ import type { DataTableColumn } from '../../../components/shared/DataTable';
 import type { LabTestResponseDto } from '../types';
 import { LabTestActions } from './LabTestActions';
 import { LabTestCategoryChip } from './LabTestCategoryChip';
+import { LabDepartmentDisplay } from './LabDepartmentDisplay';
 import { LabTestStatusBadge } from './LabTestStatusBadge';
 
 interface LabTestTableProps {
@@ -35,9 +36,22 @@ export function LabTestTable({
     () => [
       { id: 'testCode', header: 'Test Code', cell: (labTest) => labTest.testCode },
       { id: 'name', header: 'Test Name', cell: (labTest) => labTest.name },
-      { id: 'category', header: 'Category', cell: (labTest) => <LabTestCategoryChip category={labTest.categoryCode} /> },
+      {
+        id: 'category',
+        header: 'Category',
+        cell: (labTest) => <LabTestCategoryChip category={labTest.categoryCode} />,
+      },
+      {
+        id: 'department',
+        header: 'Department',
+        cell: (labTest) => <LabDepartmentDisplay departmentId={labTest.departmentId} />,
+      },
       { id: 'price', header: 'Price', cell: (labTest) => labTest.price },
-      { id: 'status', header: 'Status', cell: (labTest) => <LabTestStatusBadge active={labTest.active} /> },
+      {
+        id: 'status',
+        header: 'Status',
+        cell: (labTest) => <LabTestStatusBadge active={labTest.active} />,
+      },
     ],
     []
   );
@@ -50,8 +64,14 @@ export function LabTestTable({
       getRowKey={(labTest) => labTest.id}
       loading={loading}
       loadingContent={<Skeleton height="h-20" />}
-      emptyContent={<EmptyState title="No lab tests found" description="Try adjusting the search filters." />}
-      errorContent={error ? <ErrorState title="Lab tests unavailable" message={error} onRetry={onRetry} /> : undefined}
+      emptyContent={
+        <EmptyState title="No lab tests found" description="Try adjusting the search filters." />
+      }
+      errorContent={
+        error ? (
+          <ErrorState title="Lab tests unavailable" message={error} onRetry={onRetry} />
+        ) : undefined
+      }
       rowActions={(labTest) => (
         <LabTestActions
           labTest={labTest}

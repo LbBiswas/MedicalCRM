@@ -39,4 +39,3 @@ All notable project changes are documented here.
 ### Known Limitations
 
 See `KNOWN_LIMITATIONS.md`.
-

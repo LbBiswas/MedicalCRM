@@ -1,4 +1,9 @@
-import type { EncounterStatus, EncounterType, MedicalRecordStatus, RecordType } from "./medical-records.types";
+import type {
+  EncounterStatus,
+  EncounterType,
+  MedicalRecordStatus,
+  RecordType
+} from "./medical-records.types";
 
 export interface CreateMedicalRecordRequest {
   readonly hospitalId: string;

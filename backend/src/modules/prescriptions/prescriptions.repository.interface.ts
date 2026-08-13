@@ -1,5 +1,8 @@
 import type { Prescription, PrescriptionItem, Prisma } from "@prisma/client";
-import type { PatientPrescriptionSearchFilters, PrescriptionListFilters } from "./prescriptions.types";
+import type {
+  PatientPrescriptionSearchFilters,
+  PrescriptionListFilters
+} from "./prescriptions.types";
 
 export type PrescriptionWithItems = Prescription & {
   readonly items: readonly PrescriptionItem[];
@@ -8,7 +11,10 @@ export type PrescriptionWithItems = Prescription & {
 export interface PrescriptionsRepository {
   create(data: Prisma.PrescriptionCreateInput): Promise<PrescriptionWithItems>;
   findById(hospitalId: string, id: string): Promise<PrescriptionWithItems | null>;
-  findByPrescriptionNumber(hospitalId: string, prescriptionNumber: string): Promise<PrescriptionWithItems | null>;
+  findByPrescriptionNumber(
+    hospitalId: string,
+    prescriptionNumber: string
+  ): Promise<PrescriptionWithItems | null>;
   findByPatient(input: PatientPrescriptionSearchFilters): Promise<{
     readonly content: readonly PrescriptionWithItems[];
     readonly totalElements: number;

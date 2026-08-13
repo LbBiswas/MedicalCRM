@@ -29,7 +29,7 @@ import type {
   UpdateDepartmentStatusPayload,
   UpdateSpecializationPayload,
   UpdateSpecializationStatusPayload,
-  UpdateMedicalRecordPayload
+  UpdateMedicalRecordPayload,
 } from '../types/api';
 
 type ApiEnvelope<TData> = {
@@ -47,14 +47,18 @@ const unwrap = <TData>(response: AxiosResponse<ApiEnvelope<TData> | TData>): TDa
 };
 
 // Master/Common Codes
-export const getMasterByType = (type: string) =>
-  axiosInstance.get<ApiEnvelope<unknown[]>>(`/commons/fetch-by-types/${type}`).then(unwrap);
+export const getMasterByType = (type: string, params?: { hospitalId?: string; active?: boolean }) =>
+  axiosInstance
+    .get<ApiEnvelope<unknown[]>>(`/commons/fetch-by-types/${type}`, { params })
+    .then(unwrap);
 
 export const getMasters = getMasterByType;
 
 // Patients
 export const getPatients = (body: ApiPayload) =>
-  axiosInstance.post<ApiEnvelope<ApiPage<PatientEnvelopeDto>>>('/patients/search', body).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<ApiPage<PatientEnvelopeDto>>>('/patients/search', body)
+    .then(unwrap);
 export const getPatient = (id: string) =>
   axiosInstance.get<ApiEnvelope<PatientEnvelopeDto>>(`/patients/fetch-by-id/${id}`).then(unwrap);
 export const createPatient = (patient: ApiPayload) =>
@@ -73,31 +77,52 @@ export const createDoctor = (doctor: ApiPayload) =>
   axiosInstance.post<ApiEnvelope<DoctorDto>>('/doctor/register', doctor).then(unwrap);
 export const updateDoctor = (id: string, doctor: ApiPayload) =>
   axiosInstance.put<ApiEnvelope<DoctorDto>>(`/doctor/update/${id}`, doctor).then(unwrap);
+export const deleteDoctor = (id: string) =>
+  axiosInstance.delete<ApiEnvelope<Record<string, never>>>(`/doctor/${id}`).then(unwrap);
 export const doctorStats = (hospitalId: string) =>
-  axiosInstance.get<ApiEnvelope<Record<string, number>>>(`/doctor/stats/${hospitalId}`).then(unwrap);
+  axiosInstance
+    .get<ApiEnvelope<Record<string, number>>>(`/doctor/stats/${hospitalId}`)
+    .then(unwrap);
 
 // Appointments
-export const getAppointments = () =>
-  searchAppointments({ page: 0, size: 20 });
+export const getAppointments = () => searchAppointments({ page: 0, size: 20 });
 export const getAppointment = (id: string) =>
   axiosInstance.get<ApiEnvelope<AppointmentDto>>(`/appointment/${id}`).then(unwrap);
+export const getAppointmentByNumber = (appointmentNumber: string) =>
+  axiosInstance
+    .get<ApiEnvelope<AppointmentDto>>(`/appointment/number/${appointmentNumber}`)
+    .then(unwrap);
 export const createAppointment = (appointment: ApiPayload) =>
-  axiosInstance.post<ApiEnvelope<AppointmentDto>>('/appointment/register', appointment).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<AppointmentDto>>('/appointment/register', appointment)
+    .then(unwrap);
 export const updateAppointment = (id: string, appointment: ApiPayload) =>
-  axiosInstance.put<ApiEnvelope<AppointmentDto>>(`/appointment/update/${id}`, appointment).then(unwrap);
+  axiosInstance
+    .put<ApiEnvelope<AppointmentDto>>(`/appointment/update/${id}`, appointment)
+    .then(unwrap);
 export const cancelAppointment = (id: string, cancellationReason: string) =>
   axiosInstance
     .patch<ApiEnvelope<AppointmentDto>>(`/appointments/${id}/cancel`, { cancellationReason })
     .then(unwrap);
 export const searchAppointments = (searchParams: ApiPayload) =>
-  axiosInstance.post<ApiEnvelope<ApiPage<AppointmentDto>>>('/appointment/search', searchParams).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<ApiPage<AppointmentDto>>>('/appointment/search', searchParams)
+    .then(unwrap);
 export const getAppointmentCount = (hospitalId: string, date: string) =>
-  axiosInstance.get<ApiEnvelope<{ count: number }>>(`/appointment/search/${hospitalId}/${date}/count`).then(unwrap);
+  axiosInstance
+    .get<ApiEnvelope<{ count: number }>>(`/appointment/search/${hospitalId}/${date}/count`)
+    .then(unwrap);
 export const getAppointmentCountByStatus = (hospitalId: string, date: string, status: string) =>
-  axiosInstance.get<ApiEnvelope<{ count: number }>>(`/appointment/search/${hospitalId}/${date}/${status}/count`).then(unwrap);
+  axiosInstance
+    .get<ApiEnvelope<{ count: number }>>(
+      `/appointment/search/${hospitalId}/${date}/${status}/count`
+    )
+    .then(unwrap);
 export const getAppointmentByYearMonth = (hospitalId: string, year: number, month: number) =>
   axiosInstance
-    .get<ApiEnvelope<Array<{ date: string; countList: Array<{ status: string; count: number }> }>>>(`/appointment/search/${hospitalId}/${year}/${month}/status/count`)
+    .get<ApiEnvelope<Array<{ date: string; countList: Array<{ status: string; count: number }> }>>>(
+      `/appointment/search/${hospitalId}/${year}/${month}/status/count`
+    )
     .then(unwrap);
 
 // Medical Records
@@ -108,13 +133,21 @@ export const searchMedicalRecords = (params: MedicalRecordSearchParams) =>
 export const getMedicalRecord = (id: string) =>
   axiosInstance.get<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}`).then(unwrap);
 export const createMedicalRecord = (record: CreateMedicalRecordPayload) =>
-  axiosInstance.post<ApiEnvelope<MedicalRecordDetailDto>>('/medical-records/register', record).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<MedicalRecordDetailDto>>('/medical-records/register', record)
+    .then(unwrap);
 export const updateMedicalRecord = (id: string, record: UpdateMedicalRecordPayload) =>
-  axiosInstance.patch<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}`, record).then(unwrap);
+  axiosInstance
+    .patch<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}`, record)
+    .then(unwrap);
 export const lockMedicalRecord = (id: string, payload: LockMedicalRecordPayload) =>
-  axiosInstance.post<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}/lock`, payload).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}/lock`, payload)
+    .then(unwrap);
 export const amendMedicalRecord = (id: string, payload: AmendMedicalRecordPayload) =>
-  axiosInstance.post<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}/amendments`, payload).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<MedicalRecordDetailDto>>(`/medical-records/${id}/amendments`, payload)
+    .then(unwrap);
 
 // Prescriptions
 export const searchPrescriptions = (params: PrescriptionSearchParams = {}) =>
@@ -132,14 +165,22 @@ export const getPatientPrescriptionHistory = (
   params: Omit<PrescriptionSearchParams, 'patientId'> = {}
 ) =>
   axiosInstance
-    .get<ApiEnvelope<ApiPage<PrescriptionListItemDto>>>(`/patients/${patientId}/prescriptions`, { params })
+    .get<ApiEnvelope<ApiPage<PrescriptionListItemDto>>>(`/patients/${patientId}/prescriptions`, {
+      params,
+    })
     .then(unwrap);
 export const createPrescription = (prescription: CreatePrescriptionPayload) =>
-  axiosInstance.post<ApiEnvelope<PrescriptionDetailDto>>('/prescriptions', prescription).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<PrescriptionDetailDto>>('/prescriptions', prescription)
+    .then(unwrap);
 export const updatePrescription = (id: string, prescription: UpdatePrescriptionPayload) =>
-  axiosInstance.put<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/${id}`, prescription).then(unwrap);
+  axiosInstance
+    .put<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/${id}`, prescription)
+    .then(unwrap);
 export const cancelPrescription = (id: string, payload: CancelPrescriptionPayload) =>
-  axiosInstance.post<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/${id}/cancel`, payload).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<PrescriptionDetailDto>>(`/prescriptions/${id}/cancel`, payload)
+    .then(unwrap);
 
 // Staff
 export const getStaff = () => axiosInstance.get<ApiEnvelope<unknown[]>>('/staff').then(unwrap);
@@ -167,7 +208,9 @@ export const createDepartmentMaster = (department: CreateDepartmentPayload) =>
 export const updateDepartmentMaster = (id: string, department: UpdateDepartmentPayload) =>
   axiosInstance.put<ApiEnvelope<DepartmentDto>>(`/departments/${id}`, department).then(unwrap);
 export const updateDepartmentStatus = (id: string, payload: UpdateDepartmentStatusPayload) =>
-  axiosInstance.patch<ApiEnvelope<DepartmentDto>>(`/departments/${id}/status`, payload).then(unwrap);
+  axiosInstance
+    .patch<ApiEnvelope<DepartmentDto>>(`/departments/${id}/status`, payload)
+    .then(unwrap);
 export const deleteDepartmentMaster = (id: string) =>
   axiosInstance.delete<ApiEnvelope<Record<string, never>>>(`/departments/${id}`).then(unwrap);
 export const getDepartments = (body: ApiPayload) =>
@@ -181,30 +224,53 @@ export const updateDepartment = (id: string, department: ApiPayload) =>
 export const deleteDepartment = (id: string) =>
   axiosInstance.delete<ApiEnvelope<Record<string, never>>>(`/department/${id}`).then(unwrap);
 export const getDepartmentByHospitalId = (hospitalId: string) =>
-  axiosInstance.get<ApiEnvelope<DepartmentDto[]>>(`/department/by-hospital/${hospitalId}`).then(unwrap);
+  axiosInstance
+    .get<ApiEnvelope<DepartmentDto[]>>(`/department/by-hospital/${hospitalId}`)
+    .then(unwrap);
 
 // Specialization
 export const searchSpecializations = (params: SpecializationSearchParams = {}) =>
-  axiosInstance.get<ApiEnvelope<ApiPage<SpecializationDto>>>('/specializations', { params }).then(unwrap);
+  axiosInstance
+    .get<ApiEnvelope<ApiPage<SpecializationDto>>>('/specializations', { params })
+    .then(unwrap);
 export const getSpecializationDetail = (id: string) =>
   axiosInstance.get<ApiEnvelope<SpecializationDto>>(`/specializations/${id}`).then(unwrap);
 export const createSpecializationMaster = (specialization: CreateSpecializationPayload) =>
-  axiosInstance.post<ApiEnvelope<SpecializationDto>>('/specializations', specialization).then(unwrap);
-export const updateSpecializationMaster = (id: string, specialization: UpdateSpecializationPayload) =>
-  axiosInstance.put<ApiEnvelope<SpecializationDto>>(`/specializations/${id}`, specialization).then(unwrap);
-export const updateSpecializationStatus = (id: string, payload: UpdateSpecializationStatusPayload) =>
-  axiosInstance.patch<ApiEnvelope<SpecializationDto>>(`/specializations/${id}/status`, payload).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<SpecializationDto>>('/specializations', specialization)
+    .then(unwrap);
+export const updateSpecializationMaster = (
+  id: string,
+  specialization: UpdateSpecializationPayload
+) =>
+  axiosInstance
+    .put<ApiEnvelope<SpecializationDto>>(`/specializations/${id}`, specialization)
+    .then(unwrap);
+export const updateSpecializationStatus = (
+  id: string,
+  payload: UpdateSpecializationStatusPayload
+) =>
+  axiosInstance
+    .patch<ApiEnvelope<SpecializationDto>>(`/specializations/${id}/status`, payload)
+    .then(unwrap);
 export const deleteSpecializationMaster = (id: string) =>
   axiosInstance.delete<ApiEnvelope<Record<string, never>>>(`/specializations/${id}`).then(unwrap);
 export const getSpecialization = (body: ApiPayload) =>
-  axiosInstance.post<ApiEnvelope<ApiPage<SpecializationDto>>>('/specialization/search', body).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<ApiPage<SpecializationDto>>>('/specialization/search', body)
+    .then(unwrap);
 export const createSpecialization = (specialization: ApiPayload) =>
-  axiosInstance.post<ApiEnvelope<SpecializationDto>>('/specialization/register', specialization).then(unwrap);
+  axiosInstance
+    .post<ApiEnvelope<SpecializationDto>>('/specialization/register', specialization)
+    .then(unwrap);
 export const updateSpecialization = (id: string, specialization: ApiPayload) =>
-  axiosInstance.put<ApiEnvelope<SpecializationDto>>(`/specialization/${id}`, specialization).then(unwrap);
+  axiosInstance
+    .put<ApiEnvelope<SpecializationDto>>(`/specialization/${id}`, specialization)
+    .then(unwrap);
 
 // Tax control
-export const getTaxList = () => axiosInstance.get<ApiEnvelope<unknown[]>>('/tax/active').then(unwrap);
+export const getTaxList = () =>
+  axiosInstance.get<ApiEnvelope<unknown[]>>('/tax/active').then(unwrap);
 
 // Later-phase modules: kept for compile compatibility until backend modules are approved.
 export const getMedicine = (body: ApiPayload) =>

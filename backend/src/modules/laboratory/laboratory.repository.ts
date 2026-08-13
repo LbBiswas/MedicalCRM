@@ -111,6 +111,16 @@ export class PrismaLaboratoryRepository implements LaboratoryRepository {
     });
   }
 
+  public findLabOrderByNumber(
+    hospitalId: string,
+    orderNumber: string
+  ): Promise<LabOrderWithItems | null> {
+    return this.client.labOrder.findFirst({
+      where: { orderNumber, hospitalId, deletedAt: null },
+      include: labOrderInclude
+    });
+  }
+
   public async searchLabOrders(input: LabOrderSearchFilters) {
     const where: Prisma.LabOrderWhereInput = {
       hospitalId: input.hospitalId,
@@ -161,7 +171,19 @@ export class PrismaLaboratoryRepository implements LaboratoryRepository {
   public findLabOrderItemById(hospitalId: string, id: string) {
     return this.client.labOrderItem.findFirst({
       where: { id, labOrder: { hospitalId, deletedAt: null } },
-      include: { labOrder: { select: { id: true, hospitalId: true, status: true, deletedAt: true } } }
+      include: {
+        labOrder: {
+          select: {
+            id: true,
+            hospitalId: true,
+            patientId: true,
+            orderNumber: true,
+            status: true,
+            deletedAt: true
+          }
+        },
+        labTest: { select: { id: true, testCode: true, departmentId: true } }
+      }
     });
   }
 
@@ -173,6 +195,54 @@ export class PrismaLaboratoryRepository implements LaboratoryRepository {
     return this.client.labOrderItem.update({
       where: { id, version: expectedVersion },
       data: { ...data, version: { increment: 1 } }
+    });
+  }
+
+  public findPatientChargeBySourceReference(hospitalId: string, sourceReference: string) {
+    return this.client.patientCharge.findFirst({
+      where: {
+        hospitalId,
+        sourceModule: "LABORATORY",
+        sourceReference,
+        deletedAt: null
+      },
+      select: { id: true, chargeNumber: true, sourceReference: true }
+    });
+  }
+
+  public findActiveBillingConfigurations(
+    hospitalId: string,
+    configurationCodes: readonly string[]
+  ) {
+    const today = new Date();
+    return this.client.billingConfiguration.findMany({
+      where: {
+        hospitalId,
+        configurationCode: { in: [...configurationCodes] },
+        status: "ACTIVE",
+        OR: [{ effectiveFrom: null }, { effectiveFrom: { lte: today } }],
+        AND: [{ OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }]
+      },
+      select: { configurationValue: true },
+      orderBy: [{ effectiveFrom: "desc" }, { updatedAt: "desc" }]
+    });
+  }
+
+  public findApprovedBillingServiceVersion(hospitalId: string, serviceVersionId: string) {
+    const today = new Date();
+    return this.client.billingServiceVersion.findFirst({
+      where: {
+        id: serviceVersionId,
+        approvalStatus: "APPROVED",
+        effectiveFrom: { lte: today },
+        OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }],
+        service: {
+          hospitalId,
+          status: "ACTIVE",
+          deletedAt: null
+        }
+      },
+      select: { id: true }
     });
   }
 
@@ -282,7 +352,9 @@ export class PrismaLaboratoryRepository implements LaboratoryRepository {
     return { content: content as readonly PatientLabHistoryRecord[], totalElements };
   }
 
-  private patientLabHistoryOrderBy(input: PatientLabHistoryFilters): Prisma.LabResultOrderByWithRelationInput {
+  private patientLabHistoryOrderBy(
+    input: PatientLabHistoryFilters
+  ): Prisma.LabResultOrderByWithRelationInput {
     const direction = input.sortDirection ?? "desc";
     switch (input.sortBy) {
       case "publishedAt":

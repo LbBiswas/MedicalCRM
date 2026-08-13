@@ -50,7 +50,12 @@ export default function DoctorSelector({
   const selectedLabel = value ? doctorDisplayName(value) : '';
   const inputValue = value ? selectedLabel : searchText;
   const showNoResults =
-    isOpen && hasSearched && !isLoading && !error && debouncedSearchText.trim().length >= MIN_SEARCH_LENGTH && results.length === 0;
+    isOpen &&
+    hasSearched &&
+    !isLoading &&
+    !error &&
+    debouncedSearchText.trim().length >= MIN_SEARCH_LENGTH &&
+    results.length === 0;
 
   const activeDescendant = useMemo(() => {
     if (activeIndex < 0 || activeIndex >= results.length) return undefined;
@@ -183,7 +188,12 @@ export default function DoctorSelector({
               disabled ? 'cursor-not-allowed bg-gray-100' : ''
             }`}
           />
-          {isLoading && <Loader2 className="h-4 w-4 animate-spin text-blue-500" aria-label="Searching doctors" />}
+          {isLoading && (
+            <Loader2
+              className="h-4 w-4 animate-spin text-blue-500"
+              aria-label="Searching doctors"
+            />
+          )}
           {value && !disabled && (
             <button
               type="button"
@@ -222,12 +232,16 @@ export default function DoctorSelector({
                 >
                   <p className="font-medium text-gray-900">{doctorDisplayName(doctor)}</p>
                   {department && <p className="text-sm text-gray-600">Department: {department}</p>}
-                  <p className="text-sm text-gray-500">Specialization: {doctorSpecializationLabel(doctor)}</p>
+                  <p className="text-sm text-gray-500">
+                    Specialization: {doctorSpecializationLabel(doctor)}
+                  </p>
                   <p className="text-sm text-gray-500">{doctor.phone}</p>
                 </button>
               );
             })}
-            {showNoResults && <div className="px-4 py-3 text-sm text-gray-500">No doctors found.</div>}
+            {showNoResults && (
+              <div className="px-4 py-3 text-sm text-gray-500">No doctors found.</div>
+            )}
             {error && <div className="px-4 py-3 text-sm text-red-600">{error}</div>}
           </div>
         )}

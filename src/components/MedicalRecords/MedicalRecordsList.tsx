@@ -1,7 +1,31 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Search, Filter, FileText, User, Calendar, Stethoscope, Eye, Edit, Lock, FilePlus, X } from 'lucide-react';
-import { getMedicalRecord, lockMedicalRecord, searchMedicalRecords } from '../../services/api';
-import type { MedicalRecordDetailDto, MedicalRecordListItemDto } from '../../types/api';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Plus,
+  Search,
+  Filter,
+  FileText,
+  User,
+  Calendar,
+  Stethoscope,
+  Eye,
+  Edit,
+  Lock,
+  FilePlus,
+  X,
+} from 'lucide-react';
+import {
+  getDoctor,
+  getMedicalRecord,
+  getPatient,
+  lockMedicalRecord,
+  searchMedicalRecords,
+} from '../../services/api';
+import type {
+  DoctorDto,
+  MedicalRecordDetailDto,
+  MedicalRecordListItemDto,
+  PatientEnvelopeDto,
+} from '../../types/api';
 import { getCurrentHospitalId } from '../../utils/hospitalManager';
 import MedicalRecordForm from './MedicalRecordForm';
 
@@ -21,8 +45,34 @@ const formatLabel = (value: string) =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 
+const getPatientDisplay = (patient?: PatientEnvelopeDto) => {
+  if (!patient) return null;
+  const dto = patient.patientDTO;
+  const fullName = [dto.firstName, dto.lastName].filter(Boolean).join(' ').trim();
+  return {
+    title: fullName || dto.patientId || 'Patient',
+    subtitle: dto.patientId || 'Patient ID unavailable',
+  };
+};
+
+const getDoctorDisplay = (doctor?: DoctorDto) => {
+  if (!doctor) return null;
+  const fullName =
+    doctor.fullName || [doctor.firstName, doctor.lastName].filter(Boolean).join(' ').trim();
+  return {
+    title: fullName || doctor.doctorCode || 'Doctor',
+    subtitle: doctor.doctorCode || 'Doctor code unavailable',
+  };
+};
+
 export default function MedicalRecordsList() {
   const [records, setRecords] = useState<MedicalRecordListItemDto[]>([]);
+  const [patientLookup, setPatientLookup] = useState<
+    Record<string, ReturnType<typeof getPatientDisplay>>
+  >({});
+  const [doctorLookup, setDoctorLookup] = useState<
+    Record<string, ReturnType<typeof getDoctorDisplay>>
+  >({});
   const [searchTerm, setSearchTerm] = useState('');
   const [patientFilter, setPatientFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('');
@@ -39,11 +89,42 @@ export default function MedicalRecordsList() {
 
   const hospitalId = getCurrentHospitalId();
   const userId = sessionStorage.getItem('userId') || '';
+  const selectedPatientDisplay = selectedRecord ? patientLookup[selectedRecord.patientId] : null;
+  const selectedDoctorDisplay = selectedRecord ? doctorLookup[selectedRecord.doctorId] : null;
 
   const uniquePatientIds = useMemo(
     () => Array.from(new Set(records.map((record) => record.patientId))).filter(Boolean),
     [records]
   );
+
+  const uniqueDoctorIds = useMemo(
+    () => Array.from(new Set(records.map((record) => record.doctorId))).filter(Boolean),
+    [records]
+  );
+
+  const loadDisplayLookups = useCallback(async () => {
+    const [patientResults, doctorResults] = await Promise.all([
+      Promise.allSettled(uniquePatientIds.map((patientId) => getPatient(patientId))),
+      Promise.allSettled(uniqueDoctorIds.map((doctorId) => getDoctor(doctorId))),
+    ]);
+
+    const nextPatientLookup: Record<string, ReturnType<typeof getPatientDisplay>> = {};
+    patientResults.forEach((result, index) => {
+      if (result.status === 'fulfilled') {
+        nextPatientLookup[uniquePatientIds[index]] = getPatientDisplay(result.value);
+      }
+    });
+
+    const nextDoctorLookup: Record<string, ReturnType<typeof getDoctorDisplay>> = {};
+    doctorResults.forEach((result, index) => {
+      if (result.status === 'fulfilled') {
+        nextDoctorLookup[uniqueDoctorIds[index]] = getDoctorDisplay(result.value);
+      }
+    });
+
+    setPatientLookup(nextPatientLookup);
+    setDoctorLookup(nextDoctorLookup);
+  }, [uniqueDoctorIds, uniquePatientIds]);
 
   const loadRecords = useCallback(async () => {
     if (!hospitalId) {
@@ -76,6 +157,15 @@ export default function MedicalRecordsList() {
   useEffect(() => {
     loadRecords();
   }, [loadRecords]);
+
+  useEffect(() => {
+    if (records.length === 0) {
+      setPatientLookup({});
+      setDoctorLookup({});
+      return;
+    }
+    loadDisplayLookups();
+  }, [loadDisplayLookups, records.length]);
 
   const openRecordDetail = async (recordId: string) => {
     try {
@@ -225,7 +315,7 @@ export default function MedicalRecordsList() {
                 <option value="all">All Patients</option>
                 {uniquePatientIds.map((patientId) => (
                   <option key={patientId} value={patientId}>
-                    {patientId}
+                    {patientLookup[patientId]?.title || 'Patient unavailable'}
                   </option>
                 ))}
               </select>
@@ -281,67 +371,74 @@ export default function MedicalRecordsList() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {records.map((record) => (
-                <tr key={record.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                        <User className="w-5 h-5 text-green-600" />
-                      </div>
-                      <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">
-                          Patient ID
+              {records.map((record) => {
+                const patientDisplay = patientLookup[record.patientId];
+                const doctorDisplay = doctorLookup[record.doctorId];
+
+                return (
+                  <tr key={record.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                          <User className="w-5 h-5 text-green-600" />
                         </div>
-                        <div className="text-sm text-gray-500">
-                          {record.patientId}
+                        <div className="ml-4">
+                          <div className="text-sm font-medium text-gray-900">
+                            {patientDisplay?.title || 'Patient'}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {patientDisplay?.subtitle || 'Patient lookup unavailable'}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <Stethoscope className="w-4 h-4 text-blue-500 mr-2" />
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">
-                          Doctor ID
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <Stethoscope className="w-4 h-4 text-blue-500 mr-2" />
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {doctorDisplay?.title || 'Doctor'}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {doctorDisplay?.subtitle || 'Doctor lookup unavailable'}
+                          </div>
                         </div>
-                        <div className="text-sm text-gray-500">{record.doctorId}</div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="text-sm text-gray-900 font-medium">{formatLabel(record.recordType)}</div>
-                    <div className="text-sm text-gray-500 mt-1 max-w-xs truncate">
-                      {formatLabel(record.status)}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
-                      {formatDate(record.recordDate)}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div className="flex items-center justify-end space-x-2">
-                      <button
-                        onClick={() => openRecordDetail(record.id)}
-                        className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors"
-                        title="View Details"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
-                      {record.status !== 'locked' && (
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-gray-900 font-medium">
+                        {formatLabel(record.recordType)}
+                      </div>
+                      <div className="text-sm text-gray-500 mt-1 max-w-xs truncate">
+                        {formatLabel(record.status)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">{formatDate(record.recordDate)}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <div className="flex items-center justify-end space-x-2">
                         <button
-                          onClick={() => openEditForm(record.id)}
-                          className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
-                          title="Edit Record"
+                          onClick={() => openRecordDetail(record.id)}
+                          className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors"
+                          title="View Details"
                         >
-                          <Edit className="w-4 h-4" />
+                          <Eye className="w-4 h-4" />
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {record.status !== 'locked' && (
+                          <button
+                            onClick={() => openEditForm(record.id)}
+                            className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
+                            title="Edit Record"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -352,7 +449,7 @@ export default function MedicalRecordsList() {
             <div className="text-gray-500">Loading medical records...</div>
           </div>
         )}
-        
+
         {!isLoading && records.length === 0 && (
           <div className="text-center py-12">
             <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
@@ -373,7 +470,9 @@ export default function MedicalRecordsList() {
                 <div>
                   <h2 className="text-xl font-semibold text-gray-900">Medical Record Details</h2>
                   <p className="text-sm text-gray-500">
-                    {selectedRecord ? `${formatLabel(selectedRecord.recordType)} - ${formatDate(selectedRecord.recordDate)}` : 'Loading record details...'}
+                    {selectedRecord
+                      ? `${formatLabel(selectedRecord.recordType)} - ${formatDate(selectedRecord.recordDate)}`
+                      : 'Loading record details...'}
                   </p>
                 </div>
               </div>
@@ -434,21 +533,54 @@ export default function MedicalRecordsList() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-3">Patient Information</h3>
+                      <h3 className="text-lg font-medium text-gray-900 mb-3">
+                        Patient Information
+                      </h3>
                       <div className="space-y-2 text-sm">
-                        <p><span className="font-medium">Patient ID:</span> {selectedRecord.patientId}</p>
-                        <p><span className="font-medium">Appointment ID:</span> {selectedRecord.appointmentId || 'N/A'}</p>
-                        <p><span className="font-medium">Encounter ID:</span> {selectedRecord.encounterId || 'N/A'}</p>
-                        <p><span className="font-medium">Record Type:</span> {formatLabel(selectedRecord.recordType)}</p>
+                        <p>
+                          <span className="font-medium">Patient:</span>{' '}
+                          {selectedPatientDisplay?.title || 'Patient'}
+                        </p>
+                        <p>
+                          <span className="font-medium">Patient ID:</span>{' '}
+                          {selectedPatientDisplay?.subtitle || 'Patient lookup unavailable'}
+                        </p>
+                        <p>
+                          <span className="font-medium">Appointment:</span>{' '}
+                          {selectedRecord.appointmentId ? 'Linked' : 'N/A'}
+                        </p>
+                        <p>
+                          <span className="font-medium">Encounter:</span>{' '}
+                          {selectedRecord.encounterId ? 'Linked' : 'N/A'}
+                        </p>
+                        <p>
+                          <span className="font-medium">Record Type:</span>{' '}
+                          {formatLabel(selectedRecord.recordType)}
+                        </p>
                       </div>
                     </div>
                     <div>
                       <h3 className="text-lg font-medium text-gray-900 mb-3">Doctor Information</h3>
                       <div className="space-y-2 text-sm">
-                        <p><span className="font-medium">Doctor ID:</span> {selectedRecord.doctorId}</p>
-                        <p><span className="font-medium">Status:</span> {formatLabel(selectedRecord.status)}</p>
-                        <p><span className="font-medium">Version:</span> {selectedRecord.version}</p>
-                        <p><span className="font-medium">Locked At:</span> {selectedRecord.lockedAt || 'N/A'}</p>
+                        <p>
+                          <span className="font-medium">Doctor:</span>{' '}
+                          {selectedDoctorDisplay?.title || 'Doctor'}
+                        </p>
+                        <p>
+                          <span className="font-medium">Doctor ID:</span>{' '}
+                          {selectedDoctorDisplay?.subtitle || 'Doctor lookup unavailable'}
+                        </p>
+                        <p>
+                          <span className="font-medium">Status:</span>{' '}
+                          {formatLabel(selectedRecord.status)}
+                        </p>
+                        <p>
+                          <span className="font-medium">Version:</span> {selectedRecord.version}
+                        </p>
+                        <p>
+                          <span className="font-medium">Locked At:</span>{' '}
+                          {selectedRecord.lockedAt || 'N/A'}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -457,16 +589,28 @@ export default function MedicalRecordsList() {
                     <h3 className="text-lg font-medium text-gray-900 mb-3">Medical Details</h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Diagnosis</label>
-                        <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">{selectedRecord.diagnosis}</p>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Diagnosis
+                        </label>
+                        <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">
+                          {selectedRecord.diagnosis}
+                        </p>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Treatment</label>
-                        <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">{selectedRecord.treatment}</p>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Treatment
+                        </label>
+                        <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">
+                          {selectedRecord.treatment}
+                        </p>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-                        <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">{selectedRecord.notes || 'N/A'}</p>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Notes
+                        </label>
+                        <p className="text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">
+                          {selectedRecord.notes || 'N/A'}
+                        </p>
                       </div>
                     </div>
                   </div>

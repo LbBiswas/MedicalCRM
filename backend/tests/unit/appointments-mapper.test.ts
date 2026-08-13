@@ -5,7 +5,7 @@ describe("Sprint 3B appointment PHI minimization", () => {
     const mapped = mapAppointment({
       id: "appointment-id",
       hospitalId: "hospital-id",
-      appointmentNumber: "APT2026000001",
+      appointmentNumber: "VIS2026000001",
       patientId: "patient-id",
       doctorId: "doctor-id",
       departmentId: null,
@@ -48,5 +48,7 @@ describe("Sprint 3B appointment PHI minimization", () => {
     expect(Object.keys(mapped.patientDTO)).not.toContain("phone");
     expect(Object.keys(mapped.patientDTO)).not.toContain("email");
     expect(Object.keys(mapped.patientDTO)).not.toContain("medicalHistory");
+    expect(mapped.visitNumber).toBe("VIS2026000001");
+    expect(mapped.chiefComplaint).toBe("Routine checkup");
   });
 });

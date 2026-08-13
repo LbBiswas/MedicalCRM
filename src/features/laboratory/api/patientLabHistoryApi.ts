@@ -1,5 +1,9 @@
 import { apiClient, unwrapApiResponse } from '../../../services/apiClient';
-import type { PaginatedResponseDto, PatientLabHistoryQueryDto, PatientLabHistoryResponseDto } from '../types';
+import type {
+  PaginatedResponseDto,
+  PatientLabHistoryQueryDto,
+  PatientLabHistoryResponseDto,
+} from '../types';
 
 export const patientLabHistoryApi = {
   getByPatientId: async (

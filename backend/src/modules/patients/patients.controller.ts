@@ -46,7 +46,11 @@ export class PatientsController {
       response,
       HTTP_STATUS.OK,
       "Patient updated",
-      await patientsService.update(request, param(request, "id"), request.body as PatientUpdateInput)
+      await patientsService.update(
+        request,
+        param(request, "id"),
+        request.body as PatientUpdateInput
+      )
     );
   }
 

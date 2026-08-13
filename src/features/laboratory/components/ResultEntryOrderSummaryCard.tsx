@@ -6,7 +6,13 @@ interface ResultEntryOrderSummaryCardProps {
   readonly item: LabOrderItemResponseDto;
 }
 
-const Definition = ({ label, value }: { readonly label: string; readonly value: React.ReactNode }) => (
+const Definition = ({
+  label,
+  value,
+}: {
+  readonly label: string;
+  readonly value: React.ReactNode;
+}) => (
   <div>
     <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</dt>
     <dd className="mt-1 text-sm text-gray-900">{value || '-'}</dd>

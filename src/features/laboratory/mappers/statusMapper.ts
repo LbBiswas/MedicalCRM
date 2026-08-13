@@ -21,11 +21,20 @@ const itemStatusLabels: Record<LabOrderItemStatus, string> = {
 
 export const mapLabOrderStatus = (status: LabOrderStatus): StatusDisplayViewModel => ({
   label: orderStatusLabels[status],
-  variant: status === LAB_ORDER_STATUS.CANCELLED ? 'danger' : status === LAB_ORDER_STATUS.COMPLETED ? 'success' : 'info',
+  variant:
+    status === LAB_ORDER_STATUS.CANCELLED
+      ? 'danger'
+      : status === LAB_ORDER_STATUS.COMPLETED
+        ? 'success'
+        : 'info',
 });
 
 export const mapLabOrderItemStatus = (status: LabOrderItemStatus): StatusDisplayViewModel => ({
   label: itemStatusLabels[status],
   variant:
-    status === LAB_ORDER_ITEM_STATUS.CANCELLED ? 'danger' : status === LAB_ORDER_ITEM_STATUS.COMPLETED ? 'success' : 'info',
+    status === LAB_ORDER_ITEM_STATUS.CANCELLED
+      ? 'danger'
+      : status === LAB_ORDER_ITEM_STATUS.COMPLETED
+        ? 'success'
+        : 'info',
 });

@@ -11,6 +11,7 @@ describe("Sprint 3B appointment protected endpoint security", () => {
 
   it.each([
     ["POST", "/hms/api/appointment/search"],
+    ["GET", "/hms/api/appointment/number/VIS2026000001"],
     ["GET", `/hms/api/appointment/${id}`],
     ["POST", "/hms/api/appointment/register"],
     ["PUT", `/hms/api/appointment/update/${id}`],

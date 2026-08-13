@@ -8,7 +8,13 @@ interface LabOrderSummaryProps {
   readonly labOrder: LabOrderResponseDto;
 }
 
-const Definition = ({ label, value }: { readonly label: string; readonly value: React.ReactNode }) => (
+const Definition = ({
+  label,
+  value,
+}: {
+  readonly label: string;
+  readonly value: React.ReactNode;
+}) => (
   <div>
     <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</dt>
     <dd className="mt-1 text-sm text-gray-900">{value || '-'}</dd>
@@ -17,9 +23,9 @@ const Definition = ({ label, value }: { readonly label: string; readonly value: 
 
 export function LabOrderSummary({ labOrder }: LabOrderSummaryProps) {
   const patient = labOrder.patient
-    ? `${formatPersonName(labOrder.patient.firstName, labOrder.patient.lastName)} (${labOrder.patient.patientId})`
+    ? `${formatPersonName(labOrder.patient)} (${labOrder.patient.patientId})`
     : '-';
-  const doctor = labOrder.doctor ? formatPersonName(labOrder.doctor.firstName, labOrder.doctor.lastName) : '-';
+  const doctor = labOrder.doctor ? formatPersonName(labOrder.doctor) : '-';
 
   return (
     <Card shadow>
@@ -55,8 +61,12 @@ export function LabOrderSummary({ labOrder }: LabOrderSummaryProps) {
         {labOrder.cancellationReason && (
           <div className="mt-5 rounded-md border border-red-200 bg-red-50 p-3">
             <p className="text-xs font-medium uppercase tracking-wide text-red-700">Cancellation</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-red-800">{labOrder.cancellationReason}</p>
-            <p className="mt-1 text-xs text-red-700">Cancelled at {formatLabDateTime(labOrder.cancelledAt)}</p>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-red-800">
+              {labOrder.cancellationReason}
+            </p>
+            <p className="mt-1 text-xs text-red-700">
+              Cancelled at {formatLabDateTime(labOrder.cancelledAt)}
+            </p>
           </div>
         )}
       </CardBody>

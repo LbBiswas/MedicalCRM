@@ -17,6 +17,13 @@ export const openApiDocument = {
       description: "Versioned API prefix"
     }
   ],
+  tags: [
+    { name: "Billing - Payments", description: "Payment collection and lifecycle APIs" },
+    { name: "Billing - Allocations", description: "Payment allocation APIs" },
+    { name: "Billing - Receipts", description: "Immutable receipt APIs" },
+    { name: "Billing - Refunds", description: "Refund request and lifecycle APIs" },
+    { name: "Billing - Ledger", description: "Read-only immutable financial ledger APIs" }
+  ],
   paths: {
     "/health": {
       get: {
@@ -617,22 +624,75 @@ export const openApiDocument = {
         tags: ["Medical Records"],
         security: [{ bearerAuth: [] }],
         parameters: [
-          { name: "hospitalId", in: "query", required: true, schema: { type: "string", format: "uuid" } },
-          { name: "patientId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
-          { name: "doctorId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
-          { name: "appointmentId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
-          { name: "encounterId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
-          { name: "recordType", in: "query", required: false, schema: { type: "string", enum: ["opd", "emergency"] } },
+          {
+            name: "hospitalId",
+            in: "query",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "patientId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "doctorId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "appointmentId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "encounterId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "recordType",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["opd", "emergency"] }
+          },
           {
             name: "status",
             in: "query",
             required: false,
-            schema: { type: "string", enum: ["draft", "in_progress", "completed", "locked", "amended"] }
+            schema: {
+              type: "string",
+              enum: ["draft", "in_progress", "completed", "locked", "amended"]
+            }
           },
-          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date" } },
-          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date" } },
-          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
-          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
+          {
+            name: "dateFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date" }
+          },
+          {
+            name: "dateTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          },
           {
             name: "sort",
             in: "query",
@@ -725,7 +785,9 @@ export const openApiDocument = {
           "Permission required: medical_records.read. Returns the full authorized medical record DTO.",
         tags: ["Medical Records"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
         responses: {
           "200": { description: "Medical record loaded" },
           "400": { description: "Invalid record id" },
@@ -741,7 +803,9 @@ export const openApiDocument = {
           "Permission required: medical_records.update. Business lifecycle validation is performed by the service layer.",
         tags: ["Medical Records"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
         requestBody: {
           required: true,
           content: {
@@ -775,7 +839,9 @@ export const openApiDocument = {
           "Permission required: medical_records.lock. Only completed records may be locked.",
         tags: ["Medical Records"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
         requestBody: {
           required: true,
           content: {
@@ -806,7 +872,9 @@ export const openApiDocument = {
           "Permission required: medical_records.amend. The original locked record is never modified.",
         tags: ["Medical Records"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
         requestBody: {
           required: true,
           content: {
@@ -843,17 +911,53 @@ export const openApiDocument = {
         tags: ["Prescriptions"],
         security: [{ bearerAuth: [] }],
         parameters: [
-          { name: "patientId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
-          { name: "doctorId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
-          { name: "status", in: "query", required: false, schema: { type: "string", enum: ["DRAFT", "ACTIVE", "CANCELLED"] } },
-          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date-time" } },
-          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date-time" } },
-          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
-          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+          {
+            name: "patientId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "doctorId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "status",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["DRAFT", "ACTIVE", "CANCELLED"] }
+          },
+          {
+            name: "dateFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "dateTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          }
         ],
         responses: {
           "200": {
-            description: "Prescriptions loaded. Response items include version for optimistic locking.",
+            description:
+              "Prescriptions loaded. Response items include version for optimistic locking.",
             content: {
               "application/json": {
                 example: {
@@ -943,7 +1047,9 @@ export const openApiDocument = {
           "400": { description: "Invalid request body or unknown field" },
           "401": { description: "Authentication required" },
           "403": { description: "Permission or hospital access denied" },
-          "404": { description: "Hospital, patient, doctor, encounter, or medical record not found" },
+          "404": {
+            description: "Hospital, patient, doctor, encounter, or medical record not found"
+          },
           "409": { description: "Tenant, duplicate, lifecycle, or version conflict" },
           "422": { description: "Business rule violation" },
           "500": { description: "Unexpected server error" }
@@ -956,7 +1062,9 @@ export const openApiDocument = {
         description: "Permission required: prescriptions.read.",
         tags: ["Prescriptions"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
         responses: {
           "200": {
             description: "Prescription loaded. Response includes version for optimistic locking.",
@@ -992,7 +1100,9 @@ export const openApiDocument = {
           "Permission required: prescriptions.update. Requires expectedVersion and rejects server-owned fields.",
         tags: ["Prescriptions"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
         requestBody: {
           required: true,
           content: {
@@ -1007,7 +1117,9 @@ export const openApiDocument = {
           }
         },
         responses: {
-          "200": { description: "Prescription updated. Response includes version for optimistic locking." },
+          "200": {
+            description: "Prescription updated. Response includes version for optimistic locking."
+          },
           "400": { description: "Invalid request body or unknown field" },
           "401": { description: "Authentication required" },
           "403": { description: "Permission or hospital access denied" },
@@ -1024,7 +1136,9 @@ export const openApiDocument = {
         description: "Permission required: prescriptions.read.",
         tags: ["Prescriptions"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "prescriptionNumber", in: "path", required: true, schema: { type: "string" } }],
+        parameters: [
+          { name: "prescriptionNumber", in: "path", required: true, schema: { type: "string" } }
+        ],
         responses: {
           "200": {
             description: "Prescription loaded. Response includes version for optimistic locking.",
@@ -1058,20 +1172,52 @@ export const openApiDocument = {
     "/patients/{patientId}/prescriptions": {
       get: {
         summary: "List patient prescription history",
-        description: "Permission required: prescriptions.read. Patient id is path-scoped and hospital context is tenant-scoped.",
+        description:
+          "Permission required: prescriptions.read. Patient id is path-scoped and hospital context is tenant-scoped.",
         tags: ["Prescriptions"],
         security: [{ bearerAuth: [] }],
         parameters: [
-          { name: "patientId", in: "path", required: true, schema: { type: "string", format: "uuid" } },
-          { name: "status", in: "query", required: false, schema: { type: "string", enum: ["DRAFT", "ACTIVE", "CANCELLED"] } },
-          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date-time" } },
-          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date-time" } },
-          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
-          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+          {
+            name: "patientId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "status",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["DRAFT", "ACTIVE", "CANCELLED"] }
+          },
+          {
+            name: "dateFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "dateTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          }
         ],
         responses: {
           "200": {
-            description: "Patient prescriptions loaded. Response items include version for optimistic locking.",
+            description:
+              "Patient prescriptions loaded. Response items include version for optimistic locking.",
             content: {
               "application/json": {
                 example: {
@@ -1113,7 +1259,9 @@ export const openApiDocument = {
           "Permission required: prescriptions.cancel. Requires expectedVersion and server derives cancelledBy/cancelledAt.",
         tags: ["Prescriptions"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
         requestBody: {
           required: true,
           content: {
@@ -1123,7 +1271,9 @@ export const openApiDocument = {
           }
         },
         responses: {
-          "200": { description: "Prescription cancelled. Response includes version for optimistic locking." },
+          "200": {
+            description: "Prescription cancelled. Response includes version for optimistic locking."
+          },
           "400": { description: "Invalid request body or unknown field" },
           "401": { description: "Authentication required" },
           "403": { description: "Permission or hospital access denied" },
@@ -1137,10 +1287,14 @@ export const openApiDocument = {
     "/lab-tests/search": {
       post: {
         summary: "Search lab tests",
-        description: "Permission required: lab_tests.read. Foundation endpoint uses tenant hospital context.",
+        description:
+          "Permission required: lab_tests.read. Foundation endpoint uses tenant hospital context.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        requestBody: { required: true, content: { "application/json": { example: { page: 0, size: 20 } } } },
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { page: 0, size: 20 } } }
+        },
         responses: {
           "200": { description: "Lab tests loaded" },
           "400": { description: "Invalid request" },
@@ -1155,17 +1309,31 @@ export const openApiDocument = {
         description: "Permission required: lab_tests.read.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        responses: { "200": { description: "Lab test loaded" }, "404": { description: "Lab test not found" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Lab test loaded" },
+          "404": { description: "Lab test not found" }
+        }
       },
       put: {
         summary: "Update lab test",
-        description: "Permission required: lab_tests.update. Workflow body requires expectedVersion.",
+        description:
+          "Permission required: lab_tests.update. Workflow body requires expectedVersion.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { expectedVersion: 1, name: "CBC" } } } },
-        responses: { "200": { description: "Lab test updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1, name: "CBC" } } }
+        },
+        responses: {
+          "200": { description: "Lab test updated" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-tests": {
@@ -1178,11 +1346,19 @@ export const openApiDocument = {
           required: true,
           content: {
             "application/json": {
-              example: { testCode: "CBC", name: "Complete Blood Count", categoryCode: "BLOOD", price: 250 }
+              example: {
+                testCode: "CBC",
+                name: "Complete Blood Count",
+                categoryCode: "BLOOD",
+                price: 250
+              }
             }
           }
         },
-        responses: { "201": { description: "Lab test created" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        responses: {
+          "201": { description: "Lab test created" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-tests/{id}/activate": {
@@ -1191,9 +1367,17 @@ export const openApiDocument = {
         description: "Permission required: lab_tests.update.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { expectedVersion: 1 } } } },
-        responses: { "200": { description: "Lab test activated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Lab test activated" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-tests/{id}/deactivate": {
@@ -1202,18 +1386,30 @@ export const openApiDocument = {
         description: "Permission required: lab_tests.update.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { expectedVersion: 1 } } } },
-        responses: { "200": { description: "Lab test deactivated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Lab test deactivated" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-orders/search": {
       post: {
         summary: "Search lab orders",
-        description: "Permission required: lab_orders.read. List responses avoid result payload PHI.",
+        description:
+          "Permission required: lab_orders.read. List responses avoid result payload PHI.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        requestBody: { required: true, content: { "application/json": { example: { page: 0, size: 20 } } } },
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { page: 0, size: 20 } } }
+        },
         responses: { "200": { description: "Lab orders loaded" } }
       }
     },
@@ -1223,8 +1419,13 @@ export const openApiDocument = {
         description: "Permission required: lab_orders.read.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        responses: { "200": { description: "Lab order loaded" }, "404": { description: "Lab order not found" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Lab order loaded" },
+          "404": { description: "Lab order not found" }
+        }
       }
     },
     "/lab-orders": {
@@ -1237,11 +1438,18 @@ export const openApiDocument = {
           required: true,
           content: {
             "application/json": {
-              example: { patientId: "uuid", priority: "ROUTINE", items: [{ labTestId: "uuid", lineNumber: 1 }] }
+              example: {
+                patientId: "uuid",
+                priority: "ROUTINE",
+                items: [{ labTestId: "uuid", lineNumber: 1 }]
+              }
             }
           }
         },
-        responses: { "201": { description: "Lab order created" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        responses: {
+          "201": { description: "Lab order created" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-orders/{id}/status": {
@@ -1250,9 +1458,19 @@ export const openApiDocument = {
         description: "Permission required: lab_orders.update_status.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { status: "SAMPLE_COLLECTED", expectedVersion: 1 } } } },
-        responses: { "200": { description: "Lab order status updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { status: "SAMPLE_COLLECTED", expectedVersion: 1 } }
+          }
+        },
+        responses: {
+          "200": { description: "Lab order status updated" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-orders/{id}/cancel": {
@@ -1261,9 +1479,21 @@ export const openApiDocument = {
         description: "Permission required: lab_orders.cancel.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { cancellationReason: "Duplicate order", expectedVersion: 1 } } } },
-        responses: { "200": { description: "Lab order cancelled" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { cancellationReason: "Duplicate order", expectedVersion: 1 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Lab order cancelled" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-order-items/{id}": {
@@ -1272,8 +1502,13 @@ export const openApiDocument = {
         description: "Permission required: lab_orders.read.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        responses: { "200": { description: "Lab order item loaded" }, "404": { description: "Lab order item not found" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Lab order item loaded" },
+          "404": { description: "Lab order item not found" }
+        }
       }
     },
     "/lab-order-items/{id}/status": {
@@ -1282,9 +1517,19 @@ export const openApiDocument = {
         description: "Permission required: lab_orders.update_status.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { status: "SAMPLE_RECEIVED", expectedVersion: 1 } } } },
-        responses: { "200": { description: "Lab order item status updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { status: "SAMPLE_RECEIVED", expectedVersion: 1 } }
+          }
+        },
+        responses: {
+          "200": { description: "Lab order item status updated" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-order-items/{id}/results": {
@@ -1293,9 +1538,19 @@ export const openApiDocument = {
         description: "Permission required: lab_results.create.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { resultText: "Normal", abnormalFlag: false } } } },
-        responses: { "201": { description: "Lab result entered" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { resultText: "Normal", abnormalFlag: false } }
+          }
+        },
+        responses: {
+          "201": { description: "Lab result entered" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-results/{id}": {
@@ -1304,17 +1559,30 @@ export const openApiDocument = {
         description: "Permission required: lab_results.read.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        responses: { "200": { description: "Lab result loaded" }, "404": { description: "Lab result not found" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Lab result loaded" },
+          "404": { description: "Lab result not found" }
+        }
       },
       put: {
         summary: "Update lab result",
         description: "Permission required: lab_results.update.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { resultText: "Normal", expectedVersion: 1 } } } },
-        responses: { "200": { description: "Lab result updated" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { resultText: "Normal", expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Lab result updated" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/lab-results/{id}/verify": {
@@ -1323,9 +1591,19 @@ export const openApiDocument = {
         description: "Permission required: lab_results.verify.",
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
-        requestBody: { required: true, content: { "application/json": { example: { verificationNotes: "Reviewed", expectedVersion: 1 } } } },
-        responses: { "200": { description: "Lab result verified" }, "501": { description: "Implemented in Sprint 5B.3" } }
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { verificationNotes: "Reviewed", expectedVersion: 1 } }
+          }
+        },
+        responses: {
+          "200": { description: "Lab result verified" },
+          "501": { description: "Implemented in Sprint 5B.3" }
+        }
       }
     },
     "/patients/{patientId}/lab-results": {
@@ -1336,16 +1614,68 @@ export const openApiDocument = {
         tags: ["Laboratory"],
         security: [{ bearerAuth: [] }],
         parameters: [
-          { name: "patientId", in: "path", required: true, schema: { type: "string", format: "uuid" } },
-          { name: "dateFrom", in: "query", required: false, schema: { type: "string", format: "date-time" } },
-          { name: "dateTo", in: "query", required: false, schema: { type: "string", format: "date-time" } },
-          { name: "categoryCode", in: "query", required: false, schema: { type: "string", enum: ["BLOOD", "URINE", "IMAGING", "CARDIAC", "NEUROLOGICAL", "OTHER"] } },
-          { name: "doctorId", in: "query", required: false, schema: { type: "string", format: "uuid" } },
+          {
+            name: "patientId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "dateFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "dateTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "categoryCode",
+            in: "query",
+            required: false,
+            schema: {
+              type: "string",
+              enum: ["BLOOD", "URINE", "IMAGING", "CARDIAC", "NEUROLOGICAL", "OTHER"]
+            }
+          },
+          {
+            name: "doctorId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
           { name: "abnormalFlag", in: "query", required: false, schema: { type: "boolean" } },
-          { name: "sortBy", in: "query", required: false, schema: { type: "string", enum: ["verifiedAt", "publishedAt", "orderDate", "testName"], default: "verifiedAt" } },
-          { name: "sortDirection", in: "query", required: false, schema: { type: "string", enum: ["asc", "desc"], default: "desc" } },
-          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
-          { name: "size", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+          {
+            name: "sortBy",
+            in: "query",
+            required: false,
+            schema: {
+              type: "string",
+              enum: ["verifiedAt", "publishedAt", "orderDate", "testName"],
+              default: "verifiedAt"
+            }
+          },
+          {
+            name: "sortDirection",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["asc", "desc"], default: "desc" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          }
         ],
         responses: {
           "200": {
@@ -1391,11 +1721,2138 @@ export const openApiDocument = {
               }
             }
           },
-          "400": { description: "Invalid patient id, query filter, pagination, sort, or date range" },
+          "400": {
+            description: "Invalid patient id, query filter, pagination, sort, or date range"
+          },
           "401": { description: "Authentication required" },
           "403": { description: "Permission or hospital access denied" },
           "404": { description: "Patient not found" },
           "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/radiology/service-categories/search": {
+      post: {
+        summary: "Search radiology service categories",
+        description:
+          "Permission required: radiology.service-master.read. Clinical master data only; no billing or pricing configuration.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                search: "XRAY",
+                active: true,
+                page: 0,
+                size: 20,
+                sortBy: "name",
+                sortDirection: "asc"
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology service categories loaded" },
+          "400": { description: "Invalid request" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/radiology/service-categories": {
+      post: {
+        summary: "Create radiology service category",
+        description:
+          "Permission required: radiology.service-category.manage. Creates clinical category metadata only.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { businessCode: "XRAY", name: "X-Ray", description: "Plain radiography" }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Radiology service category created" },
+          "409": { description: "Duplicate category code or name" }
+        }
+      }
+    },
+    "/radiology/service-categories/{id}": {
+      get: {
+        summary: "Get radiology service category",
+        description: "Permission required: radiology.service-master.read.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Radiology service category loaded" },
+          "404": { description: "Radiology service category not found" }
+        }
+      },
+      put: {
+        summary: "Update radiology service category",
+        description:
+          "Permission required: radiology.service-category.manage. Requires expectedVersion.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { name: "Diagnostic X-Ray", expectedVersion: 1 } }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology service category updated" },
+          "409": { description: "Version conflict or duplicate category" }
+        }
+      }
+    },
+    "/radiology/service-categories/{id}/deactivate": {
+      patch: {
+        summary: "Deactivate radiology service category",
+        description:
+          "Permission required: radiology.service-master.deactivate. Deactivation is blocked while active services remain in the category.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Radiology service category deactivated" },
+          "409": { description: "Version conflict or active services exist" }
+        }
+      }
+    },
+    "/radiology/services/search": {
+      post: {
+        summary: "Search radiology services",
+        description:
+          "Permission required: radiology.service-master.read. Returns clinical radiology service master data only.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                search: "Chest",
+                status: "ACTIVE",
+                page: 0,
+                size: 20,
+                sortBy: "displayOrder",
+                sortDirection: "asc"
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology services loaded" },
+          "400": { description: "Invalid request" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/radiology/services": {
+      post: {
+        summary: "Create radiology service",
+        description:
+          "Permission required: radiology.service-master.create. Creates clinical service metadata only; no price, charge, billing, or package behavior.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                serviceName: "Chest X-Ray PA View",
+                categoryId: "uuid",
+                estimatedDurationMinutes: 15,
+                requiresConsent: false
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Radiology service created" },
+          "409": { description: "Duplicate service name" },
+          "422": { description: "Referenced category or department is invalid" }
+        }
+      }
+    },
+    "/radiology/services/{id}": {
+      get: {
+        summary: "Get radiology service",
+        description: "Permission required: radiology.service-master.read.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Radiology service loaded" },
+          "404": { description: "Radiology service not found" }
+        }
+      },
+      put: {
+        summary: "Update radiology service",
+        description:
+          "Permission required: radiology.service-master.update. Requires expectedVersion.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { preparationInstructions: "Fast for 6 hours", expectedVersion: 1 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology service updated" },
+          "409": { description: "Version conflict or duplicate service" }
+        }
+      }
+    },
+    "/radiology/services/{id}/deactivate": {
+      patch: {
+        summary: "Deactivate radiology service",
+        description:
+          "Permission required: radiology.service-master.deactivate. Soft-deletes the clinical service master record.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Radiology service deactivated" },
+          "409": { description: "Version conflict" }
+        }
+      }
+    },
+    "/radiology/tests/search": {
+      post: {
+        summary: "Search radiology tests",
+        description:
+          "Permission required: radiology.tests.read. Tenant hospital context is derived from authentication.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { page: 0, size: 20, active: true } } }
+        },
+        responses: {
+          "200": { description: "Radiology tests loaded" },
+          "400": { description: "Invalid request" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/radiology/tests": {
+      post: {
+        summary: "Create radiology test",
+        description:
+          "Permission required: radiology.tests.create. Creates clinical test catalog entry only.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                testCode: "XR-CHEST",
+                name: "Chest X-Ray",
+                categoryCode: "XRAY",
+                price: 500
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Radiology test created" },
+          "409": { description: "Duplicate test code" }
+        }
+      }
+    },
+    "/radiology/tests/{id}": {
+      get: {
+        summary: "Get radiology test",
+        description: "Permission required: radiology.tests.read.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Radiology test loaded" },
+          "404": { description: "Radiology test not found" }
+        }
+      },
+      put: {
+        summary: "Update radiology test",
+        description: "Permission required: radiology.tests.update. Requires expectedVersion.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { name: "Chest X-Ray PA", expectedVersion: 1 } }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology test updated" },
+          "409": { description: "Version conflict" }
+        }
+      }
+    },
+    "/radiology/orders/search": {
+      post: {
+        summary: "Search radiology orders",
+        description:
+          "Permission required: radiology.orders.read. Supports order number, patient number/name, doctor, department, status, date, and pagination filters.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { search: "RAD2026000001", status: "ORDERED", page: 0, size: 20 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology orders loaded" },
+          "400": { description: "Invalid request" }
+        }
+      }
+    },
+    "/radiology/orders": {
+      post: {
+        summary: "Create radiology order",
+        description:
+          "Permission required: radiology.orders.create. Clinical order only; no Billing Charge Intake is invoked in Sprint8.3B.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                patientId: "uuid",
+                priority: "ROUTINE",
+                items: [{ radiologyServiceId: "uuid", lineNumber: 1 }]
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Radiology order created" },
+          "422": { description: "Business rule violation" }
+        }
+      }
+    },
+    "/radiology/orders/{id}": {
+      get: {
+        summary: "Get radiology order",
+        description: "Permission required: radiology.orders.read.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Radiology order loaded" },
+          "404": { description: "Radiology order not found" }
+        }
+      }
+    },
+    "/radiology/orders/{id}/status": {
+      patch: {
+        summary: "Update radiology order status",
+        description:
+          "Permission required: radiology.orders.update_status. Enforces approved status lifecycle.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { status: "SCHEDULED", expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Radiology order status updated" },
+          "422": { description: "Invalid lifecycle transition" }
+        }
+      }
+    },
+    "/radiology/orders/{id}/cancel": {
+      post: {
+        summary: "Cancel radiology order",
+        description: "Permission required: radiology.orders.cancel.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { cancellationReason: "Duplicate order", expectedVersion: 1 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology order cancelled" },
+          "409": { description: "Already cancelled or version conflict" }
+        }
+      }
+    },
+    "/radiology/order-items/{id}/results": {
+      post: {
+        summary: "Enter radiology result",
+        description:
+          "Permission required: radiology.results.create. Result entry is clinical only.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                findings: "No focal consolidation",
+                impression: "No acute cardiopulmonary abnormality"
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Radiology result entered" },
+          "422": { description: "Result content missing or lifecycle invalid" }
+        }
+      }
+    },
+    "/radiology/results/{id}": {
+      put: {
+        summary: "Update radiology result",
+        description:
+          "Permission required: radiology.results.update. Approved results cannot be updated.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { impression: "Reviewed impression", expectedVersion: 1 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology result updated" },
+          "422": { description: "Approved result cannot be updated" }
+        }
+      }
+    },
+    "/radiology/results/{id}/approve": {
+      post: {
+        summary: "Approve radiology result",
+        description:
+          "Permission required: radiology.results.approve. Approval does not create Billing charges in Sprint8.3B.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { approvalNotes: "Reviewed", expectedVersion: 1 } }
+          }
+        },
+        responses: {
+          "200": { description: "Radiology result approved" },
+          "409": { description: "Already approved or version conflict" }
+        }
+      }
+    },
+    "/patients/{patientId}/radiology-results": {
+      get: {
+        summary: "Get patient radiology history",
+        description:
+          "Permission required: radiology.results.read. Returns approved and published radiology results for the tenant-scoped patient.",
+        tags: ["Radiology"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "patientId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          }
+        ],
+        responses: {
+          "200": { description: "Patient radiology history loaded" },
+          "404": { description: "Patient not found" }
+        }
+      }
+    },
+    "/billing/patient-financial-accounts/search": {
+      post: {
+        summary: "Search patient financial accounts",
+        description:
+          "Permission required: billing.pfa.read. Tenant scope is derived from hospital context.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { search: "PFA2026000001", status: "ACTIVE", page: 0, size: 20 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Patient financial accounts loaded" },
+          "400": { description: "Invalid search request" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/patient-financial-accounts": {
+      post: {
+        summary: "Create patient financial account",
+        description:
+          "Permission required: billing.pfa.create. PFA number is generated server-side using the governed number generator.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { patientId: "22222222-2222-4222-8222-222222222222" }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Patient financial account created" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient not found" },
+          "409": { description: "Patient financial account already exists" }
+        }
+      }
+    },
+    "/billing/patient-financial-accounts/patient/{patientId}": {
+      get: {
+        summary: "Get patient financial account by patient",
+        description: "Permission required: billing.pfa.read.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "patientId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          }
+        ],
+        responses: {
+          "200": { description: "Patient financial account loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient financial account not found" }
+        }
+      }
+    },
+    "/billing/patient-financial-accounts/{id}": {
+      get: {
+        summary: "Get patient financial account",
+        description: "Permission required: billing.pfa.read.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Patient financial account loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient financial account not found" }
+        }
+      },
+      delete: {
+        summary: "Soft delete patient financial account",
+        description:
+          "Permission required: billing.pfa.delete. Requires expectedVersion and is blocked when financial activity exists.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Patient financial account deleted" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient financial account not found" },
+          "409": { description: "Version conflict or account has financial activity" }
+        }
+      }
+    },
+    "/billing/patient-financial-accounts/{pfaId}/pending-charges": {
+      get: {
+        summary: "Get enterprise pending charges for a patient financial account",
+        description:
+          "Permission required: billing.pfa.read. Read-only endpoint backed by Enterprise Charge Aggregation. The path identifier may be an internal PFA id or business PFA number; response payload exposes business identifiers only.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "pfaId", in: "path", required: true, schema: { type: "string" } },
+          { name: "department", in: "query", schema: { type: "string", format: "uuid" } },
+          { name: "status", in: "query", schema: { type: "string" } },
+          { name: "sourceModule", in: "query", schema: { type: "string" } },
+          { name: "chargeNumber", in: "query", schema: { type: "string" } },
+          { name: "patient", in: "query", schema: { type: "string", format: "uuid" } },
+          { name: "dateFrom", in: "query", schema: { type: "string", format: "date-time" } },
+          { name: "dateTo", in: "query", schema: { type: "string", format: "date-time" } },
+          { name: "groupBy", in: "query", schema: { type: "string", default: "department" } },
+          { name: "sortBy", in: "query", schema: { type: "string", default: "date" } },
+          {
+            name: "sortDirection",
+            in: "query",
+            schema: { type: "string", enum: ["asc", "desc"], default: "desc" }
+          },
+          { name: "page", in: "query", schema: { type: "integer", default: 0 } },
+          { name: "pageSize", in: "query", schema: { type: "integer", default: 20 } }
+        ],
+        responses: {
+          "200": {
+            description:
+              "Pending charges loaded with summary, departmentGroups, charges, metadata, and pagination"
+          },
+          "400": { description: "Invalid pending charge query" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient financial account not found" }
+        }
+      }
+    },
+    "/billing/patient-financial-accounts/{id}/status": {
+      patch: {
+        summary: "Update patient financial account status",
+        description: "Permission required: billing.pfa.update. Requires expectedVersion.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { status: "ON_HOLD", expectedVersion: 1 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Patient financial account status updated" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient financial account not found" },
+          "409": { description: "Version conflict or invalid status transition" }
+        }
+      }
+    },
+    "/billing/charge-sheets/search": {
+      post: {
+        summary: "Search charge sheets",
+        description:
+          "Permission required: billing.charge-sheet.read. Tenant scope is derived from hospital context.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { status: "DRAFT", sourceModule: "LABORATORY", page: 0, size: 20 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Charge sheets loaded" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/service-versions/search": {
+      post: {
+        summary: "Search billing service versions",
+        description:
+          "Permission required: billing.service-version.search. Tenant scope is derived from hospital context. Returns active approved billing service versions for charge item selection.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                search: "CBC",
+                category: "LAB",
+                approvalStatus: "APPROVED",
+                status: "ACTIVE",
+                page: 0,
+                size: 20,
+                sortBy: "serviceName",
+                sortDirection: "asc"
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description:
+              "Billing service versions loaded. Response data contains content, page, size, totalElements, and totalPages."
+          },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "No billing service versions found" },
+          "500": { description: "Unexpected server error" }
+        }
+      }
+    },
+    "/billing/charge-sheets": {
+      post: {
+        summary: "Create charge sheet",
+        description:
+          "Permission required: billing.charge-sheet.create. Charge sheet and charge numbers are generated server-side.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                patientId: "33333333-3333-4333-8333-333333333333",
+                sourceModule: "LABORATORY",
+                items: [{ serviceVersionId: "55555555-5555-4555-8555-555555555555", quantity: 1 }]
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Charge sheet created" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Patient, department, or catalog version not found" },
+          "409": { description: "Duplicate charge item" },
+          "422": { description: "Active patient financial account is required" }
+        }
+      }
+    },
+    "/billing/charge-sheets/{id}": {
+      get: {
+        summary: "Get charge sheet",
+        description: "Permission required: billing.charge-sheet.read.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Charge sheet loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Charge sheet not found" }
+        }
+      },
+      put: {
+        summary: "Update draft charge sheet",
+        description: "Permission required: billing.charge-sheet.update. Requires expectedVersion.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                expectedVersion: 1,
+                items: [{ serviceVersionId: "55555555-5555-4555-8555-555555555555", quantity: 2 }]
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Charge sheet updated" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Charge sheet or catalog version not found" },
+          "409": { description: "Version conflict, duplicate charge item, or non-draft update" }
+        }
+      },
+      delete: {
+        summary: "Soft delete charge sheet",
+        description:
+          "Permission required: billing.charge-sheet.delete. Requires expectedVersion and is blocked by invoice activity.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Charge sheet deleted" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Charge sheet not found" },
+          "409": { description: "Version conflict or downstream financial activity exists" }
+        }
+      }
+    },
+    "/billing/charge-sheets/{id}/submit": {
+      patch: {
+        summary: "Submit charge sheet",
+        description: "Permission required: billing.charge-sheet.update. Moves DRAFT to SUBMITTED.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Charge sheet submitted" },
+          "409": { description: "Version conflict or invalid lifecycle transition" }
+        }
+      }
+    },
+    "/billing/charge-sheets/{id}/verify": {
+      patch: {
+        summary: "Verify charge sheet",
+        description:
+          "Permission required: billing.charge-sheet.finalize. Moves SUBMITTED to VERIFIED.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 2 } } }
+        },
+        responses: {
+          "200": { description: "Charge sheet verified" },
+          "409": { description: "Version conflict or invalid lifecycle transition" }
+        }
+      }
+    },
+    "/billing/charge-sheets/{id}/post": {
+      patch: {
+        summary: "Post charge sheet",
+        description:
+          "Permission required: billing.charge-sheet.finalize. Moves VERIFIED to POSTED.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 3 } } }
+        },
+        responses: {
+          "200": { description: "Charge sheet posted" },
+          "409": { description: "Version conflict or invalid lifecycle transition" }
+        }
+      }
+    },
+    "/billing/invoices/search": {
+      post: {
+        summary: "Search invoices",
+        description:
+          "Permission required: billing.invoice.search. Tenant scope is derived from hospital context.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { status: "PENDING", page: 0, size: 20 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Invoices loaded" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/invoices/from-charge-sheet": {
+      post: {
+        summary: "Create invoice from posted charge sheet",
+        description:
+          "Permission required: billing.invoice.create. Invoice number is generated server-side and invoice lines snapshot posted charges.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { chargeSheetId: "33333333-3333-4333-8333-333333333333" }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Invoice created" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Charge sheet not found" },
+          "409": {
+            description: "Charge sheet not posted, duplicate invoice, or non-invoiceable charges"
+          },
+          "422": { description: "Active patient financial account is required" }
+        }
+      }
+    },
+    "/billing/invoices/{invoiceNumber}": {
+      get: {
+        summary: "Get invoice",
+        description:
+          "Permission required: billing.invoice.read. Browser-facing clients should use invoiceNumber.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "invoiceNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "INV2026000004" }
+          }
+        ],
+        responses: {
+          "200": { description: "Invoice loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Invoice not found" }
+        }
+      }
+    },
+    "/billing/invoices/{invoiceNumber}/cancel": {
+      patch: {
+        summary: "Cancel invoice",
+        description:
+          "Permission required: billing.invoice.cancel. Requires expectedVersion and reason. Only Draft/Pending invoices without financial activity can be cancelled. Browser-facing clients should use invoiceNumber.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "invoiceNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "INV2026000004" }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { expectedVersion: 1, reason: "Incorrect invoice" } }
+          }
+        },
+        responses: {
+          "200": { description: "Invoice cancelled" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Invoice not found" },
+          "409": { description: "Version conflict or invoice cannot be cancelled" }
+        }
+      }
+    },
+    "/billing/invoices/{invoiceNumber}/void": {
+      patch: {
+        summary: "Void invoice",
+        description:
+          "Permission required: billing.invoice.void. The approved invoice lifecycle does not support void, so this endpoint returns a business-rule error. Browser-facing clients should use invoiceNumber.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "invoiceNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "INV2026000004" }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { expectedVersion: 1, reason: "Void requested" } }
+          }
+        },
+        responses: {
+          "422": {
+            description: "Invoice void workflow is not supported by the approved invoice lifecycle"
+          }
+        }
+      }
+    },
+    "/billing/payments/search": {
+      post: {
+        summary: "Search payments",
+        description:
+          "Permission required: billing.payment.search. Tenant scope is derived from hospital context.",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { status: "COMPLETED", paymentMethod: "CASH", page: 0, size: 20 }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Payments loaded" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/payments": {
+      get: {
+        summary: "List payments",
+        description:
+          "Permission required: billing.payment.search. Returns hospital-scoped payments using query-string filters.",
+        operationId: "listPayments",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "search",
+            in: "query",
+            required: false,
+            schema: { type: "string", minLength: 1, maxLength: 120 }
+          },
+          {
+            name: "pfaId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "invoiceId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "status",
+            in: "query",
+            required: false,
+            schema: { $ref: "#/components/schemas/PaymentStatus" }
+          },
+          {
+            name: "paymentMethod",
+            in: "query",
+            required: false,
+            schema: { $ref: "#/components/schemas/PaymentMethod" }
+          },
+          {
+            name: "dateFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "dateTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          },
+          {
+            name: "sortBy",
+            in: "query",
+            required: false,
+            schema: {
+              type: "string",
+              enum: ["createdAt", "updatedAt", "paymentDate", "paymentNumber"],
+              default: "createdAt"
+            }
+          },
+          {
+            name: "sortDirection",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["asc", "desc"], default: "desc" }
+          }
+        ],
+        responses: {
+          "200": { description: "Payments loaded" },
+          "400": { description: "Invalid request query" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      },
+      post: {
+        summary: "Create payment",
+        description:
+          "Permission required: billing.payment.create. Payment number is generated server-side using the governed number generator.",
+        operationId: "createPayment",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                pfaId: "44444444-4444-4444-8444-444444444444",
+                invoiceId: "33333333-3333-4333-8333-333333333333",
+                currencyCode: "INR",
+                paymentMethod: "CASH",
+                amount: 100,
+                externalReference: "CASH-COUNTER-001"
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Payment created" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Invoice not found" },
+          "409": { description: "Payment amount exceeds invoice outstanding balance" },
+          "422": { description: "Active patient financial account is required" }
+        }
+      }
+    },
+    "/billing/payments/{id}": {
+      get: {
+        summary: "Get payment",
+        description: "Permission required: billing.payment.read.",
+        operationId: "getPayment",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Payment loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment not found" }
+        }
+      }
+    },
+    "/billing/payments/{id}/allocations": {
+      post: {
+        summary: "Allocate payment to invoice",
+        description:
+          "Permission required: billing.payment.allocate. Allocation updates payment availability and invoice balance atomically.",
+        operationId: "allocatePaymentFromPayment",
+        tags: ["Billing - Allocations"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                invoiceId: "33333333-3333-4333-8333-333333333333",
+                amount: 50,
+                reason: "Partial payment",
+                expectedPaymentVersion: 1,
+                expectedInvoiceVersion: 1
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Payment allocated" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment or invoice not found" },
+          "409": { description: "Duplicate allocation, over-allocation, or version conflict" }
+        }
+      }
+    },
+    "/billing/payments/{id}/complete": {
+      post: {
+        summary: "Complete payment",
+        description:
+          "Permission required: billing.payment.update. Marks an existing payment as completed using optimistic locking.",
+        operationId: "completePayment",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Payment completed" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment not found" },
+          "409": { description: "Payment version conflict" }
+        }
+      }
+    },
+    "/billing/payments/{id}/cancel": {
+      post: {
+        summary: "Cancel payment",
+        description:
+          "Permission required: billing.payment.update. Cancels a payment through the payment service lifecycle adapter.",
+        operationId: "cancelPayment",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { expectedVersion: 1, reason: "Operator cancellation" } }
+          }
+        },
+        responses: {
+          "200": { description: "Payment cancelled" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment not found" },
+          "409": { description: "Payment version conflict" }
+        }
+      }
+    },
+    "/billing/payments/{id}/void": {
+      post: {
+        summary: "Void payment",
+        description:
+          "Permission required: billing.payment.update. Voids a payment through the payment service lifecycle adapter.",
+        operationId: "voidPayment",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { expectedVersion: 1, reason: "Duplicate capture" } }
+          }
+        },
+        responses: {
+          "200": { description: "Payment voided" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment not found" },
+          "409": { description: "Payment version conflict" }
+        }
+      }
+    },
+    "/billing/payments/{id}/fail": {
+      post: {
+        summary: "Fail payment",
+        description:
+          "Permission required: billing.payment.update. Marks a payment as failed through the payment service lifecycle adapter.",
+        operationId: "failPayment",
+        tags: ["Billing - Payments"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { expectedVersion: 1, reason: "Bank decline" } }
+          }
+        },
+        responses: {
+          "200": { description: "Payment failed" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment not found" },
+          "409": { description: "Payment version conflict" }
+        }
+      }
+    },
+    "/billing/allocations": {
+      get: {
+        summary: "List allocations",
+        description:
+          "Permission required: billing.payment.search. Returns hospital-scoped payment allocation records.",
+        operationId: "listAllocations",
+        tags: ["Billing - Allocations"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "paymentId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "invoiceId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "status",
+            in: "query",
+            required: false,
+            schema: { $ref: "#/components/schemas/AllocationStatus" }
+          },
+          {
+            name: "dateFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "dateTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          }
+        ],
+        responses: {
+          "200": { description: "Allocations loaded" },
+          "400": { description: "Invalid request query" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      },
+      post: {
+        summary: "Create allocation",
+        description:
+          "Permission required: billing.payment.allocate. Creates an allocation using the Allocation Service transaction boundary.",
+        operationId: "createAllocation",
+        tags: ["Billing - Allocations"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                paymentId: "33333333-3333-4333-8333-333333333333",
+                invoiceId: "44444444-4444-4444-8444-444444444444",
+                amount: 50,
+                reason: "Partial payment",
+                expectedPaymentVersion: 1,
+                expectedInvoiceVersion: 1
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Allocation created" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment or invoice not found" },
+          "409": { description: "Duplicate allocation, over-allocation, or version conflict" }
+        }
+      }
+    },
+    "/billing/allocations/{id}": {
+      get: {
+        summary: "Get allocation",
+        description: "Permission required: billing.payment.read.",
+        operationId: "getAllocation",
+        tags: ["Billing - Allocations"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Allocation loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Allocation not found" }
+        }
+      },
+      put: {
+        summary: "Update allocation lifecycle",
+        description:
+          "Permission required: billing.payment.update. Thin controller adapter for allocation lifecycle service support.",
+        operationId: "updateAllocation",
+        tags: ["Billing - Allocations"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1, reason: "Correction" } } }
+        },
+        responses: {
+          "200": { description: "Allocation updated" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Allocation not found" }
+        }
+      },
+      delete: {
+        summary: "Cancel allocation",
+        description:
+          "Permission required: billing.payment.delete. Cancels allocation through the Allocation Service adapter.",
+        operationId: "deleteAllocation",
+        tags: ["Billing - Allocations"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Allocation cancelled" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Allocation not found" }
+        }
+      }
+    },
+    "/billing/receipts/search": {
+      post: {
+        summary: "Search receipts",
+        description:
+          "Permission required: billing.receipt.search. Receipt search is hospital-scoped and supports pagination, status, payment, invoice, date range, and receipt/payment number search.",
+        tags: ["Billing - Receipts"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                status: "ISSUED",
+                paymentId: "33333333-3333-4333-8333-333333333333",
+                issuedFrom: "2026-07-01T00:00:00.000Z",
+                issuedTo: "2026-07-31T23:59:59.999Z",
+                page: 0,
+                size: 20
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Receipts loaded" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/receipts": {
+      get: {
+        summary: "List receipts",
+        description:
+          "Permission required: billing.receipt.search. Returns hospital-scoped immutable receipt records.",
+        operationId: "listReceipts",
+        tags: ["Billing - Receipts"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "search",
+            in: "query",
+            required: false,
+            schema: { type: "string", minLength: 1, maxLength: 120 }
+          },
+          {
+            name: "paymentId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "invoiceId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "status",
+            in: "query",
+            required: false,
+            schema: { $ref: "#/components/schemas/ReceiptStatus" }
+          },
+          {
+            name: "issuedFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "issuedTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          }
+        ],
+        responses: {
+          "200": { description: "Receipts loaded" },
+          "400": { description: "Invalid request query" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      },
+      post: {
+        summary: "Create receipt",
+        description:
+          "Permission required: billing.receipt.create. Receipt number is generated server-side after successful payment validation using the governed number generator.",
+        operationId: "createReceipt",
+        tags: ["Billing - Receipts"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                paymentId: "33333333-3333-4333-8333-333333333333"
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Receipt created" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment not found" },
+          "409": { description: "Payment is not completed or receipt already exists" },
+          "422": {
+            description: "Active patient financial account or approved allocation is required"
+          }
+        }
+      }
+    },
+    "/billing/receipts/number/{receiptNumber}": {
+      get: {
+        summary: "Get receipt by receipt number",
+        description:
+          "Permission required: billing.receipt.read. Looks up an immutable receipt by hospital-scoped receipt number.",
+        operationId: "getReceiptByNumber",
+        tags: ["Billing - Receipts"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "receiptNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", minLength: 1, maxLength: 60 }
+          }
+        ],
+        responses: {
+          "200": { description: "Receipt loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Receipt not found" }
+        }
+      }
+    },
+    "/billing/receipts/{id}": {
+      get: {
+        summary: "Get receipt",
+        description: "Permission required: billing.receipt.read.",
+        operationId: "getReceipt",
+        tags: ["Billing - Receipts"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Receipt loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Receipt not found" }
+        }
+      }
+    },
+    "/billing/receipts/{id}/reprint": {
+      post: {
+        summary: "Reissue receipt copy",
+        description:
+          "Permission required: billing.receipt.reprint. Reprint creates a marked receipt copy without mutating the original financial receipt.",
+        operationId: "reprintReceipt",
+        tags: ["Billing - Receipts"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: false,
+          content: {
+            "application/json": {
+              example: {
+                reason: "Patient requested copy"
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Receipt copy reissued" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Receipt not found" }
+        }
+      }
+    },
+    "/billing/refunds/search": {
+      post: {
+        summary: "Search refunds",
+        description:
+          "Permission required: billing.refund.search. Refund search is hospital-scoped and supports pagination, status, payment, invoice, date range, and refund/payment number search.",
+        tags: ["Billing - Refunds"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                status: "REQUESTED",
+                paymentId: "33333333-3333-4333-8333-333333333333",
+                page: 0,
+                size: 20
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Refunds loaded" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/refunds": {
+      get: {
+        summary: "List refunds",
+        description:
+          "Permission required: billing.refund.search. Returns hospital-scoped refund records.",
+        operationId: "listRefunds",
+        tags: ["Billing - Refunds"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "search",
+            in: "query",
+            required: false,
+            schema: { type: "string", minLength: 1, maxLength: 120 }
+          },
+          {
+            name: "paymentId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "invoiceId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "status",
+            in: "query",
+            required: false,
+            schema: { $ref: "#/components/schemas/RefundStatus" }
+          },
+          {
+            name: "createdFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "createdTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          }
+        ],
+        responses: {
+          "200": { description: "Refunds loaded" },
+          "400": { description: "Invalid request query" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      },
+      post: {
+        summary: "Create refund request",
+        description:
+          "Permission required: billing.refund.create. Refund number is generated server-side and cumulative active refunds cannot exceed the original payment.",
+        operationId: "createRefund",
+        tags: ["Billing - Refunds"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                paymentId: "33333333-3333-4333-8333-333333333333",
+                amount: 25,
+                reason: "Duplicate payment collected",
+                expectedPaymentVersion: 1
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Refund requested" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Payment not found" },
+          "409": {
+            description: "Duplicate refund, version conflict, or refund exceeds refundable balance"
+          },
+          "422": { description: "Active patient financial account is required" }
+        }
+      }
+    },
+    "/billing/refunds/{id}": {
+      get: {
+        summary: "Get refund",
+        description: "Permission required: billing.refund.read.",
+        operationId: "getRefund",
+        tags: ["Billing - Refunds"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Refund loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Refund not found" }
+        }
+      }
+    },
+    "/billing/refunds/{id}/approve": {
+      post: {
+        summary: "Approve refund",
+        description:
+          "Permission required: billing.refund.create. Approves a refund request using optimistic locking.",
+        operationId: "approveRefund",
+        tags: ["Billing - Refunds"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: { expectedVersion: 1, reason: "Approved by supervisor" }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Refund approved" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Refund not found" },
+          "409": { description: "Refund version conflict" }
+        }
+      }
+    },
+    "/billing/refunds/{id}/reject": {
+      post: {
+        summary: "Reject refund",
+        description:
+          "Permission required: billing.refund.create. Rejects a refund request using optimistic locking.",
+        operationId: "rejectRefund",
+        tags: ["Billing - Refunds"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": { example: { expectedVersion: 1, reason: "Not eligible" } }
+          }
+        },
+        responses: {
+          "200": { description: "Refund rejected" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Refund not found" },
+          "409": { description: "Refund version conflict" }
+        }
+      }
+    },
+    "/billing/refunds/{id}/process": {
+      post: {
+        summary: "Process refund",
+        description:
+          "Permission required: billing.refund.create. Processes an approved refund as a compensating financial event.",
+        operationId: "processRefund",
+        tags: ["Billing - Refunds"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { example: { expectedVersion: 1 } } }
+        },
+        responses: {
+          "200": { description: "Refund processed" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Refund not found" },
+          "409": { description: "Refund version conflict" }
+        }
+      }
+    },
+    "/billing/ledger": {
+      get: {
+        summary: "Search ledger",
+        description:
+          "Permission required: billing.payment.read. Ledger is read-only from HTTP, append-only, and represents immutable financial history.",
+        operationId: "searchLedger",
+        tags: ["Billing - Ledger"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "pfaId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "paymentId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "invoiceId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "sourceAggregate",
+            in: "query",
+            required: false,
+            schema: { type: "string", minLength: 1, maxLength: 80 }
+          },
+          {
+            name: "sourceAggregateId",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "uuid" }
+          },
+          {
+            name: "eventType",
+            in: "query",
+            required: false,
+            schema: { $ref: "#/components/schemas/LedgerEventType" }
+          },
+          {
+            name: "correlationId",
+            in: "query",
+            required: false,
+            schema: { type: "string", minLength: 1, maxLength: 100 }
+          },
+          {
+            name: "eventFrom",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "eventTo",
+            in: "query",
+            required: false,
+            schema: { type: "string", format: "date-time" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 }
+          },
+          {
+            name: "sortBy",
+            in: "query",
+            required: false,
+            schema: {
+              type: "string",
+              enum: ["createdAt", "updatedAt", "eventTimestamp", "eventType"],
+              default: "eventTimestamp"
+            }
+          },
+          {
+            name: "sortDirection",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["asc", "desc"], default: "desc" }
+          }
+        ],
+        responses: {
+          "200": { description: "Ledger entries loaded" },
+          "400": { description: "Invalid request query" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/ledger/{id}": {
+      get: {
+        summary: "Get ledger entry",
+        description:
+          "Permission required: billing.payment.read. Loads a single immutable ledger event by id within the active hospital scope.",
+        operationId: "getLedgerEntry",
+        tags: ["Billing - Ledger"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Ledger entry loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Ledger entry not found" }
+        }
+      }
+    },
+    "/billing/ledger/source/{aggregate}/{aggregateId}": {
+      get: {
+        summary: "Get ledger entries by source",
+        description:
+          "Permission required: billing.payment.read. Returns immutable ledger facts for a source aggregate and source aggregate id.",
+        operationId: "getLedgerBySource",
+        tags: ["Billing - Ledger"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "aggregate",
+            in: "path",
+            required: true,
+            schema: { type: "string", minLength: 1, maxLength: 80 }
+          },
+          {
+            name: "aggregateId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          }
+        ],
+        responses: {
+          "200": { description: "Ledger source entries loaded" },
+          "400": { description: "Invalid request params" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/adjustments/search": {
+      post: {
+        summary: "Search adjustments",
+        description:
+          "Permission required: billing.adjustment.search. Adjustment search is hospital-scoped and supports pagination, status, original transaction, date range, and adjustment/transaction number search.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                status: "REQUESTED",
+                originalTransactionId: "33333333-3333-4333-8333-333333333333",
+                page: 0,
+                size: 20
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Adjustments loaded" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" }
+        }
+      }
+    },
+    "/billing/adjustments": {
+      post: {
+        summary: "Create adjustment request",
+        description:
+          "Permission required: billing.adjustment.create. Adjustment number is generated server-side and the original financial transaction remains immutable.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              example: {
+                originalTransactionId: "33333333-3333-4333-8333-333333333333",
+                amount: 10,
+                reason: "Approved billing correction"
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Adjustment requested" },
+          "400": { description: "Invalid request body" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Financial transaction not found" },
+          "409": { description: "Duplicate adjustment or non-adjustable transaction" },
+          "422": { description: "Active patient financial account is required" }
+        }
+      }
+    },
+    "/billing/adjustments/{id}": {
+      get: {
+        summary: "Get adjustment",
+        description: "Permission required: billing.adjustment.read.",
+        tags: ["Billing"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
+        ],
+        responses: {
+          "200": { description: "Adjustment loaded" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Permission or hospital access denied" },
+          "404": { description: "Adjustment not found" }
         }
       }
     }
@@ -1406,6 +3863,299 @@ export const openApiDocument = {
         type: "http",
         scheme: "bearer",
         bearerFormat: "JWT"
+      }
+    },
+    schemas: {
+      Money: {
+        type: "number",
+        format: "decimal",
+        multipleOf: 0.01,
+        example: 100
+      },
+      PaymentStatus: {
+        type: "string",
+        description: "Payment lifecycle status.",
+        enum: ["PENDING", "COMPLETED", "FAILED", "VOID", "PARTIALLY_REFUNDED", "REFUNDED"],
+        example: "COMPLETED"
+      },
+      AllocationStatus: {
+        type: "string",
+        description: "Payment allocation status.",
+        enum: ["APPLIED", "REVERSED"],
+        example: "APPLIED"
+      },
+      ReceiptStatus: {
+        type: "string",
+        description: "Immutable receipt status.",
+        enum: ["ISSUED", "REISSUED_COPY"],
+        example: "ISSUED"
+      },
+      RefundStatus: {
+        type: "string",
+        description: "Refund lifecycle status.",
+        enum: ["REQUESTED", "APPROVED", "REJECTED", "COMPLETED", "FAILED", "CANCELLED"],
+        example: "REQUESTED"
+      },
+      PaymentMethod: {
+        type: "string",
+        description: "Supported payment collection method.",
+        enum: [
+          "CASH",
+          "CARD",
+          "UPI",
+          "BANK_TRANSFER",
+          "INSURANCE",
+          "CORPORATE",
+          "ADVANCE",
+          "OTHER"
+        ],
+        example: "CASH"
+      },
+      LedgerEventType: {
+        type: "string",
+        description: "Immutable financial ledger event type.",
+        enum: [
+          "PAYMENT_CREATED",
+          "PAYMENT_ALLOCATED",
+          "RECEIPT_ISSUED",
+          "RECEIPT_REPRINTED",
+          "REFUND_PROCESSED"
+        ],
+        example: "PAYMENT_CREATED"
+      },
+      Payment: {
+        type: "object",
+        required: [
+          "id",
+          "pfaId",
+          "currencyCode",
+          "paymentNumber",
+          "status",
+          "paymentMethod",
+          "amount",
+          "availableAllocationAmount",
+          "paymentDate",
+          "createdAt",
+          "updatedAt",
+          "version",
+          "allocations"
+        ],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          pfaId: { type: "string", format: "uuid" },
+          invoiceId: { type: ["string", "null"], format: "uuid" },
+          currencyId: { type: ["string", "null"], format: "uuid" },
+          currencyCode: { type: "string", example: "INR" },
+          paymentNumber: { type: "string", example: "PAY-000001" },
+          status: { $ref: "#/components/schemas/PaymentStatus" },
+          paymentMethod: { $ref: "#/components/schemas/PaymentMethod" },
+          amount: { $ref: "#/components/schemas/Money" },
+          availableAllocationAmount: { $ref: "#/components/schemas/Money" },
+          externalReference: { type: ["string", "null"], example: "CASH-COUNTER-001" },
+          paymentDate: { type: "string", format: "date-time" },
+          settlementStatus: { type: ["string", "null"] },
+          completedBy: { type: ["string", "null"], format: "uuid" },
+          completedAt: { type: ["string", "null"], format: "date-time" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+          version: { type: "integer", minimum: 1 },
+          allocations: { type: "array", items: { $ref: "#/components/schemas/Allocation" } }
+        }
+      },
+      Allocation: {
+        type: "object",
+        required: [
+          "id",
+          "paymentId",
+          "invoiceId",
+          "allocationNumber",
+          "amount",
+          "allocationDate",
+          "createdBy",
+          "createdAt"
+        ],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          paymentId: { type: "string", format: "uuid" },
+          invoiceId: { type: "string", format: "uuid" },
+          allocationNumber: { type: "string", example: "PAY-000001-A001" },
+          status: { $ref: "#/components/schemas/AllocationStatus" },
+          amount: { $ref: "#/components/schemas/Money" },
+          allocationDate: { type: "string", format: "date-time" },
+          reason: { type: ["string", "null"], maxLength: 500 },
+          createdBy: { type: "string", format: "uuid" },
+          createdAt: { type: "string", format: "date-time" }
+        }
+      },
+      Receipt: {
+        type: "object",
+        required: [
+          "id",
+          "paymentId",
+          "pfaId",
+          "receiptNumber",
+          "status",
+          "receiptAmount",
+          "issuedBy",
+          "issuedAt",
+          "isReissue",
+          "createdAt",
+          "payment"
+        ],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          paymentId: { type: "string", format: "uuid" },
+          invoiceId: { type: ["string", "null"], format: "uuid" },
+          pfaId: { type: "string", format: "uuid" },
+          receiptNumber: { type: "string", example: "RCT-000001" },
+          status: { $ref: "#/components/schemas/ReceiptStatus" },
+          receiptAmount: { $ref: "#/components/schemas/Money" },
+          issuedBy: { type: "string", format: "uuid" },
+          issuedAt: { type: "string", format: "date-time" },
+          isReissue: { type: "boolean" },
+          createdAt: { type: "string", format: "date-time" },
+          payment: { type: "object" }
+        }
+      },
+      Refund: {
+        type: "object",
+        required: [
+          "id",
+          "paymentId",
+          "pfaId",
+          "refundNumber",
+          "status",
+          "amount",
+          "reason",
+          "createdBy",
+          "createdAt",
+          "updatedAt",
+          "version",
+          "payment"
+        ],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          paymentId: { type: "string", format: "uuid" },
+          invoiceId: { type: ["string", "null"], format: "uuid" },
+          pfaId: { type: "string", format: "uuid" },
+          refundNumber: { type: "string", example: "REF-000001" },
+          status: { $ref: "#/components/schemas/RefundStatus" },
+          amount: { $ref: "#/components/schemas/Money" },
+          reason: { type: "string", maxLength: 500 },
+          completedAt: { type: ["string", "null"], format: "date-time" },
+          createdBy: { type: "string", format: "uuid" },
+          updatedBy: { type: ["string", "null"], format: "uuid" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+          version: { type: "integer", minimum: 1 },
+          payment: { type: "object" }
+        }
+      },
+      Ledger: {
+        type: "object",
+        description:
+          "Read-only immutable financial ledger event. Ledger entries are append-only and have no HTTP update/delete API.",
+        required: [
+          "id",
+          "hospitalId",
+          "pfaId",
+          "sourceAggregate",
+          "sourceAggregateId",
+          "eventType",
+          "eventTimestamp",
+          "amount",
+          "currencyCode",
+          "createdAt"
+        ],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          hospitalId: { type: "string", format: "uuid" },
+          pfaId: { type: "string", format: "uuid" },
+          paymentId: { type: ["string", "null"], format: "uuid" },
+          invoiceId: { type: ["string", "null"], format: "uuid" },
+          sourceAggregate: { type: "string", example: "Payment" },
+          sourceAggregateId: { type: "string", format: "uuid" },
+          eventType: { $ref: "#/components/schemas/LedgerEventType" },
+          eventTimestamp: { type: "string", format: "date-time" },
+          amount: { $ref: "#/components/schemas/Money" },
+          currencyCode: { type: "string", example: "INR" },
+          actorId: { type: ["string", "null"], format: "uuid" },
+          correlationId: { type: ["string", "null"], maxLength: 100 },
+          metadata: { type: ["object", "null"] },
+          createdAt: { type: "string", format: "date-time" }
+        }
+      },
+      Pagination: {
+        type: "object",
+        properties: {
+          page: { type: "integer", minimum: 0, example: 0 },
+          size: { type: "integer", minimum: 1, maximum: 100, example: 20 },
+          totalElements: { type: "integer", minimum: 0 },
+          totalPages: { type: "integer", minimum: 0 }
+        }
+      },
+      SearchResponse: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: true },
+          message: { type: "string" },
+          data: {
+            allOf: [
+              { $ref: "#/components/schemas/Pagination" },
+              {
+                type: "object",
+                properties: {
+                  content: { type: "array", items: { type: "object" } }
+                }
+              }
+            ]
+          }
+        }
+      },
+      ValidationError: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: false },
+          message: { type: "string", example: "Invalid request body" },
+          errors: { type: "array", items: { type: "object" } },
+          requestId: { type: "string" }
+        }
+      },
+      ConflictError: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: false },
+          message: { type: "string", example: "Resource conflict" },
+          errors: { type: "array", items: { type: "object" } },
+          requestId: { type: "string" }
+        }
+      },
+      NotFoundError: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: false },
+          message: { type: "string", example: "Resource not found" },
+          errors: { type: "array", items: { type: "object" } },
+          requestId: { type: "string" }
+        }
+      },
+      ForbiddenError: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: false },
+          message: { type: "string", example: "Permission denied" },
+          errors: { type: "array", items: { type: "object" } },
+          requestId: { type: "string" }
+        }
+      },
+      UnauthorizedError: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: false },
+          message: { type: "string", example: "Authentication required" },
+          errors: { type: "array", items: { type: "object" } },
+          requestId: { type: "string" }
+        }
       }
     }
   }

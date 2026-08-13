@@ -8,7 +8,13 @@ interface ResultEntryTestInformationCardProps {
   readonly item: LabOrderItemResponseDto;
 }
 
-const Definition = ({ label, value }: { readonly label: string; readonly value: React.ReactNode }) => (
+const Definition = ({
+  label,
+  value,
+}: {
+  readonly label: string;
+  readonly value: React.ReactNode;
+}) => (
   <div>
     <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</dt>
     <dd className="mt-1 text-sm text-gray-900">{value || '-'}</dd>
@@ -31,7 +37,10 @@ export function ResultEntryTestInformationCard({ item }: ResultEntryTestInformat
         <dl className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Definition label="Item Number" value={item.lineNumber} />
           <Definition label="Test Code" value={item.testCodeSnapshot} />
-          <Definition label="Category" value={<LabTestCategoryChip category={item.categorySnapshot} />} />
+          <Definition
+            label="Category"
+            value={<LabTestCategoryChip category={item.categorySnapshot} />}
+          />
           <Definition label="Price Snapshot" value={formatCurrency(item.priceSnapshot)} />
           <Definition label="Sample Required" value={item.sampleRequired ? 'Yes' : 'No'} />
           <Definition label="Last Updated" value={formatLabDateTime(item.updatedAt)} />

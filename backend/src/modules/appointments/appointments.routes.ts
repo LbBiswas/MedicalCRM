@@ -13,6 +13,7 @@ import {
   appointmentDateCountParamsSchema,
   appointmentIdParamsSchema,
   appointmentMonthStatusCountParamsSchema,
+  appointmentNumberParamsSchema,
   appointmentRegisterSchema,
   appointmentSearchSchema,
   appointmentStatusCountParamsSchema,
@@ -29,6 +30,16 @@ appointmentsRouter.post(
   auditMiddleware("appointments.search", "appointment"),
   (request, response, next) => {
     appointmentsController.search(request, response).catch(next);
+  }
+);
+
+appointmentsRouter.get(
+  "/appointment/number/:appointmentNumber",
+  requirePermission(PERMISSIONS.APPOINTMENTS_READ),
+  validateRequest({ params: appointmentNumberParamsSchema }),
+  auditMiddleware("appointments.read_by_number.request", "appointment"),
+  (request, response, next) => {
+    appointmentsController.getByNumber(request, response).catch(next);
   }
 );
 

@@ -2,6 +2,10 @@ import type { Prisma } from "@prisma/client";
 import type { Request } from "express";
 import { ConflictError, NotFoundError, BusinessRuleError } from "../../shared/errors/app-error";
 import { auditService } from "../audit/audit.service";
+import {
+  appointmentConsultationChargeAutomationService,
+  type AppointmentConsultationChargeAutomationService
+} from "./appointments-consultation-charge.service";
 import { mapAppointment } from "./appointments.mapper";
 import { AppointmentsRepository } from "./appointments.repository";
 import { assertAppointmentStatusTransition } from "./appointments.policy";
@@ -13,7 +17,7 @@ import type {
   AppointmentUpdateInput
 } from "./appointments.validators";
 
-const APPOINTMENT_PREFIX = "APT";
+const APPOINTMENT_PREFIX = "VIS";
 
 function toDateOnly(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
@@ -25,7 +29,9 @@ function toTime(value: string): Date {
 }
 
 function parseSort(sort: readonly string[]): Prisma.AppointmentOrderByWithRelationInput {
-  const [field = "appointmentTime", direction = "asc"] = (sort[0] ?? "appointmentTime,asc").split(",");
+  const [field = "appointmentTime", direction = "asc"] = (sort[0] ?? "appointmentTime,asc").split(
+    ","
+  );
   const sortDirection = direction.toLowerCase() === "desc" ? "desc" : "asc";
   const allowedFields: Record<string, keyof Prisma.AppointmentOrderByWithRelationInput> = {
     appointmentTime: "appointmentTime",
@@ -48,6 +54,10 @@ function nextAppointmentNumber(previous?: string): string {
   return `${prefix}${sequence.toString().padStart(6, "0")}`;
 }
 
+function appointmentNumberPrefix(): string {
+  return `${APPOINTMENT_PREFIX}${new Date().getUTCFullYear().toString()}`;
+}
+
 function monthBounds(year: number, month: number): { startDate: Date; endDate: Date } {
   return {
     startDate: new Date(Date.UTC(year, month - 1, 1)),
@@ -56,11 +66,18 @@ function monthBounds(year: number, month: number): { startDate: Date; endDate: D
 }
 
 export class AppointmentsService {
-  public constructor(private readonly appointmentsRepository = new AppointmentsRepository()) {}
+  public constructor(
+    private readonly appointmentsRepository = new AppointmentsRepository(),
+    private readonly consultationChargeAutomation: Pick<
+      AppointmentConsultationChargeAutomationService,
+      "provisionForConfirmedAppointment"
+    > = appointmentConsultationChargeAutomationService
+  ) {}
 
   public async search(input: AppointmentSearchInput) {
     const result = await this.appointmentsRepository.search({
       hospitalId: input.hospitalId,
+      patientId: input.patientId,
       appointmentDate: input.appointmentDate ? toDateOnly(input.appointmentDate) : undefined,
       status: input.status,
       search: input.search,
@@ -84,9 +101,28 @@ export class AppointmentsService {
   }
 
   public async get(request: Request, id: string) {
-    const appointment = await this.appointmentsRepository.findById(request.context.hospital?.id ?? "", id);
+    const appointment = await this.appointmentsRepository.findById(
+      request.context.hospital?.id ?? "",
+      id
+    );
     if (!appointment) throw new NotFoundError("Appointment not found");
     await auditService.record(request, "appointments.read", "appointment", id);
+    return mapAppointment(appointment);
+  }
+
+  public async getByNumber(request: Request, appointmentNumber: string) {
+    const hospitalId = request.context.hospital?.id ?? "";
+    const appointment = await this.appointmentsRepository.findByAppointmentNumber(
+      hospitalId,
+      appointmentNumber
+    );
+    if (!appointment) throw new NotFoundError("Appointment not found");
+    await auditService.record(
+      request,
+      "appointments.read_by_number",
+      "appointment",
+      appointment.id
+    );
     return mapAppointment(appointment);
   }
 
@@ -102,7 +138,10 @@ export class AppointmentsService {
       appointmentTime
     });
 
-    const lastAppointment = await this.appointmentsRepository.findLastAppointmentNumber(hospitalId);
+    const lastAppointment = await this.appointmentsRepository.findLastAppointmentNumber(
+      hospitalId,
+      appointmentNumberPrefix()
+    );
     const appointmentNumber = nextAppointmentNumber(lastAppointment?.appointmentNumber);
 
     const appointment = await this.appointmentsRepository.createWithAudit({
@@ -111,13 +150,15 @@ export class AppointmentsService {
         patient: { connect: { id: input.patientId } },
         doctor: { connect: { id: input.doctorId } },
         department: input.departmentId ? { connect: { id: input.departmentId } } : undefined,
-        specialization: input.specializationId ? { connect: { id: input.specializationId } } : undefined,
+        specialization: input.specializationId
+          ? { connect: { id: input.specializationId } }
+          : undefined,
         appointmentNumber,
         appointmentDate,
         appointmentTime,
         durationMinutes: input.durationMinutes,
         status: input.appointmentStatusCode,
-        reason: input.reason,
+        reason: input.chiefComplaint ?? input.reason,
         notes: input.notes
       },
       audit: {
@@ -140,6 +181,8 @@ export class AppointmentsService {
     if (!existing) throw new NotFoundError("Appointment not found");
 
     const nextStatus = input.status ?? input.appointmentStatusCode;
+    const shouldProvisionConsultationCharge =
+      nextStatus === "confirmed" && existing.status !== "confirmed";
     if (nextStatus) {
       assertAppointmentStatusTransition(existing.status as AppointmentStatus, nextStatus);
     }
@@ -152,8 +195,12 @@ export class AppointmentsService {
     };
     await this.validateReferences(hospitalId, merged);
 
-    const appointmentDate = input.appointmentDate ? toDateOnly(input.appointmentDate) : existing.appointmentDate;
-    const appointmentTime = input.appointmentTime ? toTime(input.appointmentTime) : existing.appointmentTime;
+    const appointmentDate = input.appointmentDate
+      ? toDateOnly(input.appointmentDate)
+      : existing.appointmentDate;
+    const appointmentTime = input.appointmentTime
+      ? toTime(input.appointmentTime)
+      : existing.appointmentTime;
     if (input.doctorId || input.appointmentDate || input.appointmentTime) {
       await this.ensureSlotAvailable({
         hospitalId,
@@ -168,15 +215,28 @@ export class AppointmentsService {
       patient: input.patientId ? { connect: { id: input.patientId } } : undefined,
       doctor: input.doctorId ? { connect: { id: input.doctorId } } : undefined,
       department: input.departmentId ? { connect: { id: input.departmentId } } : undefined,
-      specialization: input.specializationId ? { connect: { id: input.specializationId } } : undefined,
+      specialization: input.specializationId
+        ? { connect: { id: input.specializationId } }
+        : undefined,
       appointmentDate: input.appointmentDate ? appointmentDate : undefined,
       appointmentTime: input.appointmentTime ? appointmentTime : undefined,
       durationMinutes: input.durationMinutes,
       status: nextStatus,
-      reason: input.reason,
+      reason: input.chiefComplaint ?? input.reason,
       notes: input.notes
     });
     await auditService.record(request, "appointments.update", "appointment", id);
+    if (shouldProvisionConsultationCharge) {
+      await this.consultationChargeAutomation.provisionForConfirmedAppointment(
+        {
+          hospitalId,
+          actorUserId: request.context.user?.id ?? "",
+          requestId: request.context.requestId,
+          correlationId: request.context.correlationId
+        },
+        appointment
+      );
+    }
     return mapAppointment(appointment);
   }
 
@@ -200,7 +260,9 @@ export class AppointmentsService {
   }
 
   public async countByDateAndStatus(hospitalId: string, date: string, status: AppointmentStatus) {
-    return { count: await this.appointmentsRepository.countByDate(hospitalId, toDateOnly(date), status) };
+    return {
+      count: await this.appointmentsRepository.countByDate(hospitalId, toDateOnly(date), status)
+    };
   }
 
   public async statusCountsByMonth(hospitalId: string, year: number, month: number) {
@@ -239,7 +301,8 @@ export class AppointmentsService {
     if (!doctor) throw new NotFoundError("Doctor not found");
     if (!doctor.active) throw new BusinessRuleError("Inactive doctors cannot receive appointments");
     if (input.departmentId && !department) throw new NotFoundError("Department not found");
-    if (input.specializationId && !specialization) throw new NotFoundError("Specialization not found");
+    if (input.specializationId && !specialization)
+      throw new NotFoundError("Specialization not found");
   }
 
   private async ensureSlotAvailable(input: {
@@ -250,7 +313,8 @@ export class AppointmentsService {
     readonly excludeId?: string;
   }): Promise<void> {
     const conflict = await this.appointmentsRepository.findSlotConflict(input);
-    if (conflict) throw new ConflictError(`Appointment slot already booked by ${conflict.appointmentNumber}`);
+    if (conflict)
+      throw new ConflictError(`Appointment slot already booked by ${conflict.appointmentNumber}`);
   }
 }
 

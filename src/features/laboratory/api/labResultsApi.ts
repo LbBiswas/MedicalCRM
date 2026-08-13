@@ -1,5 +1,10 @@
 import { apiClient, unwrapApiResponse } from '../../../services/apiClient';
-import type { EnterLabResultDto, LabResultResponseDto, UpdateLabResultDto, VerifyLabResultDto } from '../types';
+import type {
+  EnterLabResultDto,
+  LabResultResponseDto,
+  UpdateLabResultDto,
+  VerifyLabResultDto,
+} from '../types';
 
 export const labResultsApi = {
   getById: async (id: string): Promise<LabResultResponseDto> =>

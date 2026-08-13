@@ -20,9 +20,11 @@ export default function ResultEntryPage() {
   const navigate = useNavigate();
   const { orderItemId } = useParams();
   const { user } = useAuth();
-  const [toast, setToast] = useState<{ readonly title: string; readonly message?: string; readonly variant: 'success' | 'error' } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{
+    readonly title: string;
+    readonly message?: string;
+    readonly variant: 'success' | 'error';
+  } | null>(null);
 
   const canCreateResult = hasPermission(user, LABORATORY_PERMISSIONS.LAB_RESULTS_CREATE);
   const itemQuery = useLabOrderItem(orderItemId ?? '', Boolean(orderItemId));
@@ -52,7 +54,11 @@ export default function ResultEntryPage() {
           }
         },
         onError: (error) => {
-          setToast({ title: 'Unable to submit result', message: getErrorMessage(error, 'Request failed'), variant: 'error' });
+          setToast({
+            title: 'Unable to submit result',
+            message: getErrorMessage(error, 'Request failed'),
+            variant: 'error',
+          });
         },
       }
     );
@@ -81,7 +87,14 @@ export default function ResultEntryPage() {
   return (
     <div className="space-y-6">
       <ResultEntryHeader onBack={goBack} />
-      {toast && <Toast title={toast.title} message={toast.message} variant={toast.variant} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          title={toast.title}
+          message={toast.message}
+          variant={toast.variant}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       {itemQuery.isLoading && <Skeleton height="h-32" />}
       {itemQuery.error && (
@@ -101,7 +114,11 @@ export default function ResultEntryPage() {
           </div>
           <ResultEntryForm
             loading={enterResultMutation.isPending}
-            errorMessage={enterResultMutation.error ? getErrorMessage(enterResultMutation.error, 'Unable to submit result') : undefined}
+            errorMessage={
+              enterResultMutation.error
+                ? getErrorMessage(enterResultMutation.error, 'Unable to submit result')
+                : undefined
+            }
             onCancel={goBack}
             onSubmit={submit}
           />

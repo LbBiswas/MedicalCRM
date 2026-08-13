@@ -218,12 +218,14 @@ export interface DoctorDto {
   }>;
 }
 
-export type AppointmentStatus = 'scheduled' | 'checked_in' | 'completed' | 'cancelled' | 'no_show';
+export type AppointmentStatus =
+  'draft' | 'scheduled' | 'confirmed' | 'checked_in' | 'completed' | 'cancelled' | 'no_show';
 
 export interface AppointmentDto {
   id: string;
   hospitalId: string;
   appointmentNumber: string;
+  visitNumber?: string;
   patientId: string;
   doctorId: string;
   departmentId: string | null;
@@ -233,7 +235,11 @@ export interface AppointmentDto {
   durationMinutes: number;
   status: AppointmentStatus;
   appointmentStatusCode: AppointmentStatus;
+  visitType?: string;
   reason: string;
+  chiefComplaint?: string;
+  priority?: string | null;
+  referralSource?: string | null;
   notes: string;
   patientDTO: {
     id: string;

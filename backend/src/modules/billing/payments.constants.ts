@@ -1,0 +1,3 @@
+export const PAYMENT_NUMBER_PREFIX = "PAY";
+
+export const ALLOCATION_NUMBER_PAD_LENGTH = 3;

@@ -47,7 +47,12 @@ const parseJson = (value: string): Record<string, unknown> | undefined => {
   return parsed as Record<string, unknown>;
 };
 
-export function ResultEntryForm({ errorMessage, loading = false, onCancel, onSubmit }: ResultEntryFormProps) {
+export function ResultEntryForm({
+  errorMessage,
+  loading = false,
+  onCancel,
+  onSubmit,
+}: ResultEntryFormProps) {
   const [validationErrors, setValidationErrors] = useState<readonly string[]>([]);
   const validationRef = useRef<HTMLDivElement>(null);
   const {
@@ -115,7 +120,9 @@ export function ResultEntryForm({ errorMessage, loading = false, onCancel, onSub
     <Card shadow>
       <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
         <div ref={validationRef} tabIndex={-1}>
-          <ResultEntryValidationSummary errors={[...validationErrors, ...(errorMessage ? [errorMessage] : [])]} />
+          <ResultEntryValidationSummary
+            errors={[...validationErrors, ...(errorMessage ? [errorMessage] : [])]}
+          />
         </div>
 
         <Textarea
@@ -135,7 +142,12 @@ export function ResultEntryForm({ errorMessage, loading = false, onCancel, onSub
           {...register('resultJson')}
         />
         <div className="grid gap-4 md:grid-cols-2">
-          <Input label="Unit" maxLength={LABORATORY_LIMITS.UNIT_MAX_LENGTH} disabled={loading} {...register('unit')} />
+          <Input
+            label="Unit"
+            maxLength={LABORATORY_LIMITS.UNIT_MAX_LENGTH}
+            disabled={loading}
+            {...register('unit')}
+          />
           <Input
             label="Reference Range"
             maxLength={LABORATORY_LIMITS.REFERENCE_RANGE_MAX_LENGTH}
@@ -151,7 +163,12 @@ export function ResultEntryForm({ errorMessage, loading = false, onCancel, onSub
           disabled={loading}
           {...register('interpretation')}
         />
-        <Checkbox label="Abnormal Flag" description="Mark when the entered result is abnormal." disabled={loading} {...register('abnormalFlag')} />
+        <Checkbox
+          label="Abnormal Flag"
+          description="Mark when the entered result is abnormal."
+          disabled={loading}
+          {...register('abnormalFlag')}
+        />
 
         <ResultEntryActions loading={loading} onCancel={onCancel} />
       </form>

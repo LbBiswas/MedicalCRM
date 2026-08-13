@@ -13,7 +13,10 @@ import {
   type MedicalRecordService
 } from "./medical-records.service";
 import type { CreateMedicalRecordRequest } from "./medical-records.dto";
-import type { MedicalRecordLockRequestInput, MedicalRecordSearchQueryInput } from "./medical-records.validators";
+import type {
+  MedicalRecordLockRequestInput,
+  MedicalRecordSearchQueryInput
+} from "./medical-records.validators";
 
 const param = (request: Request, key: string): string => {
   const value = request.params[key];
@@ -38,8 +41,15 @@ export class MedicalRecordController {
   ) {}
 
   public async search(request: Request, response: Response): Promise<void> {
-    const result = await this.service.search(request.query as unknown as MedicalRecordSearchQueryInput);
-    sendSuccess(response, HTTP_STATUS.OK, "Medical records loaded", this.mapper.toListResponse(result));
+    const result = await this.service.search(
+      request.query as unknown as MedicalRecordSearchQueryInput
+    );
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Medical records loaded",
+      this.mapper.toListResponse(result)
+    );
   }
 
   public async register(request: Request, response: Response): Promise<void> {
@@ -58,7 +68,12 @@ export class MedicalRecordController {
 
   public async getDetail(request: Request, response: Response): Promise<void> {
     const result = await this.service.getDetail(serviceContext(request), param(request, "id"));
-    sendSuccess(response, HTTP_STATUS.OK, "Medical record loaded", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Medical record loaded",
+      this.mapper.toDetailResponse(result)
+    );
   }
 
   public async update(request: Request, response: Response): Promise<void> {
@@ -68,7 +83,12 @@ export class MedicalRecordController {
       param(request, "id"),
       body as MedicalRecordUpdateCommand
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Medical record updated", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Medical record updated",
+      this.mapper.toDetailResponse(result)
+    );
   }
 
   public async lock(request: Request, response: Response): Promise<void> {
@@ -77,7 +97,12 @@ export class MedicalRecordController {
       param(request, "id"),
       request.body as MedicalRecordLockRequestInput
     );
-    sendSuccess(response, HTTP_STATUS.OK, "Medical record locked", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.OK,
+      "Medical record locked",
+      this.mapper.toDetailResponse(result)
+    );
   }
 
   public async amend(request: Request, response: Response): Promise<void> {
@@ -87,7 +112,12 @@ export class MedicalRecordController {
       param(request, "id"),
       body as MedicalRecordAmendmentCommand
     );
-    sendSuccess(response, HTTP_STATUS.CREATED, "Medical record amendment created", this.mapper.toDetailResponse(result));
+    sendSuccess(
+      response,
+      HTTP_STATUS.CREATED,
+      "Medical record amendment created",
+      this.mapper.toDetailResponse(result)
+    );
   }
 }
 

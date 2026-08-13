@@ -2,12 +2,27 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, ErrorState, Skeleton, Toast } from '../../../components/shared';
 import { useAuth } from '../../../context/useAuth';
+import { LabReportDocumentActions, buildLabReportDocumentContext } from '../../clinical-documents';
 import { hasPermission } from '../../../utils/permissions';
 import { LAB_ORDER_STATUS, LABORATORY_ROUTES } from '../constants';
-import { LabOrderCancelDialog, LabOrderDetailsCard, LabOrderItemDetailsCard, LabOrderItemStatusDialog } from '../components';
-import { useCancelLabOrder, useLabOrder, useLabOrderItem, useUpdateLabOrderItemStatus } from '../hooks';
+import {
+  LabOrderCancelDialog,
+  LabOrderDetailsCard,
+  LabOrderItemDetailsCard,
+  LabOrderItemStatusDialog,
+} from '../components';
+import {
+  useCancelLabOrder,
+  useLabOrderByNumber,
+  useLabOrderItem,
+  useUpdateLabOrderItemStatus,
+} from '../hooks';
 import { LABORATORY_PERMISSIONS } from '../permissions';
-import type { LabOrderItemResponseDto, LabOrderResponseDto, UpdateLabOrderItemStatusDto } from '../types';
+import type {
+  LabOrderItemResponseDto,
+  LabOrderResponseDto,
+  UpdateLabOrderItemStatusDto,
+} from '../types';
 import { getErrorMessage } from '../utils';
 
 export default function LabOrderDetailsPage() {
@@ -17,22 +32,33 @@ export default function LabOrderDetailsPage() {
   const [pendingCancel, setPendingCancel] = useState<LabOrderResponseDto | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [pendingItemStatus, setPendingItemStatus] = useState<LabOrderItemResponseDto | null>(null);
-  const [toast, setToast] = useState<{ readonly title: string; readonly message?: string; readonly variant: 'success' | 'error' } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{
+    readonly title: string;
+    readonly message?: string;
+    readonly variant: 'success' | 'error';
+  } | null>(null);
 
-  const labOrderQuery = useLabOrder(id ?? '', Boolean(id));
+  const labOrderQuery = useLabOrderByNumber(id ?? '', Boolean(id));
   const selectedItemQuery = useLabOrderItem(selectedItemId ?? '', Boolean(selectedItemId));
+  const activeItemStatusTarget =
+    pendingItemStatus && selectedItemQuery.data?.id === pendingItemStatus.id
+      ? selectedItemQuery.data
+      : pendingItemStatus;
   const cancelMutation = useCancelLabOrder();
   const updateItemStatusMutation = useUpdateLabOrderItemStatus();
   const canCancel = hasPermission(user, LABORATORY_PERMISSIONS.LAB_ORDERS_CANCEL);
   const canUpdateItemStatus = hasPermission(user, LABORATORY_PERMISSIONS.LAB_ORDERS_UPDATE_STATUS);
   const canEnterResult = hasPermission(user, LABORATORY_PERMISSIONS.LAB_RESULTS_CREATE);
   const labOrder = labOrderQuery.data;
+  const labReportDocumentContext = labOrder ? buildLabReportDocumentContext(labOrder) : null;
   const cancelVisible =
-    canCancel && labOrder?.status !== LAB_ORDER_STATUS.CANCELLED && labOrder?.status !== LAB_ORDER_STATUS.COMPLETED;
+    canCancel &&
+    labOrder?.status !== LAB_ORDER_STATUS.CANCELLED &&
+    labOrder?.status !== LAB_ORDER_STATUS.COMPLETED;
   const cancelError =
-    cancelMutation.error && pendingCancel ? getErrorMessage(cancelMutation.error, 'Unable to cancel lab order') : undefined;
+    cancelMutation.error && pendingCancel
+      ? getErrorMessage(cancelMutation.error, 'Unable to cancel lab order')
+      : undefined;
   const itemStatusError =
     updateItemStatusMutation.error && pendingItemStatus
       ? getErrorMessage(updateItemStatusMutation.error, 'Unable to update lifecycle status')
@@ -54,7 +80,11 @@ export default function LabOrderDetailsPage() {
           setToast({ title: 'Lab order cancelled', variant: 'success' });
         },
         onError: (error) => {
-          setToast({ title: 'Unable to cancel lab order', message: getErrorMessage(error, 'Request failed'), variant: 'error' });
+          setToast({
+            title: 'Unable to cancel lab order',
+            message: getErrorMessage(error, 'Request failed'),
+            variant: 'error',
+          });
         },
       }
     );
@@ -74,7 +104,11 @@ export default function LabOrderDetailsPage() {
           setToast({ title: 'Item status updated', variant: 'success' });
         },
         onError: (error) => {
-          setToast({ title: 'Unable to update item status', message: getErrorMessage(error, 'Request failed'), variant: 'error' });
+          setToast({
+            title: 'Unable to update item status',
+            message: getErrorMessage(error, 'Request failed'),
+            variant: 'error',
+          });
         },
       }
     );
@@ -85,11 +119,8 @@ export default function LabOrderDetailsPage() {
       <ErrorState
         title="Lab order not found"
         message="The requested lab order route is invalid."
-        action={
-          <Button type="button" variant="secondary" onClick={() => navigate(LABORATORY_ROUTES.LAB_ORDERS)}>
-            Back to Lab Orders
-          </Button>
-        }
+        retryLabel="Back to Lab Orders"
+        onRetry={() => navigate(LABORATORY_ROUTES.LAB_ORDERS)}
       />
     );
   }
@@ -99,21 +130,42 @@ export default function LabOrderDetailsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Lab Order Details</h1>
-          <p className="text-sm text-gray-500">Review order summary, patient, doctor and ordered tests.</p>
+          <p className="text-sm text-gray-500">
+            Review order summary, patient, doctor and ordered tests.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" onClick={() => navigate(LABORATORY_ROUTES.LAB_ORDERS)}>
+          {labReportDocumentContext && (
+            <LabReportDocumentActions context={labReportDocumentContext} />
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => navigate(LABORATORY_ROUTES.LAB_ORDERS)}
+          >
             Back
           </Button>
           {cancelVisible && labOrder && (
-            <Button type="button" variant="danger" disabled={cancelMutation.isPending} onClick={() => setPendingCancel(labOrder)}>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={cancelMutation.isPending}
+              onClick={() => setPendingCancel(labOrder)}
+            >
               Cancel Order
             </Button>
           )}
         </div>
       </div>
 
-      {toast && <Toast title={toast.title} message={toast.message} variant={toast.variant} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          title={toast.title}
+          message={toast.message}
+          variant={toast.variant}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       {labOrderQuery.isLoading && <Skeleton height="h-32" />}
       {labOrderQuery.error && (
@@ -128,10 +180,17 @@ export default function LabOrderDetailsPage() {
           labOrder={labOrder}
           canUpdateItemStatus={canUpdateItemStatus}
           itemMutationLoading={updateItemStatusMutation.isPending}
-          itemTableError={labOrderQuery.error ? getErrorMessage(labOrderQuery.error, 'Unable to load order items') : undefined}
+          itemTableError={
+            labOrderQuery.error
+              ? getErrorMessage(labOrderQuery.error, 'Unable to load order items')
+              : undefined
+          }
           onRetryItems={() => void labOrderQuery.refetch()}
           onViewItem={(item) => setSelectedItemId(item.id)}
-          onUpdateItemStatus={setPendingItemStatus}
+          onUpdateItemStatus={(item) => {
+            setSelectedItemId(item.id);
+            setPendingItemStatus(item);
+          }}
         />
       )}
 
@@ -162,7 +221,7 @@ export default function LabOrderDetailsPage() {
         onConfirm={handleCancelConfirm}
       />
       <LabOrderItemStatusDialog
-        item={pendingItemStatus}
+        item={activeItemStatusTarget}
         loading={updateItemStatusMutation.isPending}
         errorMessage={itemStatusError}
         onCancel={() => setPendingItemStatus(null)}

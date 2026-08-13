@@ -2,6 +2,7 @@ import { Card, CardBody, CardHeader } from '../../../components/shared';
 import { formatLabDateTime } from '../utils';
 import type { LabTestResponseDto } from '../types';
 import { LabTestCategoryChip } from './LabTestCategoryChip';
+import { LabDepartmentDisplay } from './LabDepartmentDisplay';
 import { LabTestStatusBadge } from './LabTestStatusBadge';
 
 export function LabTestDetailsCard({ labTest }: { readonly labTest: LabTestResponseDto }) {
@@ -30,7 +31,7 @@ export function LabTestDetailsCard({ labTest }: { readonly labTest: LabTestRespo
         </div>
         <div>
           <span className="block font-medium text-gray-900">Department</span>
-          <span>{labTest.departmentId ?? '-'}</span>
+          <LabDepartmentDisplay departmentId={labTest.departmentId} />
         </div>
         <div>
           <span className="block font-medium text-gray-900">Updated</span>

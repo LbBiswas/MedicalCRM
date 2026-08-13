@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import DoctorSelector from '../../../components/Common/DoctorSelector';
+import PatientSelector from '../../../components/Common/PatientSelector';
 import { Button, Card, Input, Select } from '../../../components/shared';
+import { useAuth } from '../../../context/useAuth';
+import type { DoctorDto, PatientDto } from '../../../types/api';
 import { LAB_ORDER_STATUS, LAB_PRIORITY } from '../constants';
 import type { LabOrderStatus, LabPriority, SearchLabOrdersDto } from '../types';
 
@@ -45,15 +49,28 @@ const trimOptional = (value: string) => {
   return trimmed || undefined;
 };
 
-export function LabOrderFilters({ filters, loading = false, onApply, onReset }: LabOrderFiltersProps) {
+export function LabOrderFilters({
+  filters,
+  loading = false,
+  onApply,
+  onReset,
+}: LabOrderFiltersProps) {
+  const { user } = useAuth();
+  const hospitalId = user?.hospitals?.[0]?.hospitalId ?? sessionStorage.getItem('hospitalId') ?? '';
   const [values, setValues] = useState<LabOrderFilterValues>(() => toValues(filters));
+  const [selectedPatient, setSelectedPatient] = useState<PatientDto | null>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<DoctorDto | null>(null);
 
   useEffect(() => {
     setValues(toValues(filters));
   }, [filters]);
 
   const statusOptions = useMemo(
-    () => Object.values(LAB_ORDER_STATUS).map((status) => ({ label: status.replaceAll('_', ' '), value: status })),
+    () =>
+      Object.values(LAB_ORDER_STATUS).map((status) => ({
+        label: status.replaceAll('_', ' '),
+        value: status,
+      })),
     []
   );
   const priorityOptions = useMemo(
@@ -69,8 +86,8 @@ export function LabOrderFilters({ filters, loading = false, onApply, onReset }: 
     onApply({
       ...filters,
       search: trimOptional(values.search),
-      patientId: trimOptional(values.patientId),
-      doctorId: trimOptional(values.doctorId),
+      patientId: selectedPatient?.id,
+      doctorId: selectedDoctor?.id,
       status: values.status ? (values.status as LabOrderStatus) : undefined,
       priority: values.priority ? (values.priority as LabPriority) : undefined,
       dateFrom: trimOptional(values.dateFrom),
@@ -81,6 +98,8 @@ export function LabOrderFilters({ filters, loading = false, onApply, onReset }: 
 
   const reset = () => {
     setValues(emptyValues);
+    setSelectedPatient(null);
+    setSelectedDoctor(null);
     onReset();
   };
 
@@ -94,19 +113,19 @@ export function LabOrderFilters({ filters, loading = false, onApply, onReset }: 
           onChange={(event) => setValue('search', event.target.value)}
           disabled={loading}
         />
-        <Input
-          label="Patient ID"
-          value={values.patientId}
-          placeholder="Patient UUID"
-          onChange={(event) => setValue('patientId', event.target.value)}
-          disabled={loading}
+        <PatientSelector
+          value={selectedPatient}
+          onSelect={setSelectedPatient}
+          hospitalId={hospitalId}
+          disabled={loading || !hospitalId}
+          placeholder="Search patient ID or name"
         />
-        <Input
-          label="Doctor ID"
-          value={values.doctorId}
-          placeholder="Doctor UUID"
-          onChange={(event) => setValue('doctorId', event.target.value)}
-          disabled={loading}
+        <DoctorSelector
+          value={selectedDoctor}
+          onSelect={setSelectedDoctor}
+          hospitalId={hospitalId}
+          disabled={loading || !hospitalId}
+          placeholder="Search doctor ID or name"
         />
         <Select
           label="Status"

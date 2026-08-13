@@ -1,12 +1,39 @@
 import { z } from "zod";
 
-export const appointmentStatuses = ["scheduled", "checked_in", "completed", "cancelled", "no_show"] as const;
+export const appointmentStatuses = [
+  "draft",
+  "scheduled",
+  "confirmed",
+  "checked_in",
+  "completed",
+  "cancelled",
+  "no_show"
+] as const;
 export const appointmentStatusSchema = z.enum(appointmentStatuses);
+export const visitTypes = ["OPD", "FOLLOW_UP", "CONSULTATION"] as const;
+export const visitTypeSchema = z.enum(visitTypes);
 
 const dateOnlyRegex = /^\d{4}-\d{2}-\d{2}$/;
 const timeRegex = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
+const quarterHourAppointmentTimeSchema = z
+  .string()
+  .regex(timeRegex, "Time must be HH:mm or HH:mm:ss")
+  .refine(
+    (value) => Number(value.split(":")[1]) % 15 === 0,
+    "Appointment time must be in 15-minute intervals"
+  );
 
 export const appointmentIdParamsSchema = z.object({ id: z.string().uuid() }).strict();
+export const appointmentNumberParamsSchema = z
+  .object({
+    appointmentNumber: z
+      .string()
+      .trim()
+      .min(1)
+      .max(60)
+      .regex(/^[A-Za-z0-9-]+$/)
+  })
+  .strict();
 
 export const appointmentDateCountParamsSchema = z
   .object({
@@ -30,6 +57,7 @@ export const appointmentMonthStatusCountParamsSchema = z
 export const appointmentSearchSchema = z
   .object({
     hospitalId: z.string().uuid(),
+    patientId: z.string().uuid().optional(),
     appointmentDate: z.string().regex(dateOnlyRegex, "Date must be YYYY-MM-DD").optional(),
     status: appointmentStatusSchema.optional(),
     search: z.string().max(120).optional(),
@@ -44,13 +72,17 @@ export const appointmentRegisterSchema = z
     hospitalId: z.string().uuid(),
     patientId: z.string().uuid(),
     doctorId: z.string().uuid(),
-    departmentId: z.string().uuid().optional(),
+    departmentId: z.string().uuid(),
     specializationId: z.string().uuid().optional(),
     appointmentDate: z.string().regex(dateOnlyRegex, "Date must be YYYY-MM-DD"),
-    appointmentTime: z.string().regex(timeRegex, "Time must be HH:mm or HH:mm:ss"),
-    appointmentStatusCode: appointmentStatusSchema.default("scheduled"),
+    appointmentTime: quarterHourAppointmentTimeSchema,
+    appointmentStatusCode: appointmentStatusSchema.default("draft"),
+    visitType: visitTypeSchema.default("OPD"),
     durationMinutes: z.number().int().min(5).max(480).default(15),
     reason: z.string().min(1).max(500),
+    chiefComplaint: z.string().min(1).max(500).optional(),
+    priority: z.string().max(80).optional(),
+    referralSource: z.string().max(160).optional(),
     notes: z.string().max(2000).optional()
   })
   .strict();

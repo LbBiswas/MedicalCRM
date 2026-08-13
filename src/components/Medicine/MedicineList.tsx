@@ -1,12 +1,36 @@
 import { useState, useEffect } from 'react';
-import { Plus, Search, Filter, Pill, AlertTriangle, Package, Edit, Trash2, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Filter,
+  Pill,
+  AlertTriangle,
+  Package,
+  Edit,
+  Trash2,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getMedicine, getMedicineById, getMasters } from '../../services/api';
 import MedicineForm from './MedicineForm';
 
 // Medicine Form Wrapper Component to handle edit mode
-function MedicineFormWrapper({ medicineId, onSave, onCancel }: { medicineId?: string | null; onSave: () => void; onCancel: () => void }) {
-  const { data: medicineData, isLoading, error } = useQuery({
+function MedicineFormWrapper({
+  medicineId,
+  onSave,
+  onCancel,
+}: {
+  medicineId?: string | null;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  const {
+    data: medicineData,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['medicine', medicineId],
     queryFn: () => getMedicineById(medicineId!),
     enabled: !!medicineId,
@@ -27,17 +51,19 @@ function MedicineFormWrapper({ medicineId, onSave, onCancel }: { medicineId?: st
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
         <div className="bg-white rounded-lg p-6">
           <div className="text-center text-red-500">Error loading medicine data</div>
-          <button onClick={onCancel} className="mt-4 px-4 py-2 bg-gray-300 rounded">Close</button>
+          <button onClick={onCancel} className="mt-4 px-4 py-2 bg-gray-300 rounded">
+            Close
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <MedicineForm 
-      medicine={medicineId ? medicineData?.data : undefined} 
-      onSave={onSave} 
-      onCancel={onCancel} 
+    <MedicineForm
+      medicine={medicineId ? medicineData?.data : undefined}
+      onSave={onSave}
+      onCancel={onCancel}
     />
   );
 }
@@ -99,7 +125,9 @@ export default function MedicineList() {
   const [editingMedicineId, setEditingMedicineId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [hospitalCode, setHospitalCode] = useState(() => sessionStorage.getItem('hospitalCode') || 'HOSP3');
+  const [hospitalCode, setHospitalCode] = useState(
+    () => sessionStorage.getItem('hospitalCode') || 'HOSP3'
+  );
 
   const queryClient = useQueryClient();
 
@@ -114,7 +142,7 @@ export default function MedicineList() {
     };
 
     window.addEventListener('hospitalChange', handleHospitalChange as EventListener);
-    
+
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
     };
@@ -126,14 +154,19 @@ export default function MedicineList() {
   }, [hospitalCode]);
 
   // API call to get medicines
-  const { data: medicineResponse, isLoading, error } = useQuery<MedicineResponse>({
+  const {
+    data: medicineResponse,
+    isLoading,
+    error,
+  } = useQuery<MedicineResponse>({
     queryKey: ['medicines', hospitalCode, currentPage, pageSize, debouncedSearchTerm],
-    queryFn: () => getMedicine({
-      page: currentPage,
-      size: pageSize,
-      search: debouncedSearchTerm,
-      hospitalId: hospitalCode
-    }),
+    queryFn: () =>
+      getMedicine({
+        page: currentPage,
+        size: pageSize,
+        search: debouncedSearchTerm,
+        hospitalId: hospitalCode,
+      }),
   });
 
   // Fetch medicine categories
@@ -149,13 +182,13 @@ export default function MedicineList() {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
       setCurrentPage(0); // Reset to first page when search changes
-      
+
       // Check if search term is a stock-related term first
       const stockTerms = ['low stock', 'out of stock', 'available', 'in stock'];
-      const isStockSearch = stockTerms.some(term => 
+      const isStockSearch = stockTerms.some((term) =>
         searchTerm.toLowerCase().includes(term.toLowerCase())
       );
-      
+
       if (isStockSearch) {
         // Handle stock-related searches
         if (searchTerm.toLowerCase().includes('low stock')) {
@@ -164,17 +197,21 @@ export default function MedicineList() {
         } else if (searchTerm.toLowerCase().includes('out of stock')) {
           setStockFilter('out-of-stock');
           setCategoryFilter('all'); // Reset category filter
-        } else if (searchTerm.toLowerCase().includes('available') || searchTerm.toLowerCase().includes('in stock')) {
+        } else if (
+          searchTerm.toLowerCase().includes('available') ||
+          searchTerm.toLowerCase().includes('in stock')
+        ) {
           setStockFilter('available');
           setCategoryFilter('all'); // Reset category filter
         }
       } else if (searchTerm.trim()) {
         // If not a stock search, check for category matches
-        const matchingCategory = apiCategories.find((cat: CategoryData) => 
-          cat.commonDesc.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          cat.commonCode.toLowerCase().includes(searchTerm.toLowerCase())
+        const matchingCategory = apiCategories.find(
+          (cat: CategoryData) =>
+            cat.commonDesc.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            cat.commonCode.toLowerCase().includes(searchTerm.toLowerCase())
         );
-        
+
         if (matchingCategory) {
           setCategoryFilter(matchingCategory.commonCode);
           setStockFilter('all'); // Reset stock filter
@@ -195,33 +232,41 @@ export default function MedicineList() {
   const isLastPage = medicineResponse?.last || false;
 
   // Client-side filtering for category and stock (since API doesn't support these filters)
-  const filteredMedicines = medicines.filter(medicine => {
+  const filteredMedicines = medicines.filter((medicine) => {
     // For category filtering, we need to match against both category codes and descriptions
-    const matchesCategory = categoryFilter === 'all' || 
+    const matchesCategory =
+      categoryFilter === 'all' ||
       medicine.category === categoryFilter || // Direct match with category code
       // Find category by commonCode and check if medicine.category matches commonDesc
-      apiCategories.some((cat: CategoryData) => 
-        cat.commonCode === categoryFilter && cat.commonDesc === medicine.category
+      apiCategories.some(
+        (cat: CategoryData) =>
+          cat.commonCode === categoryFilter && cat.commonDesc === medicine.category
       ) ||
-      // Find category by commonDesc and check if medicine.category matches commonCode  
-      apiCategories.some((cat: CategoryData) => 
-        cat.commonDesc === categoryFilter && cat.commonCode === medicine.category
+      // Find category by commonDesc and check if medicine.category matches commonCode
+      apiCategories.some(
+        (cat: CategoryData) =>
+          cat.commonDesc === categoryFilter && cat.commonCode === medicine.category
       );
-    
-    const matchesStock = stockFilter === 'all' || 
+
+    const matchesStock =
+      stockFilter === 'all' ||
       (stockFilter === 'low' && medicine.totalQuantity > 0 && medicine.totalQuantity <= 10) ||
       (stockFilter === 'available' && medicine.totalQuantity > 10) ||
       (stockFilter === 'out-of-stock' && medicine.totalQuantity === 0);
-    
+
     return matchesCategory && matchesStock;
   });
 
   // Get unique categories from current medicines for the stats
-  const uniqueMedicineCategoriesCount = Array.from(new Set(medicines.map(m => m.category))).length;
+  const uniqueMedicineCategoriesCount = Array.from(
+    new Set(medicines.map((m) => m.category))
+  ).length;
 
   const getStockStatus = (medicine: MedicineData) => {
-    if (medicine.totalQuantity === 0) return { status: 'out-of-stock', color: 'bg-red-100 text-red-800' };
-    if (medicine.totalQuantity <= 10) return { status: 'low-stock', color: 'bg-yellow-100 text-yellow-800' };
+    if (medicine.totalQuantity === 0)
+      return { status: 'out-of-stock', color: 'bg-red-100 text-red-800' };
+    if (medicine.totalQuantity <= 10)
+      return { status: 'low-stock', color: 'bg-yellow-100 text-yellow-800' };
     return { status: 'in-stock', color: 'bg-green-100 text-green-800' };
   };
 
@@ -263,7 +308,7 @@ export default function MedicineList() {
           <h1 className="text-2xl font-bold text-gray-900">Medicine Inventory</h1>
           <p className="text-gray-600">Manage hospital medicine stock and inventory</p>
         </div>
-        <button 
+        <button
           onClick={() => setShowMedicineForm(true)}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
         >
@@ -297,7 +342,7 @@ export default function MedicineList() {
             <div>
               <p className="text-sm font-medium text-gray-600">Low Stock Items</p>
               <p className="text-2xl font-bold text-yellow-600">
-                {medicines.filter(m => m.totalQuantity <= 10 && m.totalQuantity > 0).length}
+                {medicines.filter((m) => m.totalQuantity <= 10 && m.totalQuantity > 0).length}
               </p>
             </div>
             <AlertTriangle className="w-8 h-8 text-yellow-600" />
@@ -308,7 +353,7 @@ export default function MedicineList() {
             <div>
               <p className="text-sm font-medium text-gray-600">Out of Stock</p>
               <p className="text-2xl font-bold text-red-600">
-                {medicines.filter(m => m.totalQuantity === 0).length}
+                {medicines.filter((m) => m.totalQuantity === 0).length}
               </p>
             </div>
             <Package className="w-8 h-8 text-red-600" />
@@ -395,12 +440,13 @@ export default function MedicineList() {
               {filteredMedicines.map((medicine) => {
                 const stockStatus = getStockStatus(medicine);
                 const activeBatches = medicine.activeBatches || [];
-                const priceRange = activeBatches.length > 0 ? 
-                  activeBatches.length === 1 ? 
-                    `₹${activeBatches[0].sellPrice}` :
-                    `₹${Math.min(...activeBatches.map(b => b.sellPrice))} - ₹${Math.max(...activeBatches.map(b => b.sellPrice))}` :
-                  'N/A';
-                
+                const priceRange =
+                  activeBatches.length > 0
+                    ? activeBatches.length === 1
+                      ? `₹${activeBatches[0].sellPrice}`
+                      : `₹${Math.min(...activeBatches.map((b) => b.sellPrice))} - ₹${Math.max(...activeBatches.map((b) => b.sellPrice))}`
+                    : 'N/A';
+
                 return (
                   <tr key={medicine.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -425,7 +471,9 @@ export default function MedicineList() {
                         <span className="text-sm font-medium text-gray-900">
                           {medicine.totalQuantity} units
                         </span>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${stockStatus.color}`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${stockStatus.color}`}
+                        >
                           {stockStatus.status.replace('-', ' ')}
                         </span>
                         {medicine.totalQuantity <= 10 && medicine.totalQuantity > 0 && (
@@ -435,17 +483,24 @@ export default function MedicineList() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        <div className="font-medium">{activeBatches.length} batch{activeBatches.length !== 1 ? 'es' : ''}</div>
+                        <div className="font-medium">
+                          {activeBatches.length} batch{activeBatches.length !== 1 ? 'es' : ''}
+                        </div>
                         {activeBatches.length > 0 && (
                           <div className="text-xs text-gray-500 space-y-1 mt-1">
                             {activeBatches.slice(0, 2).map((batch) => (
-                              <div key={batch.batchId} className="flex items-center justify-between">
+                              <div
+                                key={batch.batchId}
+                                className="flex items-center justify-between"
+                              >
                                 <span className="truncate">{batch.batchNumber}</span>
                                 <span className="ml-2">{batch.remainingQuantity} units</span>
                               </div>
                             ))}
                             {activeBatches.length > 2 && (
-                              <div className="text-xs text-gray-400">+{activeBatches.length - 2} more</div>
+                              <div className="text-xs text-gray-400">
+                                +{activeBatches.length - 2} more
+                              </div>
                             )}
                           </div>
                         )}
@@ -453,22 +508,32 @@ export default function MedicineList() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">{priceRange}</div>
-                      {activeBatches.some(b => b.expired) && (
+                      {activeBatches.some((b) => b.expired) && (
                         <div className="text-xs text-red-500 mt-1">Some batches expired</div>
                       )}
-                      {activeBatches.some(b => b.lowStock) && (
+                      {activeBatches.some((b) => b.lowStock) && (
                         <div className="text-xs text-yellow-500 mt-1">Low stock alert</div>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center justify-end space-x-2">
-                        <button className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors" title="View Details">
+                        <button
+                          className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors"
+                          title="View Details"
+                        >
                           <Eye className="w-4 h-4" />
                         </button>
-                        <button className="text-green-600 hover:text-green-900 p-1 rounded transition-colors" title="Edit Medicine" onClick={() => handleEditMedicine(medicine.id)}>
+                        <button
+                          className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
+                          title="Edit Medicine"
+                          onClick={() => handleEditMedicine(medicine.id)}
+                        >
                           <Edit className="w-4 h-4" />
                         </button>
-                        <button className="text-red-600 hover:text-red-900 p-1 rounded transition-colors" title="Delete Medicine">
+                        <button
+                          className="text-red-600 hover:text-red-900 p-1 rounded transition-colors"
+                          title="Delete Medicine"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -479,7 +544,7 @@ export default function MedicineList() {
             </tbody>
           </table>
         </div>
-        
+
         {/* Empty State */}
         {filteredMedicines.length === 0 && !isLoading && (
           <div className="text-center py-12">
@@ -491,7 +556,9 @@ export default function MedicineList() {
       </div>
 
       {/* Pagination Controls */}
-      {((categoryFilter !== 'all' || stockFilter !== 'all') ? filteredMedicines.length > pageSize : totalPages > 1) && (
+      {(categoryFilter !== 'all' || stockFilter !== 'all'
+        ? filteredMedicines.length > pageSize
+        : totalPages > 1) && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -501,7 +568,7 @@ export default function MedicineList() {
                   value={pageSize}
                   onChange={(e) => {
                     setPageSize(Number(e.target.value));
-                    setCurrentPage(0); 
+                    setCurrentPage(0);
                   }}
                   className="border border-gray-300 rounded px-2 py-1 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
@@ -513,14 +580,12 @@ export default function MedicineList() {
                 <span className="text-sm text-gray-600">per page</span>
               </div>
               <div className="text-sm text-gray-600">
-                {(categoryFilter !== 'all' || stockFilter !== 'all') ? (
-                  `Showing ${Math.min(filteredMedicines.length, pageSize)} of ${filteredMedicines.length} filtered medicines`
-                ) : (
-                  `Showing ${currentPage * pageSize + 1} to ${Math.min((currentPage + 1) * pageSize, totalElements)} of ${totalElements} medicines`
-                )}
+                {categoryFilter !== 'all' || stockFilter !== 'all'
+                  ? `Showing ${Math.min(filteredMedicines.length, pageSize)} of ${filteredMedicines.length} filtered medicines`
+                  : `Showing ${currentPage * pageSize + 1} to ${Math.min((currentPage + 1) * pageSize, totalElements)} of ${totalElements} medicines`}
               </div>
             </div>
-            
+
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => setCurrentPage(0)}
@@ -537,7 +602,7 @@ export default function MedicineList() {
                 <ChevronLeft className="w-4 h-4 mr-1" />
                 Previous
               </button>
-              
+
               {/* Page Numbers */}
               <div className="flex items-center space-x-1">
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -551,7 +616,7 @@ export default function MedicineList() {
                   } else {
                     pageNum = currentPage - 2 + i;
                   }
-                  
+
                   return (
                     <button
                       key={pageNum}
@@ -567,7 +632,7 @@ export default function MedicineList() {
                   );
                 })}
               </div>
-              
+
               <button
                 onClick={() => setCurrentPage(currentPage + 1)}
                 disabled={isLastPage}

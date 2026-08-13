@@ -1,10 +1,7 @@
 import type { TransactionClient } from "../../database/transaction";
 import { runInTransaction } from "../../database/transaction";
 import { BusinessRuleError } from "../errors/app-error";
-import {
-  NUMBER_GENERATOR_LIMITS,
-  NUMBER_SEQUENCE_ENTITIES
-} from "./number-generator.constants";
+import { NUMBER_GENERATOR_LIMITS, NUMBER_SEQUENCE_ENTITIES } from "./number-generator.constants";
 import type { NumberSequenceRepository } from "./number-generator.repository.interface";
 import {
   isUniqueConstraintError,

@@ -1,0 +1,5 @@
+export {
+  DEFAULT_DOCUMENT_THEME,
+  DEFAULT_PAGE_SETTINGS,
+  DEFAULT_PRINT_OPTIONS,
+} from './defaultDocumentConfig';

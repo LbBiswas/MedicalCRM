@@ -16,7 +16,13 @@ interface LabOrderItemDetailsCardProps {
   readonly onUpdateStatus: (item: LabOrderItemResponseDto) => void;
 }
 
-const Definition = ({ label, value }: { readonly label: string; readonly value: React.ReactNode }) => (
+const Definition = ({
+  label,
+  value,
+}: {
+  readonly label: string;
+  readonly value: React.ReactNode;
+}) => (
   <div>
     <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</dt>
     <dd className="mt-1 text-sm text-gray-900">{value || '-'}</dd>
@@ -75,7 +81,10 @@ export function LabOrderItemDetailsCard({
           <dl className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <Definition label="Item Number" value={item.lineNumber} />
             <Definition label="Test Code" value={item.testCodeSnapshot} />
-            <Definition label="Category" value={<LabTestCategoryChip category={item.categorySnapshot} />} />
+            <Definition
+              label="Category"
+              value={<LabTestCategoryChip category={item.categorySnapshot} />}
+            />
             <Definition label="Price Snapshot" value={formatCurrency(item.priceSnapshot)} />
             <Definition label="Sample Required" value={item.sampleRequired ? 'Yes' : 'No'} />
             <Definition label="Last Updated" value={formatLabDateTime(item.updatedAt)} />
@@ -83,8 +92,12 @@ export function LabOrderItemDetailsCard({
           </dl>
           {item.cancellationReason && (
             <div className="mt-5 rounded-md border border-red-200 bg-red-50 p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-red-700">Cancellation</p>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-red-800">{item.cancellationReason}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-red-700">
+                Cancellation
+              </p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-red-800">
+                {item.cancellationReason}
+              </p>
             </div>
           )}
         </CardBody>

@@ -2,7 +2,9 @@ import { BusinessRuleError } from "../../shared/errors/app-error";
 import type { AppointmentStatus } from "./appointments.validators";
 
 const transitions: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
-  scheduled: ["checked_in", "cancelled", "no_show"],
+  draft: ["scheduled", "cancelled"],
+  scheduled: ["confirmed", "cancelled", "no_show"],
+  confirmed: ["checked_in", "completed", "cancelled", "no_show"],
   checked_in: ["completed", "cancelled"],
   completed: [],
   cancelled: [],
@@ -15,7 +17,9 @@ export function assertAppointmentStatusTransition(
 ): void {
   if (currentStatus === nextStatus) return;
   if (!transitions[currentStatus].includes(nextStatus)) {
-    throw new BusinessRuleError(`Invalid appointment status transition from ${currentStatus} to ${nextStatus}`);
+    throw new BusinessRuleError(
+      `Invalid appointment status transition from ${currentStatus} to ${nextStatus}`
+    );
   }
 }
 

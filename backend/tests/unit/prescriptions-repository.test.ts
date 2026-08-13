@@ -166,8 +166,8 @@ describe("prescriptions repository", () => {
   it("lists patient prescriptions with tenant, patient, status, date, pagination, and sorting", async () => {
     mockedPrisma.prescription.findMany.mockResolvedValueOnce([]);
     mockedPrisma.prescription.count.mockResolvedValueOnce(0);
-    mockedPrisma.$transaction.mockImplementationOnce(async (operations: readonly Promise<unknown>[]) =>
-      Promise.all(operations)
+    mockedPrisma.$transaction.mockImplementationOnce(
+      async (operations: readonly Promise<unknown>[]) => Promise.all(operations)
     );
     const repository = new PrismaPrescriptionsRepository();
     const dateFrom = new Date("2026-07-01T00:00:00.000Z");
@@ -200,8 +200,8 @@ describe("prescriptions repository", () => {
   it("lists prescriptions with optional doctor filter", async () => {
     mockedPrisma.prescription.findMany.mockResolvedValueOnce([]);
     mockedPrisma.prescription.count.mockResolvedValueOnce(0);
-    mockedPrisma.$transaction.mockImplementationOnce(async (operations: readonly Promise<unknown>[]) =>
-      Promise.all(operations)
+    mockedPrisma.$transaction.mockImplementationOnce(
+      async (operations: readonly Promise<unknown>[]) => Promise.all(operations)
     );
     const repository = new PrismaPrescriptionsRepository();
 

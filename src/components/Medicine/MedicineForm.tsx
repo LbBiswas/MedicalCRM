@@ -131,37 +131,37 @@ function TaxDropdown({ taxes, selectedTaxes, onTaxChange }: TaxDropdownProps) {
   }, []);
 
   const handleTaxToggle = (taxId: string) => {
-    const selectedTax = taxes.find(t => getTaxIdentifier(t) === taxId);
-    
+    const selectedTax = taxes.find((t) => getTaxIdentifier(t) === taxId);
+
     if (selectedTaxes.includes(taxId)) {
       // Remove the tax
-      onTaxChange(selectedTaxes.filter(id => id !== taxId));
+      onTaxChange(selectedTaxes.filter((id) => id !== taxId));
     } else {
       // Add the tax with conditional logic
       let newSelectedTaxes = [...selectedTaxes, taxId];
-      
+
       if (selectedTax?.taxCode === 'IGST') {
         // If selecting IGST, remove CGST and SGST
-        newSelectedTaxes = newSelectedTaxes.filter(id => {
-          const tax = taxes.find(t => getTaxIdentifier(t) === id);
+        newSelectedTaxes = newSelectedTaxes.filter((id) => {
+          const tax = taxes.find((t) => getTaxIdentifier(t) === id);
           return tax?.taxCode !== 'CGST' && tax?.taxCode !== 'SGST';
         });
       } else if (selectedTax?.taxCode === 'CGST' || selectedTax?.taxCode === 'SGST') {
         // If selecting CGST or SGST, remove IGST
-        newSelectedTaxes = newSelectedTaxes.filter(id => {
-          const tax = taxes.find(t => getTaxIdentifier(t) === id);
+        newSelectedTaxes = newSelectedTaxes.filter((id) => {
+          const tax = taxes.find((t) => getTaxIdentifier(t) === id);
           return tax?.taxCode !== 'IGST';
         });
       }
-      
+
       onTaxChange(newSelectedTaxes);
     }
   };
 
   // Helper function to check if a tax should be disabled
   const isTaxDisabled = (tax: TaxData) => {
-    const currentlySelectedTaxCodes = selectedTaxes.map(id => {
-      const selectedTax = taxes.find(t => getTaxIdentifier(t) === id);
+    const currentlySelectedTaxCodes = selectedTaxes.map((id) => {
+      const selectedTax = taxes.find((t) => getTaxIdentifier(t) === id);
       return selectedTax?.taxCode;
     });
 
@@ -169,12 +169,12 @@ function TaxDropdown({ taxes, selectedTaxes, onTaxChange }: TaxDropdownProps) {
     if (currentlySelectedTaxCodes.includes('IGST')) {
       return tax.taxCode === 'CGST' || tax.taxCode === 'SGST';
     }
-    
+
     // If CGST or SGST is selected, disable IGST
     if (currentlySelectedTaxCodes.includes('CGST') || currentlySelectedTaxCodes.includes('SGST')) {
       return tax.taxCode === 'IGST';
     }
-    
+
     return false;
   };
 
@@ -186,16 +186,18 @@ function TaxDropdown({ taxes, selectedTaxes, onTaxChange }: TaxDropdownProps) {
   const getSelectedTaxNames = () => {
     if (selectedTaxes.length === 0) return 'Select taxes';
     if (selectedTaxes.length === 1) {
-      const tax = taxes.find(t => selectedTaxes.includes(getTaxIdentifier(t)));
+      const tax = taxes.find((t) => selectedTaxes.includes(getTaxIdentifier(t)));
       return tax ? `${tax.taxName} (${tax.rate}%)` : 'Select taxes';
     }
-    
+
     // Show selected tax codes for multiple selections
-    const selectedTaxCodes = selectedTaxes.map(id => {
-      const tax = taxes.find(t => getTaxIdentifier(t) === id);
-      return tax ? tax.taxCode : '';
-    }).filter(Boolean);
-    
+    const selectedTaxCodes = selectedTaxes
+      .map((id) => {
+        const tax = taxes.find((t) => getTaxIdentifier(t) === id);
+        return tax ? tax.taxCode : '';
+      })
+      .filter(Boolean);
+
     return `${selectedTaxCodes.join(' + ')} (${selectedTaxes.length} taxes)`;
   };
 
@@ -209,7 +211,9 @@ function TaxDropdown({ taxes, selectedTaxes, onTaxChange }: TaxDropdownProps) {
         <span className={selectedTaxes.length === 0 ? 'text-gray-500' : 'text-gray-900'}>
           {getSelectedTaxNames()}
         </span>
-        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {isOpen && (
@@ -220,7 +224,7 @@ function TaxDropdown({ taxes, selectedTaxes, onTaxChange }: TaxDropdownProps) {
                 const taxIdentifier = getTaxIdentifier(tax);
                 const isSelected = selectedTaxes.includes(taxIdentifier);
                 const isDisabled = isTaxDisabled(tax);
-                
+
                 return (
                   <label
                     key={tax.id || tax.taxCode}
@@ -238,7 +242,9 @@ function TaxDropdown({ taxes, selectedTaxes, onTaxChange }: TaxDropdownProps) {
                       }`}
                     />
                     <div className="flex-1 min-w-0">
-                      <div className={`text-sm font-medium ${isDisabled ? 'text-gray-400' : 'text-gray-900'}`}>
+                      <div
+                        className={`text-sm font-medium ${isDisabled ? 'text-gray-400' : 'text-gray-900'}`}
+                      >
                         {tax.taxName} ({tax.rate}%)
                         {/* {isDisabled && <span className="ml-2 text-xs text-red-500">(Disabled)</span>} */}
                       </div>
@@ -251,9 +257,7 @@ function TaxDropdown({ taxes, selectedTaxes, onTaxChange }: TaxDropdownProps) {
               })}
             </div>
           ) : (
-            <div className="p-4 text-sm text-gray-500 text-center">
-              No taxes available
-            </div>
+            <div className="p-4 text-sm text-gray-500 text-center">No taxes available</div>
           )}
         </div>
       )}
@@ -273,7 +277,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
   });
 
   const taxes = taxResponse?.data || [];
-  
+
   // Fetch medicine categories
   const { data: categoriesResponse, isLoading: categoriesLoading } = useQuery({
     queryKey: ['medicineCategories'],
@@ -281,7 +285,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
   });
 
   const categories = categoriesResponse || [];
-  
+
   // Get hospital code from session storage
   useEffect(() => {
     const code = sessionStorage.getItem('hospitalCode') || 'HOSP3';
@@ -298,7 +302,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
     };
 
     window.addEventListener('hospitalChange', handleHospitalChange as EventListener);
-    
+
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as EventListener);
     };
@@ -308,7 +312,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
     register,
     handleSubmit,
     formState: { errors },
-    reset
+    reset,
   } = useForm<MedicineFormData>({
     defaultValues: {
       hospitalId: hospitalCode,
@@ -318,13 +322,17 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
       manufacturer: medicine?.manufacturer || '',
       category: '', // Will be set properly in the useEffect when categories load
       batchNumber: medicine?.activeBatches?.[0]?.batchNumber || '',
-      expiryDate: medicine?.activeBatches?.[0]?.expiryDate ? new Date(medicine.activeBatches[0].expiryDate).toISOString().split('T')[0] : '',
+      expiryDate: medicine?.activeBatches?.[0]?.expiryDate
+        ? new Date(medicine.activeBatches[0].expiryDate).toISOString().split('T')[0]
+        : '',
       quantity: medicine?.activeBatches?.[0]?.remainingQuantity || 0,
-      purchaseDate: medicine?.activeBatches?.[0]?.purchaseDate ? new Date(medicine.activeBatches[0].purchaseDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      purchaseDate: medicine?.activeBatches?.[0]?.purchaseDate
+        ? new Date(medicine.activeBatches[0].purchaseDate).toISOString().split('T')[0]
+        : new Date().toISOString().split('T')[0],
       sellPrice: medicine?.activeBatches?.[0]?.sellPrice || 0,
       selectedTaxes: [],
     },
-    mode: 'onChange'
+    mode: 'onChange',
   });
 
   // Update hospitalId when it changes
@@ -338,26 +346,29 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
   useEffect(() => {
     if (medicine) {
       const firstBatch = medicine.activeBatches?.[0];
-      
 
       // Extract tax IDs from the first batch's taxes - handle both id and taxId fields
       const existingTaxIds = (firstBatch?.taxes || []).map((tax: TaxAssignment) => {
         // The API returns taxId field, but our dropdown expects id field
         return tax.taxId || tax.id;
       });
-      
+
       setSelectedTaxes(existingTaxIds);
-      
+
       // Map category description to category code if needed
       const getCategoryCode = (categoryValue: string) => {
         if (!categoryValue || categories.length === 0) return categoryValue || '';
-        
+
         // If the categoryValue is already a code (like "ANLG"), use it directly
-        const categoryByCode = categories.find((cat: CategoryData) => cat.commonCode === categoryValue);
+        const categoryByCode = categories.find(
+          (cat: CategoryData) => cat.commonCode === categoryValue
+        );
         if (categoryByCode) return categoryValue;
-        
+
         // If the categoryValue is a description (like "Analgesic"), find the corresponding code
-        const categoryByDesc = categories.find((cat: CategoryData) => cat.commonDesc === categoryValue);
+        const categoryByDesc = categories.find(
+          (cat: CategoryData) => cat.commonDesc === categoryValue
+        );
         return categoryByDesc ? categoryByDesc.commonCode : categoryValue;
       };
 
@@ -369,13 +380,17 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
         manufacturer: medicine.manufacturer || '',
         category: getCategoryCode(medicine.category || ''),
         batchNumber: firstBatch?.batchNumber || '',
-        expiryDate: firstBatch?.expiryDate ? new Date(firstBatch.expiryDate).toISOString().split('T')[0] : '',
+        expiryDate: firstBatch?.expiryDate
+          ? new Date(firstBatch.expiryDate).toISOString().split('T')[0]
+          : '',
         quantity: firstBatch?.remainingQuantity || 0,
-        purchaseDate: firstBatch?.purchaseDate ? new Date(firstBatch.purchaseDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+        purchaseDate: firstBatch?.purchaseDate
+          ? new Date(firstBatch.purchaseDate).toISOString().split('T')[0]
+          : new Date().toISOString().split('T')[0],
         sellPrice: firstBatch?.sellPrice || 0,
         selectedTaxes: existingTaxIds,
       };
-      
+
       reset(formData);
     }
   }, [medicine, reset, hospitalCode, categories]);
@@ -389,7 +404,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
 
       // Invalidate queries
       queryClient.invalidateQueries({ queryKey: ['medicines'] });
-      
+
       // Add a small delay before calling onSave to ensure toast is displayed
       setTimeout(() => {
         onSave(response?.data || response);
@@ -397,20 +412,22 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
     },
     onError: (error: ApiError) => {
       console.error('Error creating medicine:', error?.response?.data?.message);
-      
+
       // Handle different error response structures
-      const errorMessage = error?.response?.data?.message || 
-                          error?.response?.data?.error || 
-                          error?.message || 
-                          'Failed to create medicine. Please try again.';
-      
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        'Failed to create medicine. Please try again.';
+
       toast.error(errorMessage);
     },
   });
 
   // Update medicine mutation
   const updateMedicineMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: MedicineAPIPayload }) => updateMedicine(id, data),
+    mutationFn: ({ id, data }: { id: string; data: MedicineAPIPayload }) =>
+      updateMedicine(id, data),
     onSuccess: (response) => {
       // Show success toast
       toast.success(response?.message || 'Medicine updated successfully!');
@@ -418,7 +435,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
       // Invalidate queries
       queryClient.invalidateQueries({ queryKey: ['medicines'] });
       queryClient.invalidateQueries({ queryKey: ['medicine', medicine?.id] });
-      
+
       // Add a small delay before calling onSave to ensure toast is displayed
       setTimeout(() => {
         onSave(response?.data || response);
@@ -426,13 +443,14 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
     },
     onError: (error: ApiError) => {
       console.error('Error updating medicine:', error?.response?.data?.message);
-      
+
       // Handle different error response structures
-      const errorMessage = error?.response?.data?.message || 
-                          error?.response?.data?.error || 
-                          error?.message || 
-                          'Failed to update medicine. Please try again.';
-      
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        'Failed to update medicine. Please try again.';
+
       toast.error(errorMessage);
     },
   });
@@ -442,18 +460,20 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
       toast.error('No hospital selected. Please select a hospital first.');
       return;
     }
-    
+
     // Map selected tax IDs to full tax objects
     // Handle the case where selectedTaxes might contain either id or taxCode values
-    const selectedTaxObjects = selectedTaxes.map(taxId => {
-      const tax = taxes.find((t: TaxData) => t.id === taxId || t.taxCode === taxId);
-      return tax;
-    }).filter(Boolean);
-    
+    const selectedTaxObjects = selectedTaxes
+      .map((taxId) => {
+        const tax = taxes.find((t: TaxData) => t.id === taxId || t.taxCode === taxId);
+        return tax;
+      })
+      .filter(Boolean);
+
     // Exclude selectedTaxes from form data as we handle it separately
     const { selectedTaxes: selectedTaxIds, ...formData } = data;
     void selectedTaxIds;
-    
+
     const payload: MedicineAPIPayload = {
       ...formData,
       hospitalId: hospitalCode,
@@ -465,7 +485,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
       // Include taxes array
       taxes: selectedTaxObjects,
     };
-    
+
     // Determine if we're creating or updating
     if (medicine?.id) {
       // Update existing medicine
@@ -475,8 +495,6 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
       createMedicineMutation.mutate(payload);
     }
   };
-
-
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -514,15 +532,13 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 </label>
                 <input
                   type="text"
-                  {...register('name', { 
+                  {...register('name', {
                     required: 'Medicine name is required',
-                    minLength: { value: 2, message: 'Medicine name must be at least 2 characters' }
+                    minLength: { value: 2, message: 'Medicine name must be at least 2 characters' },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
-                {errors.name && (
-                  <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
-                )}
+                {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -530,9 +546,9 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 </label>
                 <input
                   type="text"
-                  {...register('genericName', { 
+                  {...register('genericName', {
                     required: 'Generic name is required',
-                    minLength: { value: 2, message: 'Generic name must be at least 2 characters' }
+                    minLength: { value: 2, message: 'Generic name must be at least 2 characters' },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -546,9 +562,9 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 </label>
                 <input
                   type="text"
-                  {...register('manufacturer', { 
+                  {...register('manufacturer', {
                     required: 'Manufacturer is required',
-                    minLength: { value: 2, message: 'Manufacturer must be at least 2 characters' }
+                    minLength: { value: 2, message: 'Manufacturer must be at least 2 characters' },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -557,9 +573,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Category *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
                 <select
                   {...register('category', { required: 'Category is required' })}
                   disabled={categoriesLoading}
@@ -591,9 +605,9 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 </label>
                 <input
                   type="number"
-                  {...register('sellPrice', { 
+                  {...register('sellPrice', {
                     required: 'Sell price is required',
-                    min: { value: 0, message: 'Price cannot be negative' }
+                    min: { value: 0, message: 'Price cannot be negative' },
                   })}
                   min="0"
                   step="0.01"
@@ -604,14 +618,12 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Quantity *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Quantity *</label>
                 <input
                   type="number"
-                  {...register('quantity', { 
+                  {...register('quantity', {
                     required: 'Quantity is required',
-                    min: { value: 0, message: 'Quantity cannot be negative' }
+                    min: { value: 0, message: 'Quantity cannot be negative' },
                   })}
                   min="0"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -621,16 +633,18 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 )}
               </div>
             </div>
-            
+
             {/* Tax Selection */}
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Applicable Taxes
               </label>
               {taxesLoading ? (
-                <div className="text-sm text-gray-500 border border-gray-300 rounded-lg px-3 py-2">Loading taxes...</div>
+                <div className="text-sm text-gray-500 border border-gray-300 rounded-lg px-3 py-2">
+                  Loading taxes...
+                </div>
               ) : (
-                <TaxDropdown 
+                <TaxDropdown
                   taxes={taxes}
                   selectedTaxes={selectedTaxes}
                   onTaxChange={setSelectedTaxes}
@@ -638,12 +652,18 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
               )}
               {selectedTaxes.length > 0 && (
                 <div className="mt-2 text-xs text-gray-600">
-                  Selected taxes: {selectedTaxes.length} 
+                  Selected taxes: {selectedTaxes.length}
                   <span className="ml-2 text-gray-500">
-                    ({selectedTaxes.map(taxId => {
-                      const tax = taxes.find((t: TaxData) => t.id === taxId || t.taxCode === taxId);
-                      return tax ? `${tax.taxName} (${tax.rate}%)` : taxId;
-                    }).join(', ')})
+                    (
+                    {selectedTaxes
+                      .map((taxId) => {
+                        const tax = taxes.find(
+                          (t: TaxData) => t.id === taxId || t.taxCode === taxId
+                        );
+                        return tax ? `${tax.taxName} (${tax.rate}%)` : taxId;
+                      })
+                      .join(', ')}
+                    )
                   </span>
                 </div>
               )}
@@ -686,9 +706,9 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
                 </label>
                 <input
                   type="text"
-                  {...register('batchNumber', { 
+                  {...register('batchNumber', {
                     required: 'Batch number is required',
-                    minLength: { value: 2, message: 'Batch number must be at least 2 characters' }
+                    minLength: { value: 2, message: 'Batch number must be at least 2 characters' },
                   })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -698,9 +718,7 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
               </div>
             </div>
             <div className="mt-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Description
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
               <textarea
                 {...register('description')}
                 rows={3}
@@ -725,16 +743,19 @@ export default function MedicineForm({ medicine, onSave, onCancel }: MedicineFor
               // disabled={(createMedicineMutation.isPending || updateMedicineMutation.isPending) || !isValid}
               className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center space-x-2 transition-colors disabled:opacity-50"
             >
-              {(createMedicineMutation.isPending || updateMedicineMutation.isPending) ? (
+              {createMedicineMutation.isPending || updateMedicineMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <Save className="w-4 h-4" />
               )}
               <span>
-                {(createMedicineMutation.isPending || updateMedicineMutation.isPending)
-                  ? (medicine ? 'Updating...' : 'Creating...') 
-                  : (medicine ? 'Update Medicine' : 'Add Medicine')
-                }
+                {createMedicineMutation.isPending || updateMedicineMutation.isPending
+                  ? medicine
+                    ? 'Updating...'
+                    : 'Creating...'
+                  : medicine
+                    ? 'Update Medicine'
+                    : 'Add Medicine'}
               </span>
             </button>
           </div>

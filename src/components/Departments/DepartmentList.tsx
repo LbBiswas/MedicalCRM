@@ -66,7 +66,8 @@ const getErrorMessage = (error: unknown, fallback: string): string => {
   return apiError.response?.data?.message ?? apiError.message ?? fallback;
 };
 
-const getDepartmentCode = (department: DepartmentDto): string => department.code ?? department.deptCode;
+const getDepartmentCode = (department: DepartmentDto): string =>
+  department.code ?? department.deptCode;
 const getDepartmentStatus = (department: DepartmentDto): DepartmentStatus =>
   department.status ?? (department.active ? 'ACTIVE' : 'INACTIVE');
 const formatDate = (value?: string): string => (value ? new Date(value).toLocaleDateString() : '-');
@@ -135,8 +136,13 @@ export default function DepartmentList() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { readonly id: string; readonly payload: UpdateDepartmentPayload }) =>
-      updateDepartmentMaster(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      readonly id: string;
+      readonly payload: UpdateDepartmentPayload;
+    }) => updateDepartmentMaster(id, payload),
     onSuccess: () => {
       notifySuccess('Department updated successfully');
       setFormOpen(false);
@@ -168,34 +174,42 @@ export default function DepartmentList() {
     onError: (error) => notifyError(getErrorMessage(error, 'Failed to delete department')),
   });
 
-  const handleSort = useCallback((field: SortField) => {
-    setPage(0);
-    if (sortBy === field) {
-      setSortDirection((current) => (current === 'asc' ? 'desc' : 'asc'));
-      return;
-    }
-    setSortBy(field);
-    setSortDirection('asc');
-  }, [sortBy]);
+  const handleSort = useCallback(
+    (field: SortField) => {
+      setPage(0);
+      if (sortBy === field) {
+        setSortDirection((current) => (current === 'asc' ? 'desc' : 'asc'));
+        return;
+      }
+      setSortBy(field);
+      setSortDirection('asc');
+    },
+    [sortBy]
+  );
 
-  const renderSortableHeader = useCallback((label: string, field: SortField) => (
-    <button
-      type="button"
-      onClick={() => handleSort(field)}
-      className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-600 hover:text-gray-900"
-      aria-label={`Sort by ${label}`}
-    >
-      {label}
-      {sortBy === field && <span aria-hidden="true">{sortDirection === 'asc' ? '↑' : '↓'}</span>}
-    </button>
-  ), [handleSort, sortBy, sortDirection]);
+  const renderSortableHeader = useCallback(
+    (label: string, field: SortField) => (
+      <button
+        type="button"
+        onClick={() => handleSort(field)}
+        className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-600 hover:text-gray-900"
+        aria-label={`Sort by ${label}`}
+      >
+        {label}
+        {sortBy === field && <span aria-hidden="true">{sortDirection === 'asc' ? '↑' : '↓'}</span>}
+      </button>
+    ),
+    [handleSort, sortBy, sortDirection]
+  );
 
   const columns = useMemo<readonly DataTableColumn<DepartmentDto>[]>(
     () => [
       {
         id: 'code',
         header: renderSortableHeader('Department Code', 'code'),
-        cell: (department) => <span className="font-medium text-gray-900">{getDepartmentCode(department)}</span>,
+        cell: (department) => (
+          <span className="font-medium text-gray-900">{getDepartmentCode(department)}</span>
+        ),
       },
       {
         id: 'name',
@@ -265,7 +279,10 @@ export default function DepartmentList() {
   if (!canRead) {
     return (
       <div className="p-6">
-        <ErrorState title="Access denied" message="You do not have permission to view departments." />
+        <ErrorState
+          title="Access denied"
+          message="You do not have permission to view departments."
+        />
       </div>
     );
   }
@@ -348,7 +365,11 @@ export default function DepartmentList() {
               ]}
             />
             <div className="flex items-end">
-              <Button variant="secondary" onClick={resetFilters} leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}>
+              <Button
+                variant="secondary"
+                onClick={resetFilters}
+                leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+              >
                 Reset
               </Button>
             </div>
@@ -364,7 +385,12 @@ export default function DepartmentList() {
             getRowKey={(department) => department.id}
             loading={departmentsQuery.isLoading}
             loadingContent={<Skeleton lines={6} />}
-            emptyContent={<EmptyState title="No departments found." description="Try adjusting search or status filters." />}
+            emptyContent={
+              <EmptyState
+                title="No departments found."
+                description="Try adjusting search or status filters."
+              />
+            }
             errorContent={
               departmentsQuery.error ? (
                 <ErrorState

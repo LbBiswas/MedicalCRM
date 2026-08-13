@@ -7,7 +7,10 @@ export interface DataTableColumn<TRow> {
   readonly className?: string;
 }
 
-export interface DataTableProps<TRow> extends Omit<TableHTMLAttributes<HTMLTableElement>, 'children'> {
+export interface DataTableProps<TRow> extends Omit<
+  TableHTMLAttributes<HTMLTableElement>,
+  'children'
+> {
   readonly columns: readonly DataTableColumn<TRow>[];
   readonly data: readonly TRow[];
   readonly getRowKey: (row: TRow, index: number) => string;

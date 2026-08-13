@@ -21,11 +21,7 @@ import type {
   UpdateMedicalRecordRequest
 } from "./medical-records.dto";
 import { mapMedicalRecord } from "./medical-records.mapper";
-import {
-  amendmentPolicy,
-  lockPolicy,
-  medicalRecordPolicy
-} from "./medical-records.policy";
+import { amendmentPolicy, lockPolicy, medicalRecordPolicy } from "./medical-records.policy";
 import {
   PrismaEncounterRepository,
   PrismaMedicalRecordsRepository
@@ -153,10 +149,16 @@ function auditInput(
 export class EncounterService {
   public constructor(
     private readonly encounterRepository: EncounterRepository = new PrismaEncounterRepository(),
-    private readonly appointmentsRepository: Pick<AppointmentsRepository, "findById"> = new AppointmentsRepository()
+    private readonly appointmentsRepository: Pick<
+      AppointmentsRepository,
+      "findById"
+    > = new AppointmentsRepository()
   ) {}
 
-  public async findEncounter(context: ClinicalServiceContext, encounterId: string): Promise<Encounter> {
+  public async findEncounter(
+    context: ClinicalServiceContext,
+    encounterId: string
+  ): Promise<Encounter> {
     const encounter = await this.encounterRepository.findById(context.hospitalId, encounterId);
     if (!encounter) throw new NotFoundError("Encounter not found");
     return encounter;
@@ -193,7 +195,10 @@ export class EncounterService {
     }
   ): Promise<Encounter> {
     if (input.appointmentId) {
-      const appointment = await this.appointmentsRepository.findById(context.hospitalId, input.appointmentId);
+      const appointment = await this.appointmentsRepository.findById(
+        context.hospitalId,
+        input.appointmentId
+      );
       if (!appointment) throw new NotFoundError("Appointment not found");
       if (appointment.patientId !== input.patientId) {
         throw new ConflictError("Appointment does not belong to the selected patient");
@@ -302,7 +307,10 @@ export class MedicalRecordService {
     };
   }
 
-  public async getDetail(context: ClinicalServiceContext, id: string): Promise<MedicalRecordResponse> {
+  public async getDetail(
+    context: ClinicalServiceContext,
+    id: string
+  ): Promise<MedicalRecordResponse> {
     const record = await this.findRecord(context, id);
     await this.repositories.audit().create(
       auditInput(context, "medical_records.read", record.id, {
@@ -448,11 +456,17 @@ export class MedicalRecordService {
     }
 
     if (input.appointmentId) {
-      const existing = await encounterRepository.findByAppointment(context.hospitalId, input.appointmentId);
+      const existing = await encounterRepository.findByAppointment(
+        context.hospitalId,
+        input.appointmentId
+      );
       if (existing) return { encounter: existing, created: false };
     }
 
-    const encounterService = new EncounterService(encounterRepository, this.references.appointments);
+    const encounterService = new EncounterService(
+      encounterRepository,
+      this.references.appointments
+    );
     const encounter = await encounterService.createEncounter(context, {
       patientId: input.patientId,
       doctorId: input.doctorId,
@@ -478,7 +492,8 @@ export class MedicalRecordService {
     if (!hospital) throw new NotFoundError("Hospital not found");
     if (!patient) throw new NotFoundError("Patient not found");
     if (!doctor) throw new NotFoundError("Doctor not found");
-    if (!doctor.active) throw new BusinessRuleError("Inactive doctors cannot create medical records");
+    if (!doctor.active)
+      throw new BusinessRuleError("Inactive doctors cannot create medical records");
     if (input.appointmentId && !appointment) throw new NotFoundError("Appointment not found");
     if (appointment && appointment.patientId !== input.patientId) {
       throw new ConflictError("Appointment does not belong to the selected patient");
@@ -497,7 +512,8 @@ export class MedicalRecordService {
   private validatePagination(page: number, size: number): void {
     if (page < 0) throw new BusinessRuleError("Page number cannot be negative");
     if (size < 1) throw new BusinessRuleError("Page size must be positive");
-    if (size > MAX_PAGE_SIZE) throw new BusinessRuleError("Page size exceeds maximum allowed limit");
+    if (size > MAX_PAGE_SIZE)
+      throw new BusinessRuleError("Page size exceeds maximum allowed limit");
   }
 
   private validateDateRange(dateFrom?: string, dateTo?: string): void {
@@ -530,7 +546,8 @@ export class MedicalRecordService {
       (input.treatment !== undefined && input.treatment !== record.treatment) ||
       (input.notes !== undefined && input.notes !== record.notes) ||
       (input.status !== undefined && input.status !== record.status);
-    if (!hasChange) throw new BusinessRuleError("Medical record update does not contain any changes");
+    if (!hasChange)
+      throw new BusinessRuleError("Medical record update does not contain any changes");
   }
 }
 

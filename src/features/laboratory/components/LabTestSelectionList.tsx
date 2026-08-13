@@ -17,7 +17,13 @@ interface LabTestSelectionListProps {
 
 const SEARCH_PAGE_SIZE = 10;
 
-export function LabTestSelectionList({ disabled = false, error, onAddTest, onRemoveTest, selectedTests }: LabTestSelectionListProps) {
+export function LabTestSelectionList({
+  disabled = false,
+  error,
+  onAddTest,
+  onRemoveTest,
+  selectedTests,
+}: LabTestSelectionListProps) {
   const [search, setSearch] = useState('');
   const filters = useMemo(
     () => ({
@@ -75,13 +81,19 @@ export function LabTestSelectionList({ disabled = false, error, onAddTest, onRem
           )}
           {!labTestsQuery.isLoading && !labTestsQuery.error && availableTests.length === 0 && (
             <div className="p-4">
-              <EmptyState title="No lab tests found" description="Try another catalog search term." />
+              <EmptyState
+                title="No lab tests found"
+                description="Try another catalog search term."
+              />
             </div>
           )}
           {availableTests.map((labTest) => {
             const alreadySelected = selectedIds.has(labTest.id);
             return (
-              <div key={labTest.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div
+                key={labTest.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900">{labTest.name}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
@@ -112,12 +124,18 @@ export function LabTestSelectionList({ disabled = false, error, onAddTest, onRem
         </div>
         {selectedTests.length === 0 ? (
           <div className="p-4">
-            <EmptyState title="No tests selected" description="Select at least one lab test before creating the order." />
+            <EmptyState
+              title="No tests selected"
+              description="Select at least one lab test before creating the order."
+            />
           </div>
         ) : (
           <ol className="divide-y divide-gray-100" aria-label="Selected lab tests">
             {selectedTests.map((labTest, index) => (
-              <li key={labTest.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <li
+                key={labTest.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900">
                     {index + 1}. {labTest.name}

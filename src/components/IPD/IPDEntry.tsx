@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  Plus, 
-  Calendar, 
-  Clock, 
-  User, 
-  Pill, 
-  TestTube, 
-  Stethoscope, 
+import {
+  ArrowLeft,
+  Plus,
+  Calendar,
+  Clock,
+  User,
+  Pill,
+  TestTube,
+  Stethoscope,
   FileText,
   Save,
   Trash2,
   Activity,
   Bed,
-  X
+  X,
 } from 'lucide-react';
 import { Patient, IPDEntry, IPDAdmission, Doctor, Medicine, MedicalTest } from '../../types';
 
@@ -34,9 +34,7 @@ const mockPatient: Patient = {
   bloodType: 'O+',
   allergies: ['Penicillin'],
   medicalHistory: 'Hypertension',
-  documents: [
-    { id: '1', type: 'aadhar', number: '1234 5678 9012', isVerified: true }
-  ],
+  documents: [{ id: '1', type: 'aadhar', number: '1234 5678 9012', isVerified: true }],
   createdAt: '2024-01-15T10:00:00Z',
   updatedAt: '2024-01-15T10:00:00Z',
 };
@@ -129,7 +127,7 @@ const mockMedicines: Medicine[] = [
     category: 'Analgesic',
     dosage: '500mg',
     unit: 'Tablet',
-    price: 15.00,
+    price: 15.0,
     stock: 500,
     minStock: 50,
     expiryDate: '2025-12-31',
@@ -150,14 +148,12 @@ const mockTests: MedicalTest[] = [
     name: 'Complete Blood Count (CBC)',
     category: 'blood',
     description: 'Comprehensive blood analysis',
-    price: 1200.00,
+    price: 1200.0,
     duration: 30,
     preparation: 'No special preparation required',
     department: 'Laboratory',
     phone: '+91 98765 43210',
-    documents: [
-      { id: '1', type: 'aadhar', number: '1234 5678 9012', isVerified: true }
-    ],
+    documents: [{ id: '1', type: 'aadhar', number: '1234 5678 9012', isVerified: true }],
     createdAt: '2024-01-15T10:00:00Z',
     updatedAt: '2024-01-15T10:00:00Z',
   },
@@ -169,7 +165,9 @@ export default function IPDEntryPage() {
   const [admission] = useState<IPDAdmission>(mockAdmission);
   const [entries, setEntries] = useState<IPDEntry[]>([]);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [activeTab, setActiveTab] = useState<'doctor_visit' | 'medication' | 'lab_test' | 'procedure' | 'nursing_note'>('doctor_visit');
+  const [activeTab, setActiveTab] = useState<
+    'doctor_visit' | 'medication' | 'lab_test' | 'procedure' | 'nursing_note'
+  >('doctor_visit');
   const [showEntryForm, setShowEntryForm] = useState(false);
 
   const [newEntry, setNewEntry] = useState<Partial<IPDEntry>>({
@@ -190,7 +188,7 @@ export default function IPDEntryPage() {
   ];
 
   const getEntriesForDateAndType = (date: string, type: string) => {
-    return entries.filter(entry => entry.entryDate === date && entry.entryType === type);
+    return entries.filter((entry) => entry.entryDate === date && entry.entryType === type);
   };
 
   const handleAddEntry = () => {
@@ -235,7 +233,7 @@ export default function IPDEntryPage() {
   };
 
   const getTabColor = (tabId: string) => {
-    const tab = tabs.find(t => t.id === tabId);
+    const tab = tabs.find((t) => t.id === tabId);
     return tab?.color || 'blue';
   };
 
@@ -252,7 +250,9 @@ export default function IPDEntryPage() {
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">IPD Entry</h1>
-            <p className="text-gray-600">In-Patient Department daily entries and care documentation</p>
+            <p className="text-gray-600">
+              In-Patient Department daily entries and care documentation
+            </p>
           </div>
         </div>
         <button
@@ -280,9 +280,17 @@ export default function IPDEntryPage() {
             </div>
           </div>
           <div className="space-y-2 text-sm">
-            <p><span className="font-medium">Phone:</span> {admission.patient?.phone}</p>
-            <p><span className="font-medium">Blood Type:</span> <span className="text-red-600 font-medium">{admission.patient?.bloodType}</span></p>
-            <p><span className="font-medium">Allergies:</span> {admission.patient?.allergies?.join(', ') || 'None'}</p>
+            <p>
+              <span className="font-medium">Phone:</span> {admission.patient?.phone}
+            </p>
+            <p>
+              <span className="font-medium">Blood Type:</span>{' '}
+              <span className="text-red-600 font-medium">{admission.patient?.bloodType}</span>
+            </p>
+            <p>
+              <span className="font-medium">Allergies:</span>{' '}
+              {admission.patient?.allergies?.join(', ') || 'None'}
+            </p>
           </div>
         </div>
 
@@ -298,10 +306,21 @@ export default function IPDEntryPage() {
             </div>
           </div>
           <div className="space-y-2 text-sm">
-            <p><span className="font-medium">Bed:</span> {admission.bed?.bedNumber} ({admission.bed?.ward})</p>
-            <p><span className="font-medium">Admission Date:</span> {new Date(admission.admissionDate).toLocaleDateString()}</p>
-            <p><span className="font-medium">Primary Doctor:</span> Dr. {admission.primaryDoctor?.firstName} {admission.primaryDoctor?.lastName}</p>
-            <p><span className="font-medium">Diagnosis:</span> {admission.primaryDiagnosis}</p>
+            <p>
+              <span className="font-medium">Bed:</span> {admission.bed?.bedNumber} (
+              {admission.bed?.ward})
+            </p>
+            <p>
+              <span className="font-medium">Admission Date:</span>{' '}
+              {new Date(admission.admissionDate).toLocaleDateString()}
+            </p>
+            <p>
+              <span className="font-medium">Primary Doctor:</span> Dr.{' '}
+              {admission.primaryDoctor?.firstName} {admission.primaryDoctor?.lastName}
+            </p>
+            <p>
+              <span className="font-medium">Diagnosis:</span> {admission.primaryDiagnosis}
+            </p>
           </div>
         </div>
 
@@ -374,7 +393,7 @@ export default function IPDEntryPage() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <div className="border-b border-gray-200">
           <nav className="flex space-x-8 px-6 overflow-x-auto">
-            {tabs.map(tab => (
+            {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
@@ -386,9 +405,13 @@ export default function IPDEntryPage() {
               >
                 <tab.icon className="w-4 h-4" />
                 <span>{tab.label}</span>
-                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                  activeTab === tab.id ? `bg-${tab.color}-100 text-${tab.color}-800` : 'bg-gray-100 text-gray-600'
-                }`}>
+                <span
+                  className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+                    activeTab === tab.id
+                      ? `bg-${tab.color}-100 text-${tab.color}-800`
+                      : 'bg-gray-100 text-gray-600'
+                  }`}
+                >
                   {getEntriesForDateAndType(selectedDate, tab.id).length}
                 </span>
               </button>
@@ -416,7 +439,8 @@ export default function IPDEntryPage() {
                       <p className="text-sm text-gray-900 font-medium mb-1">{entry.description}</p>
                       {entry.dosage && (
                         <p className="text-sm text-gray-600">
-                          Dosage: {entry.dosage} | Frequency: {entry.frequency} | Duration: {entry.duration}
+                          Dosage: {entry.dosage} | Frequency: {entry.frequency} | Duration:{' '}
+                          {entry.duration}
                         </p>
                       )}
                       {entry.quantity && entry.quantity > 1 && (
@@ -430,7 +454,7 @@ export default function IPDEntryPage() {
                       )}
                     </div>
                     <button
-                      onClick={() => setEntries(entries.filter(e => e.id !== entry.id))}
+                      onClick={() => setEntries(entries.filter((e) => e.id !== entry.id))}
                       className="text-red-600 hover:text-red-900 p-1 rounded transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -441,13 +465,15 @@ export default function IPDEntryPage() {
             ) : (
               <div className="text-center py-8">
                 <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  {tabs.find(t => t.id === activeTab)?.icon && 
-                    React.createElement(tabs.find(t => t.id === activeTab)!.icon, {
-                      className: "w-6 h-6 text-gray-400"
-                    })
-                  }
+                  {tabs.find((t) => t.id === activeTab)?.icon &&
+                    React.createElement(tabs.find((t) => t.id === activeTab)!.icon, {
+                      className: 'w-6 h-6 text-gray-400',
+                    })}
                 </div>
-                <p className="text-gray-500">No {tabs.find(t => t.id === activeTab)?.label.toLowerCase()} recorded for {new Date(selectedDate).toLocaleDateString()}</p>
+                <p className="text-gray-500">
+                  No {tabs.find((t) => t.id === activeTab)?.label.toLowerCase()} recorded for{' '}
+                  {new Date(selectedDate).toLocaleDateString()}
+                </p>
                 <button
                   onClick={() => setShowEntryForm(true)}
                   className="mt-4 text-blue-600 hover:text-blue-800 text-sm font-medium"
@@ -466,19 +492,21 @@ export default function IPDEntryPage() {
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 border-b border-gray-200">
               <div className="flex items-center space-x-3">
-                <div className={`w-10 h-10 bg-${getTabColor(activeTab)}-100 rounded-lg flex items-center justify-center`}>
-                  {tabs.find(t => t.id === activeTab)?.icon && 
-                    React.createElement(tabs.find(t => t.id === activeTab)!.icon, {
-                      className: `w-6 h-6 text-${getTabColor(activeTab)}-600`
-                    })
-                  }
+                <div
+                  className={`w-10 h-10 bg-${getTabColor(activeTab)}-100 rounded-lg flex items-center justify-center`}
+                >
+                  {tabs.find((t) => t.id === activeTab)?.icon &&
+                    React.createElement(tabs.find((t) => t.id === activeTab)!.icon, {
+                      className: `w-6 h-6 text-${getTabColor(activeTab)}-600`,
+                    })}
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold text-gray-900">
-                    Add {tabs.find(t => t.id === activeTab)?.label.slice(0, -1)}
+                    Add {tabs.find((t) => t.id === activeTab)?.label.slice(0, -1)}
                   </h2>
                   <p className="text-sm text-gray-500">
-                    {admission.patient?.firstName} {admission.patient?.lastName} - {new Date(selectedDate).toLocaleDateString()}
+                    {admission.patient?.firstName} {admission.patient?.lastName} -{' '}
+                    {new Date(selectedDate).toLocaleDateString()}
                   </p>
                 </div>
               </div>
@@ -498,7 +526,7 @@ export default function IPDEntryPage() {
                   <input
                     type="date"
                     value={newEntry.entryDate}
-                    onChange={(e) => setNewEntry({...newEntry, entryDate: e.target.value})}
+                    onChange={(e) => setNewEntry({ ...newEntry, entryDate: e.target.value })}
                     min={admission.admissionDate}
                     max={admission.dischargeDate || new Date().toISOString().split('T')[0]}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -509,7 +537,7 @@ export default function IPDEntryPage() {
                   <input
                     type="time"
                     value={newEntry.entryTime}
-                    onChange={(e) => setNewEntry({...newEntry, entryTime: e.target.value})}
+                    onChange={(e) => setNewEntry({ ...newEntry, entryTime: e.target.value })}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                 </div>
@@ -522,17 +550,19 @@ export default function IPDEntryPage() {
                   <select
                     value={newEntry.doctorId || ''}
                     onChange={(e) => {
-                      const doctor = mockDoctors.find(d => d.id === e.target.value);
+                      const doctor = mockDoctors.find((d) => d.id === e.target.value);
                       setNewEntry({
-                        ...newEntry, 
+                        ...newEntry,
                         doctorId: e.target.value,
-                        description: doctor ? `${doctor.specialization} Consultation - Dr. ${doctor.firstName} ${doctor.lastName}` : ''
+                        description: doctor
+                          ? `${doctor.specialization} Consultation - Dr. ${doctor.firstName} ${doctor.lastName}`
+                          : '',
                       });
                     }}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">Select Doctor</option>
-                    {mockDoctors.map(doctor => (
+                    {mockDoctors.map((doctor) => (
                       <option key={doctor.id} value={doctor.id}>
                         Dr. {doctor.firstName} {doctor.lastName} - {doctor.specialization}
                       </option>
@@ -548,17 +578,19 @@ export default function IPDEntryPage() {
                     <select
                       value={newEntry.medicineId || ''}
                       onChange={(e) => {
-                        const medicine = mockMedicines.find(m => m.id === e.target.value);
+                        const medicine = mockMedicines.find((m) => m.id === e.target.value);
                         setNewEntry({
-                          ...newEntry, 
+                          ...newEntry,
                           medicineId: e.target.value,
-                          description: medicine ? `${medicine.name} ${medicine.dosage} - ${medicine.genericName}` : ''
+                          description: medicine
+                            ? `${medicine.name} ${medicine.dosage} - ${medicine.genericName}`
+                            : '',
                         });
                       }}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="">Select Medicine</option>
-                      {mockMedicines.map(medicine => (
+                      {mockMedicines.map((medicine) => (
                         <option key={medicine.id} value={medicine.id}>
                           {medicine.name} {medicine.dosage} - Stock: {medicine.stock}
                         </option>
@@ -571,27 +603,33 @@ export default function IPDEntryPage() {
                       <input
                         type="text"
                         value={newEntry.dosage || ''}
-                        onChange={(e) => setNewEntry({...newEntry, dosage: e.target.value})}
+                        onChange={(e) => setNewEntry({ ...newEntry, dosage: e.target.value })}
                         placeholder="e.g., 1 tablet"
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Frequency
+                      </label>
                       <input
                         type="text"
                         value={newEntry.frequency || ''}
-                        onChange={(e) => setNewEntry({...newEntry, frequency: e.target.value})}
+                        onChange={(e) => setNewEntry({ ...newEntry, frequency: e.target.value })}
                         placeholder="e.g., Twice daily"
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Quantity
+                      </label>
                       <input
                         type="number"
                         value={newEntry.quantity || 1}
-                        onChange={(e) => setNewEntry({...newEntry, quantity: parseInt(e.target.value)})}
+                        onChange={(e) =>
+                          setNewEntry({ ...newEntry, quantity: parseInt(e.target.value) })
+                        }
                         min="1"
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
@@ -606,17 +644,17 @@ export default function IPDEntryPage() {
                   <select
                     value={newEntry.testId || ''}
                     onChange={(e) => {
-                      const test = mockTests.find(t => t.id === e.target.value);
+                      const test = mockTests.find((t) => t.id === e.target.value);
                       setNewEntry({
-                        ...newEntry, 
+                        ...newEntry,
                         testId: e.target.value,
-                        description: test ? `${test.name} - ${test.department}` : ''
+                        description: test ? `${test.name} - ${test.department}` : '',
                       });
                     }}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">Select Test</option>
-                    {mockTests.map(test => (
+                    {mockTests.map((test) => (
                       <option key={test.id} value={test.id}>
                         {test.name} - {test.department} (₹{test.price})
                       </option>
@@ -631,7 +669,7 @@ export default function IPDEntryPage() {
                 <input
                   type="text"
                   value={newEntry.description || ''}
-                  onChange={(e) => setNewEntry({...newEntry, description: e.target.value})}
+                  onChange={(e) => setNewEntry({ ...newEntry, description: e.target.value })}
                   placeholder="Enter description"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -642,7 +680,7 @@ export default function IPDEntryPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Results</label>
                   <textarea
                     value={newEntry.results || ''}
-                    onChange={(e) => setNewEntry({...newEntry, results: e.target.value})}
+                    onChange={(e) => setNewEntry({ ...newEntry, results: e.target.value })}
                     rows={3}
                     placeholder="Test results (if available)"
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -654,7 +692,7 @@ export default function IPDEntryPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
                 <textarea
                   value={newEntry.notes || ''}
-                  onChange={(e) => setNewEntry({...newEntry, notes: e.target.value})}
+                  onChange={(e) => setNewEntry({ ...newEntry, notes: e.target.value })}
                   rows={3}
                   placeholder="Additional notes or observations"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"

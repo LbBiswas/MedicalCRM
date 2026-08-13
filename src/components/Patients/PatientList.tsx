@@ -1,21 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
 
-
 type PatientListItem = {
   patientDTO: any;
   patientDocumentDTO: any[];
 };
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Bed } from 'lucide-react';
 import { Patient } from '../../types';
 import PatientDetails from './PatientDetails';
 import PatientForm from './PatientForm';
-import { getPatients, getPatient, getMasters } from '../../services/api';
+import { deletePatient, getPatients, getPatient, getMasters } from '../../services/api';
 import { getCurrentHospitalId, setCurrentHospitalId } from '../../utils/hospitalManager';
 import type { ApiPayload } from '../../types/api';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-
 
 function useDebounce(value: string, delay: number) {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -33,7 +31,6 @@ function useDebounce(value: string, delay: number) {
   return debouncedValue;
 }
 
-
 interface PatientListProps {
   onPatientSelect: (patient: Patient) => void;
   onAddPatient: () => void;
@@ -48,10 +45,11 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
   const [size, setSize] = useState(10);
   const [hospitalId, setHospitalId] = useState<string>('');
   const [genderOptions, setGenderOptions] = useState<any[]>([]);
-  
+  const queryClient = useQueryClient();
+
   // Debounce search term
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
-  
+
   useEffect(() => {
     setHospitalId(getCurrentHospitalId() || '');
   }, []);
@@ -61,35 +59,62 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
       const newHospitalCode = event.detail?.hospitalCode;
       if (newHospitalCode && newHospitalCode !== hospitalId) {
         setHospitalId(newHospitalCode);
-        setPage(0); 
+        setPage(0);
         setCurrentHospitalId(newHospitalCode);
       }
     };
 
     window.addEventListener('hospitalChange', handleHospitalChange as any);
-    
+
     return () => {
       window.removeEventListener('hospitalChange', handleHospitalChange as any);
     };
   }, [hospitalId]);
 
-
   useEffect(() => {
-    getMasters('GENDER')
+    getMasters('GENDER', { hospitalId: getCurrentHospitalId() || undefined, active: true })
       .then((res) => {
-  
-        const activeGenders = (res || []).filter((g: any) => g.active).sort((a: any, b: any) => a.commonSrlNo - b.commonSrlNo);
+        const activeGenders = (res || [])
+          .filter((g: any) => g.active)
+          .sort((a: any, b: any) => a.commonSrlNo - b.commonSrlNo);
         setGenderOptions(activeGenders);
       })
-      .catch((err) => {
+      .catch(() => {
         toast.error('Failed to load gender options for filter.');
       });
   }, []);
 
+  const deleteMutation = useMutation({
+    mutationFn: deletePatient,
+    onSuccess: () => {
+      toast.success('Patient deleted successfully.');
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to delete patient.');
+    },
+  });
+
+  const handleDeletePatient = (patient: any) => {
+    const patientName =
+      [patient.firstName, patient.lastName].filter(Boolean).join(' ').trim() ||
+      patient.patientId ||
+      'this patient';
+    if (
+      !window.confirm(
+        `Delete ${patientName}? This will remove the patient from active patient lists.`
+      )
+    ) {
+      return;
+    }
+    deleteMutation.mutate(patient.id);
+  };
 
   const selectedGenderCode = useMemo(() => {
     if (filterGender === 'all') return '';
-    const genderOption = genderOptions.find(g => g.commonDesc?.toLowerCase().trim() === filterGender.toLowerCase().trim());
+    const genderOption = genderOptions.find(
+      (g) => g.commonDesc?.toLowerCase().trim() === filterGender.toLowerCase().trim()
+    );
     return genderOption?.commonCode || '';
   }, [filterGender, genderOptions]);
 
@@ -112,7 +137,7 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
     queryKey: ['patients', page, size, hospitalId, debouncedSearchTerm, selectedGenderCode],
     queryFn: () => getPatients(queryBody),
     staleTime: 1000 * 60,
-    enabled: !!hospitalId, 
+    enabled: !!hospitalId,
   });
 
   let patients: PatientListItem[] = [];
@@ -141,7 +166,6 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
     return age;
   };
 
- 
   const {
     data: selectedPatientData,
     isLoading: isPatientLoading,
@@ -149,14 +173,17 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
     error: patientError,
   } = useQuery({
     queryKey: ['patient-details', selectedPatientId],
-    queryFn: () => selectedPatientId ? getPatient(selectedPatientId) : null,
+    queryFn: () => (selectedPatientId ? getPatient(selectedPatientId) : null),
     enabled: !!selectedPatientId,
     retry: false,
   });
 
   useEffect(() => {
     if (isPatientError && patientError) {
-      const msg = (patientError as any)?.response?.data?.message || patientError?.message || 'Failed to fetch patient details.';
+      const msg =
+        (patientError as any)?.response?.data?.message ||
+        patientError?.message ||
+        'Failed to fetch patient details.';
       toast.error(msg);
     }
   }, [isPatientError, patientError]);
@@ -198,7 +225,7 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
               value={filterGender}
             >
               <option value="all">All Genders</option>
-              {genderOptions.map(option => (
+              {genderOptions.map((option) => (
                 <option key={option.id} value={option.commonDesc?.trim().toLowerCase()}>
                   {option.commonDesc?.trim()}
                 </option>
@@ -207,7 +234,6 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
           </div>
         </div>
       </div>
-
 
       {/* Patients Table with React Query states */}
       <div className="w-full max-w-full bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
@@ -220,12 +246,24 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age/Gender</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Blood Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Updated</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Patient
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Contact
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Age/Gender
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Blood Type
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Last Updated
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -235,9 +273,15 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
                     <tr key={p.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{p.firstName} {p.lastName}</div>
-                          <div className="text-sm text-gray-500">ID: <span className="font-mono text-blue-600">{p.patientId}</span></div>
-                          <div className="text-xs text-gray-400">Documents: {item.patientDocumentDTO?.length || 0} verified</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {p.firstName} {p.lastName}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            ID: <span className="font-mono text-blue-600">{p.patientId}</span>
+                          </div>
+                          <div className="text-xs text-gray-400">
+                            Documents: {item.patientDocumentDTO?.length || 0} verified
+                          </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -245,36 +289,68 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
                         <div className="text-sm text-gray-500">{p.phone}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{calculateAge(p.dateOfBirth)} years</div>
-                        <div className="text-sm text-gray-500 capitalize">{p.genderCode?.commonDesc || ''}</div>
+                        <div className="text-sm text-gray-900">
+                          {calculateAge(p.dateOfBirth)} years
+                        </div>
+                        <div className="text-sm text-gray-500 capitalize">
+                          {p.genderCode?.commonDesc || ''}
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">{p.bloodTypeCode?.commonDesc || ''}</span>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                          {p.bloodTypeCode?.commonDesc || ''}
+                        </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{p.createdDate ? new Date(p.createdDate).toLocaleDateString() : ''}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {p.createdDate ? new Date(p.createdDate).toLocaleDateString() : ''}
+                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-x-2">
-                          <button onClick={() => setSelectedPatientId(p.id)} className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors" title="View Details"><Eye className="w-4 h-4" /></button>
-                          <button onClick={() => { window.location.href = `/patients/${p.id}/ipd-entry`; }} className="text-purple-600 hover:text-purple-900 p-1 rounded transition-colors" title="IPD Entry"><Bed className="w-4 h-4" /></button>
+                          <button
+                            onClick={() => setSelectedPatientId(p.id)}
+                            className="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors"
+                            title="View Details"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              window.location.href = `/patients/${p.id}/ipd-entry`;
+                            }}
+                            className="text-purple-600 hover:text-purple-900 p-1 rounded transition-colors"
+                            title="IPD Entry"
+                          >
+                            <Bed className="w-4 h-4" />
+                          </button>
                           <button
                             className="text-green-600 hover:text-green-900 p-1 rounded transition-colors"
                             title="Edit Patient"
                             onClick={async () => {
                               try {
                                 const res = await getPatient(p.id);
-                                if (res.success === false) {
-                                  toast.error(res.message || 'Failed to fetch patient for editing.');
-                                } else {
-                                  setEditingPatient({ ...res.data.patientDTO, documents: res.data.patientDocumentDTO });
-                                }
+                                setEditingPatient({
+                                  ...res.patientDTO,
+                                  documents: res.patientDocumentDTO,
+                                });
                               } catch (err: any) {
-                                toast.error(err?.response?.data?.message || err?.message || 'Failed to fetch patient for editing.');
+                                toast.error(
+                                  err?.response?.data?.message ||
+                                    err?.message ||
+                                    'Failed to fetch patient for editing.'
+                                );
                               }
                             }}
                           >
                             <Edit className="w-4 h-4" />
                           </button>
-                          <button className="text-red-600 hover:text-red-900 p-1 rounded transition-colors" title="Delete Patient"><Trash2 className="w-4 h-4" /></button>
+                          <button
+                            className="text-red-600 hover:text-red-900 p-1 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            title="Delete Patient"
+                            onClick={() => handleDeletePatient(p)}
+                            disabled={deleteMutation.isPending}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -291,7 +367,7 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
               {(() => {
                 const hasSearch = debouncedSearchTerm.trim() !== '';
                 const hasGenderFilter = filterGender !== 'all';
-                
+
                 if (hasSearch && hasGenderFilter) {
                   return `No patients found matching "${debouncedSearchTerm}" with gender "${filterGender}".`;
                 } else if (hasSearch) {
@@ -327,7 +403,9 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
         >
           Previous
         </button>
-        <span className="text-sm">Page {page + 1} of {totalPages}</span>
+        <span className="text-sm">
+          Page {page + 1} of {totalPages}
+        </span>
         <button
           onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
           disabled={page >= totalPages - 1}
@@ -337,11 +415,13 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
         </button>
         <select
           value={size}
-          onChange={e => setSize(Number(e.target.value))}
+          onChange={(e) => setSize(Number(e.target.value))}
           className="border border-gray-300 rounded px-2 py-1"
         >
-          {[5, 10, 20, 50].map(s => (
-            <option key={s} value={s}>{s} / page</option>
+          {[5, 10, 20, 50].map((s) => (
+            <option key={s} value={s}>
+              {s} / page
+            </option>
           ))}
         </select>
         <span className="text-xs text-gray-500">Total: {totalElements}</span>
@@ -364,12 +444,20 @@ export default function PatientList({ onAddPatient }: PatientListProps) {
           patient={editingPatient}
           onSave={() => {
             setEditingPatient(null);
-         
           }}
           onCancel={() => setEditingPatient(null)}
         />
       )}
-      <ToastContainer position="top-right" autoClose={4000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover />
+      <ToastContainer
+        position="top-right"
+        autoClose={4000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
     </div>
   );
 }

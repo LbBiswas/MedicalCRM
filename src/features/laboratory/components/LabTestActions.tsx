@@ -22,12 +22,22 @@ export function LabTestActions({
 }: LabTestActionsProps) {
   return (
     <div className="flex flex-wrap justify-end gap-2">
-      <Button variant="ghost" size="sm" onClick={() => onViewDetails(labTest)} aria-label={`View ${labTest.name}`}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onViewDetails(labTest)}
+        aria-label={`View ${labTest.name}`}
+      >
         View
       </Button>
       {canUpdate && (
         <>
-          <Button variant="outline" size="sm" onClick={() => onEdit(labTest)} aria-label={`Edit ${labTest.name}`}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(labTest)}
+            aria-label={`Edit ${labTest.name}`}
+          >
             Edit
           </Button>
           {labTest.active ? (

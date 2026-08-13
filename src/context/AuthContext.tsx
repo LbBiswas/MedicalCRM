@@ -1,5 +1,10 @@
 import React, { createContext, useEffect, useMemo, useState } from 'react';
-import { getCurrentUserRequest, loginRequest, logoutRequest, type AuthUser } from '../services/auth';
+import {
+  getCurrentUserRequest,
+  loginRequest,
+  logoutRequest,
+  type AuthUser,
+} from '../services/auth';
 import { clearCurrentHospitalId, setCurrentHospitalId } from '../utils/hospitalManager';
 
 export interface AuthContextValue {
@@ -63,7 +68,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const response = await getCurrentUserRequest(storedToken);
+        if (storedUser) {
+          syncSessionState(JSON.parse(storedUser) as AuthUser);
+        }
+        const response = await getCurrentUserRequest();
         const nextUser = response.data.user;
         localStorage.setItem(AUTH_USER_KEY, JSON.stringify(nextUser));
         syncSessionState(nextUser);
@@ -85,28 +93,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = async (username: string, password: string) => {
-  const response = await loginRequest(username, password);
+    const response = await loginRequest(username, password);
 
-  const nextToken = response.data.accessToken || response.data.token;
-  const nextRefreshToken = response.data.refreshToken;
-  const nextUser = response.data.user;
+    const nextToken = response.data.accessToken || response.data.token;
+    const nextRefreshToken = response.data.refreshToken;
+    const nextUser = response.data.user;
 
-  localStorage.setItem(AUTH_TOKEN_KEY, nextToken);
-  localStorage.setItem(REFRESH_TOKEN_KEY, nextRefreshToken);
-  localStorage.setItem(AUTH_USER_KEY, JSON.stringify(nextUser));
+    localStorage.setItem(AUTH_TOKEN_KEY, nextToken);
+    localStorage.setItem(REFRESH_TOKEN_KEY, nextRefreshToken);
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(nextUser));
 
-  syncSessionState(nextUser);
+    syncSessionState(nextUser);
 
-  setToken(nextToken);
-  setUser(nextUser);
-};
+    setToken(nextToken);
+    setUser(nextUser);
+  };
 
   const logout = async () => {
     const currentToken = localStorage.getItem(AUTH_TOKEN_KEY);
 
     try {
       if (currentToken) {
-        await logoutRequest(currentToken);
+        await logoutRequest();
       }
     } catch {
       // Ignore logout transport errors for local development.

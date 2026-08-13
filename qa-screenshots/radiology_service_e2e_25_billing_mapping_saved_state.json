@@ -1,0 +1,21 @@
+{
+  "buttons": [
+    {
+      "disabled": false,
+      "i": 0,
+      "text": "Logout"
+    },
+    {
+      "disabled": false,
+      "i": 1,
+      "text": "Update Billing"
+    },
+    {
+      "disabled": false,
+      "i": 2,
+      "text": "Deactivate"
+    }
+  ],
+  "text": "Hospital Management System\n\nEnterprise clinical operations\n\nDevelopment Admin\nLogout\nHospital App\n\nHospital Management\n\nDashboard\nPatients\nDoctors\nAppointments\nMedical Records\nPrescriptions\nBilling\nLab Tests\nLab Orders\nRadiology\nDepartments\nDoctor Specializations\nAbout Us\nDashboard\n/\nRadiology\n/\nServices\n/\nRSV2026000006\nRadiology / Services / RSV2026000006\nAnimeshTest\n\nRSV2026000006\n\nEdit Service\nClinical Profile\nCATEGORY\nRadiology QA Fixture Category\nSHORT NAME\nAnimeshTest\nSTATUS\nACTIVE\nDEFAULT PRIORITY\nROUTINE\nESTIMATED DURATION\n30 minutes\nTURNAROUND TIME\n60 minutes\nGENDER RESTRICTION\nAny\nAGE RANGE\nAny\nDISPLAY ORDER\nNot specified\nBilling Configuration\n\nMap this Radiology Service to one approved Billing Service Version. Prices remain owned by Billing.\n\nUpdate Billing\nDeactivate\nCONFIGURED\nRESOLVED\nACTIVE\nRADIOLOGY SERVICE\nRSV2026000006\nBILLING SERVICE\nBILL-ANIMESH-870382 - AnimeshTest Billing 870382\nBILLING SERVICE VERSION\nv1\nSERVICE CHARGE\n₹1,500.00\nCURRENCY\nINR\nUNIT\nEACH\nEFFECTIVE FROM\n13 Aug 2026\nEFFECTIVE TO\nNot configured\nCONFIGURATION VERSION\n18\nREQUIREMENTS\nContrast: Not required\nFasting: Not required\nConsent: Not required\nINSTRUCTIONS\n\nNo preparation instructions recorded.\n\nDESCRIPTION\n\nE2E QA radiology service for billing mapping certification.",
+  "url": "http://localhost:5173/radiology/services/RSV2026000006"
+}

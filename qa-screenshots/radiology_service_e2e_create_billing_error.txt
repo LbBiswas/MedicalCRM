@@ -1,0 +1,26 @@
+Error: Browser Use encountered an error interacting with this webpage: Error: strict mode violation: getByLabel(/Service Code/i) resolved to 2 elements:
+    1) <select aria-invalid="false" class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 border-gray-300 ">…</select> aka getByLabel('SortService NameService')
+    2) <input value="" required="" aria-invalid="false" placeholder="BILL-RAD-MRI" class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500   border-gray-300 "/> aka getByRole('textbox', { name: 'Service Code' })
+
+locator.fill failed for selector internal:label=/Service Code/i
+Locator diagnostics: {"kind":"multiple_matches","action":"fill","locator":"internal:label=/Service Code/i","matchCount":2,"matches":[{"ariaLabel":null,"disabled":false,"role":null,"tag":"select","text":"Service NameService CodeCategoryCreated DateLast Updated","type":null,"visible":true},{"ariaLabel":null,"disabled":false,"role":null,"tag":"input","text":"","type":null,"visible":true}],"visibleCount":2,"truncated":false}
+Error: Browser Use encountered an error interacting with this webpage: Error: strict mode violation: getByLabel(/Service Code/i) resolved to 2 elements:
+    1) <select aria-invalid="false" class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 border-gray-300 ">…</select> aka getByLabel('SortService NameService')
+    2) <input value="" required="" aria-invalid="false" placeholder="BILL-RAD-MRI" class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500   border-gray-300 "/> aka getByRole('textbox', { name: 'Service Code' })
+
+locator.fill failed for selector internal:label=/Service Code/i
+Locator diagnostics: {"kind":"multiple_matches","action":"fill","locator":"internal:label=/Service Code/i","matchCount":2,"matches":[{"ariaLabel":null,"disabled":false,"role":null,"tag":"select","text":"Service NameService CodeCategoryCreated DateLast Updated","type":null,"visible":true},{"ariaLabel":null,"disabled":false,"role":null,"tag":"input","text":"","type":null,"visible":true}],"visibleCount":2,"truncated":false}
+Error: Browser Use encountered an error interacting with this webpage: Error: strict mode violation: getByLabel(/Service Code/i) resolved to 2 elements:
+    1) <select aria-invalid="false" class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 border-gray-300 ">…</select> aka getByLabel('SortService NameService')
+    2) <input value="" required="" aria-invalid="false" placeholder="BILL-RAD-MRI" class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500   border-gray-300 "/> aka getByRole('textbox', { name: 'Service Code' })
+
+    at vI (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1407:1518)
+    at Od (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1407:1235)
+    at e.evaluateWithPlaywrightInjectedInTarget (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1214:421)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async e.evaluateSingleSelectorInResolvedTarget (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1105:168)
+    at async e.evaluateSingleSelectorWithTarget (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1103:763)
+    at async mI (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1407:313)
+    at async e.evaluateOnPlaywrightSelectorWithTarget (C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1073:478)
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:1019:10775
+    at async C:\Users\anime\.codex\plugins\cache\openai-bundled\browser\26.803.81509\scripts\browser-client.mjs:4122:2429

@@ -22,6 +22,8 @@ export interface PublicLabOrderListItemResponse {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly version: number;
+  readonly patient: LabOrderResponseDto["patient"];
+  readonly doctor: LabOrderResponseDto["doctor"];
 }
 
 export type PublicLabOrderDetailResponse = LabOrderResponseDto;
@@ -91,7 +93,9 @@ export class LaboratoryResponseMapper {
       scheduledAt: input.scheduledAt,
       createdAt: input.createdAt,
       updatedAt: input.updatedAt,
-      version: input.version
+      version: input.version,
+      patient: input.patient,
+      doctor: input.doctor
     };
   }
 }

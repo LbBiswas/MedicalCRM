@@ -1,10 +1,25 @@
 import type { ComponentType } from 'react';
-import { Activity, Building2, Calendar, ClipboardList, FileText, Home, Stethoscope, TestTube2, User, Users } from 'lucide-react';
+import {
+  Activity,
+  Building2,
+  Calendar,
+  ClipboardList,
+  FileText,
+  Home,
+  Stethoscope,
+  TestTube2,
+  User,
+  Users,
+  WalletCards,
+  ScanLine,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { hasAnyPermission } from '../utils/permissions';
 import { LABORATORY_ROUTES } from '../features/laboratory/constants';
 import { LABORATORY_PERMISSIONS } from '../features/laboratory/permissions';
+import { RADIOLOGY_PERMISSIONS, RADIOLOGY_ROUTES } from '../features/radiology/constants';
+import { BILLING_PERMISSIONS, BILLING_ROUTES } from '../features/billing/constants';
 
 interface NavigationItem {
   id: string;
@@ -16,11 +31,46 @@ interface NavigationItem {
 
 const navigationItems: readonly NavigationItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/' },
-  { id: 'patients', label: 'Patients', icon: Users, path: '/patients', permissions: ['patients.read'] },
+  {
+    id: 'patients',
+    label: 'Patients',
+    icon: Users,
+    path: '/patients',
+    permissions: ['patients.read'],
+  },
   { id: 'doctors', label: 'Doctors', icon: User, path: '/doctors', permissions: ['doctors.read'] },
-  { id: 'appointments', label: 'Appointments', icon: Calendar, path: '/appointments', permissions: ['appointments.read'] },
-  { id: 'medical-records', label: 'Medical Records', icon: FileText, path: '/medical-records', permissions: ['medical_records.read'] },
-  { id: 'prescriptions', label: 'Prescriptions', icon: ClipboardList, path: '/prescriptions', permissions: ['prescriptions.read'] },
+  {
+    id: 'appointments',
+    label: 'Appointments',
+    icon: Calendar,
+    path: '/appointments',
+    permissions: ['appointments.read'],
+  },
+  {
+    id: 'medical-records',
+    label: 'Medical Records',
+    icon: FileText,
+    path: '/medical-records',
+    permissions: ['medical_records.read'],
+  },
+  {
+    id: 'prescriptions',
+    label: 'Prescriptions',
+    icon: ClipboardList,
+    path: '/prescriptions',
+    permissions: ['prescriptions.read'],
+  },
+  {
+    id: 'billing',
+    label: 'Billing',
+    icon: WalletCards,
+    path: BILLING_ROUTES.ROOT,
+    permissions: [
+      BILLING_PERMISSIONS.READ,
+      BILLING_PERMISSIONS.CHARGE_SHEETS_READ,
+      BILLING_PERMISSIONS.INVOICES_SEARCH,
+    ],
+  },
   {
     id: 'lab-tests',
     label: 'Lab Tests',
@@ -35,8 +85,27 @@ const navigationItems: readonly NavigationItem[] = [
     path: LABORATORY_ROUTES.LAB_ORDERS,
     permissions: [LABORATORY_PERMISSIONS.LAB_ORDERS_READ],
   },
-  { id: 'departments', label: 'Departments', icon: Building2, path: '/departments', permissions: ['departments.read'] },
-  { id: 'specializations', label: 'Doctor Specializations', icon: Stethoscope, path: '/specializations', permissions: ['specializations.read'] },
+  {
+    id: 'radiology',
+    label: 'Radiology',
+    icon: ScanLine,
+    path: RADIOLOGY_ROUTES.DASHBOARD,
+    permissions: [RADIOLOGY_PERMISSIONS.ORDERS_READ, RADIOLOGY_PERMISSIONS.SERVICE_MASTER_READ],
+  },
+  {
+    id: 'departments',
+    label: 'Departments',
+    icon: Building2,
+    path: '/departments',
+    permissions: ['departments.read'],
+  },
+  {
+    id: 'specializations',
+    label: 'Doctor Specializations',
+    icon: Stethoscope,
+    path: '/specializations',
+    permissions: ['specializations.read'],
+  },
   { id: 'about', label: 'About Us', icon: Building2, path: '/about' },
 ];
 

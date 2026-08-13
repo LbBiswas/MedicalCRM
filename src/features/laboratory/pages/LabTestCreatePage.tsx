@@ -23,9 +23,18 @@ export default function LabTestCreatePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Create Lab Test</h1>
-        <p className="text-sm text-gray-500">Create a laboratory test definition for future orders.</p>
+        <p className="text-sm text-gray-500">
+          Create a laboratory test definition for future orders.
+        </p>
       </div>
-      {errorMessage && <Toast title="Create failed" message={errorMessage} variant="error" onClose={() => setErrorMessage(undefined)} />}
+      {errorMessage && (
+        <Toast
+          title="Create failed"
+          message={errorMessage}
+          variant="error"
+          onClose={() => setErrorMessage(undefined)}
+        />
+      )}
       <LabTestForm
         mode="create"
         loading={createMutation.isPending}

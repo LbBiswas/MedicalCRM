@@ -14,6 +14,7 @@ import {
   createLabTestSchema,
   enterLabResultSchema,
   labEntityIdParamsSchema,
+  labOrderNumberParamsSchema,
   patientLabHistoryParamsSchema,
   patientLabHistoryQuerySchema,
   searchLabOrdersSchema,
@@ -97,6 +98,16 @@ laboratoryRouter.post(
   auditMiddleware("laboratory.lab_orders.search.request", "lab_order"),
   (request, response, next) => {
     laboratoryController.searchLabOrders(request, response).catch(next);
+  }
+);
+
+laboratoryRouter.get(
+  "/lab-orders/number/:orderNumber",
+  requirePermission(PERMISSIONS.LAB_ORDERS_READ),
+  validateRequest({ params: labOrderNumberParamsSchema }),
+  auditMiddleware("laboratory.lab_orders.detail_by_number.request", "lab_order"),
+  (request, response, next) => {
+    laboratoryController.getLabOrderByNumber(request, response).catch(next);
   }
 );
 

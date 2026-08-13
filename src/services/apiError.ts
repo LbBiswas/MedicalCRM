@@ -7,7 +7,21 @@ interface ErrorResponseBody {
   readonly requestId?: string;
 }
 
+function isNormalizedApiError(error: unknown): error is NormalizedApiError {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    'errors' in error &&
+    'isNetworkError' in error
+  );
+}
+
 export function normalizeApiError(error: unknown): NormalizedApiError {
+  if (isNormalizedApiError(error)) {
+    return error;
+  }
+
   if (!axios.isAxiosError<ErrorResponseBody>(error)) {
     return {
       message: error instanceof Error ? error.message : 'Unexpected error',

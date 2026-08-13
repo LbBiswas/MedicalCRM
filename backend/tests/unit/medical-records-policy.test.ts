@@ -16,8 +16,12 @@ describe("Sprint 4A medical record enums and policies", () => {
   });
 
   it("allows approved encounter status foundation transitions", () => {
-    expect(encounterPolicy.canTransition(ENCOUNTER_STATUS.OPEN, ENCOUNTER_STATUS.CLOSED)).toBe(true);
-    expect(encounterPolicy.canTransition(ENCOUNTER_STATUS.CLOSED, ENCOUNTER_STATUS.OPEN)).toBe(false);
+    expect(encounterPolicy.canTransition(ENCOUNTER_STATUS.OPEN, ENCOUNTER_STATUS.CLOSED)).toBe(
+      true
+    );
+    expect(encounterPolicy.canTransition(ENCOUNTER_STATUS.CLOSED, ENCOUNTER_STATUS.OPEN)).toBe(
+      false
+    );
   });
 
   it("allows approved medical record lifecycle transitions", () => {

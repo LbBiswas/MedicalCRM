@@ -220,12 +220,14 @@ Protected route middleware order:
 ### 6.1 Auth Middleware
 
 Responsibilities:
+
 - Parse `Authorization: Bearer <token>`.
 - Verify access JWT.
 - Load user id, username, roles, permissions.
 - Reject inactive or locked users.
 
 Failure:
+
 - Missing token: 401 `AUTH_REQUIRED`
 - Invalid/expired token: 401 `TOKEN_INVALID`
 - Inactive user: 403 `USER_INACTIVE`
@@ -233,26 +235,31 @@ Failure:
 ### 6.2 Hospital Context Middleware
 
 Accepted hospital identifiers:
+
 - `X-Hospital-Id`
 - `hospitalId` body/query field
 - `hospitalCode` body/query field
 
 Responsibilities:
+
 - Resolve hospital code to internal hospital UUID.
 - Verify user membership unless role is `SUPER_ADMIN`.
 - Attach `req.context.hospital`.
 
 Failure:
+
 - Missing hospital for tenant endpoint: 400 `HOSPITAL_REQUIRED`
 - No access: 403 `HOSPITAL_ACCESS_DENIED`
 
 ### 6.3 Permission Middleware
 
 Responsibilities:
+
 - Require route-level permission codes.
 - Support ownership policies for self-service routes.
 
 Failure:
+
 - Missing permission: 403 `PERMISSION_DENIED`
 
 ## 7. Error and Response Specification
@@ -338,6 +345,7 @@ Must use transactions for:
 ### 8.3 Soft Delete Rules
 
 Soft delete with `deleted_at`:
+
 - Users
 - Hospitals
 - Departments
@@ -349,6 +357,7 @@ Soft delete with `deleted_at`:
 - Beds
 
 Never soft delete:
+
 - Audit logs
 - Activity logs
 - Payments
@@ -993,6 +1002,7 @@ Acceptance criteria:
 Use PostgreSQL indexes initially.
 
 Patient search matches:
+
 - patient ID
 - first name
 - last name
@@ -1001,6 +1011,7 @@ Patient search matches:
 - document number
 
 Doctor search matches:
+
 - first name
 - last name
 - email
@@ -1202,4 +1213,3 @@ Before coding, approve:
 - Seed demo credentials.
 - First implementation milestone scope.
 - Whether to create backend under `backend/` inside the current project.
-

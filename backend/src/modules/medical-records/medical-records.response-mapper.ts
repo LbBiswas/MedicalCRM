@@ -1,7 +1,4 @@
-import type {
-  MedicalRecordListResponse,
-  MedicalRecordResponse
-} from "./medical-records.dto";
+import type { MedicalRecordListResponse, MedicalRecordResponse } from "./medical-records.dto";
 
 export interface MedicalRecordListItemResponse {
   readonly id: string;

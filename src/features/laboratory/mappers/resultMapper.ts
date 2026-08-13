@@ -1,4 +1,9 @@
-import type { LabResultResponseDto, LabResultViewModel, PatientLabHistoryResponseDto, PatientLabHistoryViewModel } from '../types';
+import type {
+  LabResultResponseDto,
+  LabResultViewModel,
+  PatientLabHistoryResponseDto,
+  PatientLabHistoryViewModel,
+} from '../types';
 import { formatPersonName, formatResultSummary, formatLabDateTime } from '../utils';
 
 export const mapLabResultToViewModel = (result: LabResultResponseDto): LabResultViewModel => ({

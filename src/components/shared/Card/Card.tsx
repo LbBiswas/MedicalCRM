@@ -9,7 +9,10 @@ const paddingClasses: Record<CardPadding, string> = {
 };
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ bordered = true, children, className = '', padding = 'md', shadow = false, ...props }, ref) => (
+  (
+    { bordered = true, children, className = '', padding = 'md', shadow = false, ...props },
+    ref
+  ) => (
     <div
       ref={ref}
       className={`rounded-lg bg-white ${bordered ? 'border border-gray-200' : ''} ${

@@ -20,31 +20,49 @@ export default function ICUForm({ bed, onSave, onCancel }: ICUFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const bedData = {
       ...formData,
-      equipment: formData.equipment.split(',').map(e => e.trim()).filter(e => e),
+      equipment: formData.equipment
+        .split(',')
+        .map((e) => e.trim())
+        .filter((e) => e),
     };
-    
+
     onSave(bedData);
   };
 
-  const handleChange = (e: React.TargetEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.TargetEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ 
-      ...prev, 
-      [name]: name === 'dailyRate' ? Number(value) : value 
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === 'dailyRate' ? Number(value) : value,
     }));
   };
 
   const wards = [
-    'ICU Ward A', 'ICU Ward B', 'ICU Ward C', 'Cardiac ICU', 'Neuro ICU', 
-    'Pediatric ICU', 'Surgical ICU', 'Medical ICU'
+    'ICU Ward A',
+    'ICU Ward B',
+    'ICU Ward C',
+    'Cardiac ICU',
+    'Neuro ICU',
+    'Pediatric ICU',
+    'Surgical ICU',
+    'Medical ICU',
   ];
 
   const commonEquipment = [
-    'Ventilator', 'Heart Monitor', 'IV Pump', 'Defibrillator', 'Oxygen Supply',
-    'Suction Unit', 'Blood Pressure Monitor', 'Pulse Oximeter', 'Infusion Pump'
+    'Ventilator',
+    'Heart Monitor',
+    'IV Pump',
+    'Defibrillator',
+    'Oxygen Supply',
+    'Suction Unit',
+    'Blood Pressure Monitor',
+    'Pulse Oximeter',
+    'Infusion Pump',
   ];
 
   return (
@@ -78,9 +96,7 @@ export default function ICUForm({ bed, onSave, onCancel }: ICUFormProps) {
             <h3 className="text-lg font-medium text-gray-900 mb-4">Bed Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Bed Number *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Bed Number *</label>
                 <input
                   type="text"
                   name="bedNumber"
@@ -92,9 +108,7 @@ export default function ICUForm({ bed, onSave, onCancel }: ICUFormProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Ward *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Ward *</label>
                 <select
                   name="ward"
                   value={formData.ward}
@@ -103,15 +117,15 @@ export default function ICUForm({ bed, onSave, onCancel }: ICUFormProps) {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="">Select Ward</option>
-                  {wards.map(ward => (
-                    <option key={ward} value={ward}>{ward}</option>
+                  {wards.map((ward) => (
+                    <option key={ward} value={ward}>
+                      {ward}
+                    </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Status *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status *</label>
                 <select
                   name="status"
                   value={formData.status}
@@ -161,16 +175,20 @@ export default function ICUForm({ bed, onSave, onCancel }: ICUFormProps) {
               <div className="mt-2">
                 <p className="text-xs text-gray-500 mb-2">Common equipment (click to add):</p>
                 <div className="flex flex-wrap gap-2">
-                  {commonEquipment.map(equipment => (
+                  {commonEquipment.map((equipment) => (
                     <button
                       key={equipment}
                       type="button"
                       onClick={() => {
-                        const current = formData.equipment ? formData.equipment.split(',').map(e => e.trim()) : [];
+                        const current = formData.equipment
+                          ? formData.equipment.split(',').map((e) => e.trim())
+                          : [];
                         if (!current.includes(equipment)) {
-                          setFormData(prev => ({
+                          setFormData((prev) => ({
                             ...prev,
-                            equipment: prev.equipment ? `${prev.equipment}, ${equipment}` : equipment
+                            equipment: prev.equipment
+                              ? `${prev.equipment}, ${equipment}`
+                              : equipment,
                           }));
                         }
                       }}
@@ -189,9 +207,7 @@ export default function ICUForm({ bed, onSave, onCancel }: ICUFormProps) {
             <div>
               <h3 className="text-lg font-medium text-gray-900 mb-4">Patient Assignment</h3>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Patient ID
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Patient ID</label>
                 <input
                   type="text"
                   name="patientId"

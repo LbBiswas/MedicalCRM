@@ -80,7 +80,17 @@ test('shared infrastructure includes expected reusable components', async () => 
 });
 
 test('shared base controls use approved folder-per-component structure', async () => {
-  const components = ['Button', 'Input', 'Textarea', 'Select', 'Checkbox', 'Radio', 'Switch', 'Badge', 'Card'];
+  const components = [
+    'Button',
+    'Input',
+    'Textarea',
+    'Select',
+    'Checkbox',
+    'Radio',
+    'Switch',
+    'Badge',
+    'Card',
+  ];
 
   await Promise.all(
     components.flatMap((name) => [
@@ -98,7 +108,9 @@ test('button control supports approved variants, loading, icons and refs', async
   const button = await readSource('src/components/shared/Button/Button.tsx');
   const types = await readSource('src/components/shared/Button/Button.types.ts');
 
-  ['primary', 'secondary', 'outline', 'ghost', 'danger'].forEach((variant) => assert.match(types, new RegExp(variant)));
+  ['primary', 'secondary', 'outline', 'ghost', 'danger'].forEach((variant) =>
+    assert.match(types, new RegExp(variant))
+  );
   ['sm', 'md', 'lg'].forEach((size) => assert.match(types, new RegExp(size)));
   assert.match(button, /forwardRef<HTMLButtonElement/);
   assert.match(button, /Loader2/);
@@ -272,8 +284,11 @@ test('complex shared components do not import application infrastructure', async
     'Toast/Toast.tsx',
   ];
 
-  const forbidden = /(axios|useQuery|useMutation|react-query|apiClient|Auth|PermissionGuard|dangerouslySetInnerHTML)/;
-  const sources = await Promise.all(components.map((path) => readSource(`src/components/shared/${path}`)));
+  const forbidden =
+    /(axios|useQuery|useMutation|react-query|apiClient|Auth|PermissionGuard|dangerouslySetInnerHTML)/;
+  const sources = await Promise.all(
+    components.map((path) => readSource(`src/components/shared/${path}`))
+  );
   sources.forEach((source) => assert.doesNotMatch(source, forbidden));
 });
 
@@ -293,7 +308,9 @@ test('laboratory foundation exposes approved module folders', async () => {
     'validation',
   ];
 
-  await Promise.all(folders.map((folder) => fileExists(`src/features/laboratory/${folder}/index.ts`)));
+  await Promise.all(
+    folders.map((folder) => fileExists(`src/features/laboratory/${folder}/index.ts`))
+  );
 
   const featureIndex = await readSource('src/features/laboratory/index.ts');
   folders
@@ -303,9 +320,13 @@ test('laboratory foundation exposes approved module folders', async () => {
 
 test('laboratory API adapters match frozen backend endpoints and reuse api client', async () => {
   const sources = await Promise.all(
-    ['labTestsApi.ts', 'labOrdersApi.ts', 'labOrderItemsApi.ts', 'labResultsApi.ts', 'patientLabHistoryApi.ts'].map(
-      (file) => readSource(`src/features/laboratory/api/${file}`)
-    )
+    [
+      'labTestsApi.ts',
+      'labOrdersApi.ts',
+      'labOrderItemsApi.ts',
+      'labResultsApi.ts',
+      'patientLabHistoryApi.ts',
+    ].map((file) => readSource(`src/features/laboratory/api/${file}`))
   );
   const joined = sources.join('\n');
 
@@ -328,7 +349,9 @@ test('laboratory API adapters match frozen backend endpoints and reuse api clien
 });
 
 test('laboratory permissions and route constants are centralized', async () => {
-  const permissions = await readSource('src/features/laboratory/permissions/laboratory.permissions.ts');
+  const permissions = await readSource(
+    'src/features/laboratory/permissions/laboratory.permissions.ts'
+  );
   const routes = await readSource('src/features/laboratory/constants/routes.ts');
 
   [
@@ -345,17 +368,27 @@ test('laboratory permissions and route constants are centralized', async () => {
     'lab_results.verify',
   ].forEach((permission) => assert.match(permissions, new RegExp(permission)));
 
-  ['LABORATORY_ROOT', 'LAB_TESTS', 'LAB_ORDERS', 'LAB_ORDER_DETAILS', 'LAB_RESULT_ENTRY', 'LAB_RESULT_VERIFY', 'PATIENT_LAB_HISTORY'].forEach(
-    (route) => assert.match(routes, new RegExp(route))
-  );
+  [
+    'LABORATORY_ROOT',
+    'LAB_TESTS',
+    'LAB_ORDERS',
+    'LAB_ORDER_DETAILS',
+    'LAB_RESULT_ENTRY',
+    'LAB_RESULT_VERIFY',
+    'PATIENT_LAB_HISTORY',
+  ].forEach((route) => assert.match(routes, new RegExp(route)));
 });
 
 test('laboratory query keys and hooks use centralized react query architecture', async () => {
   const keys = await readSource('src/features/laboratory/queryKeys/laboratory.queryKeys.ts');
   const hooks = await Promise.all(
-    ['useLabTests.ts', 'useLabOrders.ts', 'useLabOrderItems.ts', 'useLabResults.ts', 'usePatientLabHistory.ts'].map((file) =>
-      readSource(`src/features/laboratory/hooks/${file}`)
-    )
+    [
+      'useLabTests.ts',
+      'useLabOrders.ts',
+      'useLabOrderItems.ts',
+      'useLabResults.ts',
+      'usePatientLabHistory.ts',
+    ].map((file) => readSource(`src/features/laboratory/hooks/${file}`))
   );
 
   ['laboratory', 'catalog', 'orders', 'orderItems', 'results', 'history'].forEach((key) =>
@@ -373,9 +406,13 @@ test('laboratory validation schemas and mappers are foundation-only', async () =
   const mapper = await readSource('src/features/laboratory/mappers/labOrderMapper.ts');
   const resultMapper = await readSource('src/features/laboratory/mappers/resultMapper.ts');
 
-  ['createLabTestSchema', 'createLabOrderSchema', 'enterLabResultSchema', 'verifyLabResultSchema', 'patientLabHistoryQuerySchema'].forEach(
-    (schema) => assert.match(schemas, new RegExp(schema))
-  );
+  [
+    'createLabTestSchema',
+    'createLabOrderSchema',
+    'enterLabResultSchema',
+    'verifyLabResultSchema',
+    'patientLabHistoryQuerySchema',
+  ].forEach((schema) => assert.match(schemas, new RegExp(schema)));
   assert.match(schemas, /from 'zod'/);
   assert.match(mapper, /mapLabOrderToViewModel/);
   assert.match(resultMapper, /mapPatientLabHistoryToViewModel/);
@@ -416,9 +453,13 @@ test('lab test catalog UI uses frozen APIs hooks routes and permissions', async 
   const router = await readSource('src/app/AppRouter.tsx');
   const sidebar = await readSource('src/layouts/Sidebar.tsx');
 
-  ['useLabTests', 'useActivateLabTest', 'useDeactivateLabTest', 'LABORATORY_ROUTES', 'LABORATORY_PERMISSIONS'].forEach(
-    (token) => assert.match(catalog, new RegExp(token))
-  );
+  [
+    'useLabTests',
+    'useActivateLabTest',
+    'useDeactivateLabTest',
+    'LABORATORY_ROUTES',
+    'LABORATORY_PERMISSIONS',
+  ].forEach((token) => assert.match(catalog, new RegExp(token)));
   assert.match(create, /useCreateLabTest/);
   assert.match(edit, /useUpdateLabTest/);
   assert.match(edit, /useLabTest/);
@@ -457,7 +498,10 @@ test('lab orders UI implements approved components and pages only', async () => 
   ['Order Number', 'Patient', 'Doctor', 'Order Date', 'Priority', 'Status'].forEach((column) =>
     assert.match(table, new RegExp(column))
   );
-  assert.doesNotMatch(table, /Billing Status|Sample Status|Verification Status|Print Status|Result Status/);
+  assert.doesNotMatch(
+    table,
+    /Billing Status|Sample Status|Verification Status|Print Status|Result Status/
+  );
 });
 
 test('lab orders UI reuses frozen APIs hooks routes permissions and DTO validation', async () => {
@@ -466,12 +510,14 @@ test('lab orders UI reuses frozen APIs hooks routes permissions and DTO validati
   const details = await readSource('src/features/laboratory/pages/LabOrderDetailsPage.tsx');
   const form = await readSource('src/features/laboratory/components/LabOrderForm.tsx');
   const selector = await readSource('src/features/laboratory/components/LabTestSelectionList.tsx');
-  const cancelDialog = await readSource('src/features/laboratory/components/LabOrderCancelDialog.tsx');
+  const cancelDialog = await readSource(
+    'src/features/laboratory/components/LabOrderCancelDialog.tsx'
+  );
   const router = await readSource('src/app/AppRouter.tsx');
   const sidebar = await readSource('src/layouts/Sidebar.tsx');
 
-  ['useLabOrders', 'useCancelLabOrder', 'LABORATORY_ROUTES', 'LABORATORY_PERMISSIONS'].forEach((token) =>
-    assert.match(list, new RegExp(token))
+  ['useLabOrders', 'useCancelLabOrder', 'LABORATORY_ROUTES', 'LABORATORY_PERMISSIONS'].forEach(
+    (token) => assert.match(list, new RegExp(token))
   );
   assert.match(create, /useCreateLabOrder/);
   assert.match(details, /useLabOrder/);
@@ -484,7 +530,10 @@ test('lab orders UI reuses frozen APIs hooks routes permissions and DTO validati
   assert.match(list, /expectedVersion: pendingCancel\.version/);
   assert.match(details, /expectedVersion: pendingCancel\.version/);
   assert.doesNotMatch(form, /createdAt|updatedAt|createdBy|updatedBy|version|expectedVersion/);
-  assert.doesNotMatch(list + create, /useUpdateLabOrderStatus|useUpdateLabOrderItemStatus|useEnterLabResult|useVerifyLabResult/);
+  assert.doesNotMatch(
+    list + create,
+    /useUpdateLabOrderStatus|useUpdateLabOrderItemStatus|useEnterLabResult|useVerifyLabResult/
+  );
   assert.doesNotMatch(details, /useUpdateLabOrderStatus|useEnterLabResult|useVerifyLabResult/);
   assert.match(router, /LabOrdersPage/);
   assert.match(router, /LABORATORY_ROUTES\.LAB_ORDERS/);
@@ -501,7 +550,9 @@ test('lab order item lifecycle UI embeds into order details without new routes',
     'LabOrderItemStatusDialog.tsx',
   ];
 
-  await Promise.all(componentFiles.map((file) => fileExists(`src/features/laboratory/components/${file}`)));
+  await Promise.all(
+    componentFiles.map((file) => fileExists(`src/features/laboratory/components/${file}`))
+  );
 
   const details = await readSource('src/features/laboratory/pages/LabOrderDetailsPage.tsx');
   const router = await readSource('src/app/AppRouter.tsx');
@@ -517,18 +568,28 @@ test('lab order item lifecycle UI embeds into order details without new routes',
 
 test('lab order item lifecycle UI uses approved columns statuses permissions and payload only', async () => {
   const table = await readSource('src/features/laboratory/components/LabOrderItemsTable.tsx');
-  const dialog = await readSource('src/features/laboratory/components/LabOrderItemStatusDialog.tsx');
+  const dialog = await readSource(
+    'src/features/laboratory/components/LabOrderItemStatusDialog.tsx'
+  );
   const timeline = await readSource('src/features/laboratory/components/LabOrderItemTimeline.tsx');
   const details = await readSource('src/features/laboratory/pages/LabOrderDetailsPage.tsx');
   const constants = await readSource('src/features/laboratory/constants/laboratory.constants.ts');
 
-  ['Item Number', 'Lab Test', 'Test Code', 'Category', 'Current Status', 'Last Updated'].forEach((column) =>
-    assert.match(table, new RegExp(column))
+  ['Item Number', 'Lab Test', 'Test Code', 'Category', 'Current Status', 'Last Updated'].forEach(
+    (column) => assert.match(table, new RegExp(column))
   );
-  assert.doesNotMatch(table, /Assigned Technician|Sample Collector|Verifier|Billing|Result|Workflow/);
-  ['ORDERED', 'SAMPLE_COLLECTED', 'SAMPLE_RECEIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].forEach((status) =>
-    assert.match(constants, new RegExp(status))
+  assert.doesNotMatch(
+    table,
+    /Assigned Technician|Sample Collector|Verifier|Billing|Result|Workflow/
   );
+  [
+    'ORDERED',
+    'SAMPLE_COLLECTED',
+    'SAMPLE_RECEIVED',
+    'IN_PROGRESS',
+    'COMPLETED',
+    'CANCELLED',
+  ].forEach((status) => assert.match(constants, new RegExp(status)));
   assert.match(dialog, /LAB_ORDER_ITEM_STATUS/);
   assert.match(dialog, /updateLabOrderItemStatusSchema/);
   assert.match(dialog, /expectedVersion: item\.version/);
@@ -572,10 +633,12 @@ test('result entry UI registers frozen route and implements approved components'
 test('result entry UI uses frozen DTO fields and excludes unsupported workflows', async () => {
   const form = await readSource('src/features/laboratory/components/ResultEntryForm.tsx');
   const page = await readSource('src/features/laboratory/pages/ResultEntryPage.tsx');
-  const summary = await readSource('src/features/laboratory/components/ResultEntryPatientSummaryCard.tsx');
+  const summary = await readSource(
+    'src/features/laboratory/components/ResultEntryPatientSummaryCard.tsx'
+  );
 
-  ['resultText', 'resultJson', 'abnormalFlag', 'referenceRange', 'unit', 'interpretation'].forEach((field) =>
-    assert.match(form, new RegExp(field))
+  ['resultText', 'resultJson', 'abnormalFlag', 'referenceRange', 'unit', 'interpretation'].forEach(
+    (field) => assert.match(form, new RegExp(field))
   );
   assert.match(form, /enterLabResultSchema/);
   assert.match(form, /JSON\.parse/);
@@ -586,7 +649,10 @@ test('result entry UI uses frozen DTO fields and excludes unsupported workflows'
   [form, page].forEach((source) => {
     assert.doesNotMatch(source, /expectedVersion/);
     assert.doesNotMatch(source, /useUpdateLabResult|useVerifyLabResult|usePatientLabHistory/);
-    assert.doesNotMatch(source, /Save Draft|Autosave|Auto Interpretation|Doctor Approval|Reference Range Calculation/);
+    assert.doesNotMatch(
+      source,
+      /Save Draft|Autosave|Auto Interpretation|Doctor Approval|Reference Range Calculation/
+    );
   });
 });
 
@@ -623,8 +689,12 @@ test('result verification UI registers frozen route and implements approved comp
 
 test('result verification UI uses frozen DTO fields and optimistic locking source only', async () => {
   const form = await readSource('src/features/laboratory/components/ResultVerificationForm.tsx');
-  const resultCard = await readSource('src/features/laboratory/components/ResultVerificationResultCard.tsx');
-  const statusCard = await readSource('src/features/laboratory/components/ResultVerificationStatusCard.tsx');
+  const resultCard = await readSource(
+    'src/features/laboratory/components/ResultVerificationResultCard.tsx'
+  );
+  const statusCard = await readSource(
+    'src/features/laboratory/components/ResultVerificationStatusCard.tsx'
+  );
   const page = await readSource('src/features/laboratory/pages/ResultVerificationPage.tsx');
 
   [
@@ -648,7 +718,10 @@ test('result verification UI uses frozen DTO fields and optimistic locking sourc
   assert.match(form, /expectedVersion: result\.version/);
   assert.doesNotMatch(form, /version \+|version\+\+|Date\.now|Math\.random/);
   assert.doesNotMatch(form + page, /verifierId|hospitalId|audit|createdBy|updatedBy/);
-  assert.doesNotMatch(form + page, /verificationReason|approvalNotes|doctorComment|reviewScore|qualityFlags/);
+  assert.doesNotMatch(
+    form + page,
+    /verificationReason|approvalNotes|doctorComment|reviewScore|qualityFlags/
+  );
 });
 
 test('result verification UI excludes unsupported workflows', async () => {
@@ -667,7 +740,10 @@ test('result verification UI excludes unsupported workflows', async () => {
   const joined = sources.join('\n');
 
   assert.doesNotMatch(joined, /useEnterLabResult|useUpdateLabResult|usePatientLabHistory/);
-  assert.doesNotMatch(joined, /Result Entry|Edit Result|Print|Billing|Publication Workflow|Electronic Signature|Critical Result|Dual Verification/);
+  assert.doesNotMatch(
+    joined,
+    /Result Entry|Edit Result|Print|Billing|Publication Workflow|Electronic Signature|Critical Result|Dual Verification/
+  );
   assert.doesNotMatch(joined, /dangerouslySetInnerHTML|console\./);
 });
 
@@ -699,9 +775,15 @@ test('patient lab history UI registers frozen route and implements approved comp
 test('patient lab history UI uses frozen DTO fields filters sorting and pagination only', async () => {
   const page = await readSource('src/features/laboratory/pages/PatientLabHistoryPage.tsx');
   const table = await readSource('src/features/laboratory/components/PatientLabHistoryTable.tsx');
-  const filters = await readSource('src/features/laboratory/components/PatientLabHistoryFilters.tsx');
-  const pagination = await readSource('src/features/laboratory/components/PatientLabHistoryPagination.tsx');
-  const summary = await readSource('src/features/laboratory/components/PatientLabHistoryResultSummary.tsx');
+  const filters = await readSource(
+    'src/features/laboratory/components/PatientLabHistoryFilters.tsx'
+  );
+  const pagination = await readSource(
+    'src/features/laboratory/components/PatientLabHistoryPagination.tsx'
+  );
+  const summary = await readSource(
+    'src/features/laboratory/components/PatientLabHistoryResultSummary.tsx'
+  );
 
   [
     'resultId',
@@ -724,8 +806,8 @@ test('patient lab history UI uses frozen DTO fields filters sorting and paginati
   ['dateFrom', 'dateTo', 'categoryCode', 'doctorId', 'abnormalFlag'].forEach((field) =>
     assert.match(filters, new RegExp(field))
   );
-  ['sortBy', 'sortDirection', 'VERIFIED_AT', 'PUBLISHED_AT', 'ORDER_DATE', 'TEST_NAME'].forEach((field) =>
-    assert.match(filters + page, new RegExp(field))
+  ['sortBy', 'sortDirection', 'VERIFIED_AT', 'PUBLISHED_AT', 'ORDER_DATE', 'TEST_NAME'].forEach(
+    (field) => assert.match(filters + page, new RegExp(field))
   );
   assert.match(page, /page: 0/);
   assert.match(page, /size: LABORATORY_LIMITS\.DEFAULT_PAGE_SIZE/);
@@ -748,7 +830,13 @@ test('patient lab history UI is read only and excludes unsupported workflows', a
   );
   const joined = sources.join('\n');
 
-  assert.doesNotMatch(joined, /useEnterLabResult|useVerifyLabResult|useUpdateLabResult|useCreateLabOrder|useCancelLabOrder/);
-  assert.doesNotMatch(joined, /Edit|Delete|Verify Result|Submit Result|Print|Billing|Export|Trend|Chart|Bulk/);
+  assert.doesNotMatch(
+    joined,
+    /useEnterLabResult|useVerifyLabResult|useUpdateLabResult|useCreateLabOrder|useCancelLabOrder/
+  );
+  assert.doesNotMatch(
+    joined,
+    /Edit|Delete|Verify Result|Submit Result|Print|Billing|Export|Trend|Chart|Bulk/
+  );
   assert.doesNotMatch(joined, /dangerouslySetInnerHTML|console\./);
 });

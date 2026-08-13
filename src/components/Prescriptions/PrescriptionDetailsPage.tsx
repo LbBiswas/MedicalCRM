@@ -117,7 +117,10 @@ export default function PrescriptionDetailsPage() {
           ) : prescriptionQuery.data ? (
             <PrescriptionDetails prescription={prescriptionQuery.data} />
           ) : (
-            <ErrorState title="Prescription not found" message="The requested prescription could not be found." />
+            <ErrorState
+              title="Prescription not found"
+              message="The requested prescription could not be found."
+            />
           )}
         </section>
       )}

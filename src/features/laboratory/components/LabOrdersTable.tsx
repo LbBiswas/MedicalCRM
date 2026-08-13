@@ -35,16 +35,30 @@ export function LabOrdersTable({
         id: 'patient',
         header: 'Patient',
         cell: (labOrder) =>
-          labOrder.patient ? `${formatPersonName(labOrder.patient.firstName, labOrder.patient.lastName)} (${labOrder.patient.patientId})` : '-',
+          labOrder.patient
+            ? `${formatPersonName(labOrder.patient)} (${labOrder.patient.patientId})`
+            : '-',
       },
       {
         id: 'doctor',
         header: 'Doctor',
-        cell: (labOrder) => (labOrder.doctor ? formatPersonName(labOrder.doctor.firstName, labOrder.doctor.lastName) : '-'),
+        cell: (labOrder) => (labOrder.doctor ? formatPersonName(labOrder.doctor) : '-'),
       },
-      { id: 'orderDate', header: 'Order Date', cell: (labOrder) => formatLabDateTime(labOrder.orderDate) },
-      { id: 'priority', header: 'Priority', cell: (labOrder) => <LabOrderPriorityBadge priority={labOrder.priority} /> },
-      { id: 'status', header: 'Status', cell: (labOrder) => <LabOrderStatusBadge status={labOrder.status} /> },
+      {
+        id: 'orderDate',
+        header: 'Order Date',
+        cell: (labOrder) => formatLabDateTime(labOrder.orderDate),
+      },
+      {
+        id: 'priority',
+        header: 'Priority',
+        cell: (labOrder) => <LabOrderPriorityBadge priority={labOrder.priority} />,
+      },
+      {
+        id: 'status',
+        header: 'Status',
+        cell: (labOrder) => <LabOrderStatusBadge status={labOrder.status} />,
+      },
     ],
     []
   );
@@ -57,8 +71,14 @@ export function LabOrdersTable({
       getRowKey={(labOrder) => labOrder.id}
       loading={loading}
       loadingContent={<Skeleton height="h-20" />}
-      emptyContent={<EmptyState title="No lab orders found" description="Try adjusting the search filters." />}
-      errorContent={error ? <ErrorState title="Lab orders unavailable" message={error} onRetry={onRetry} /> : undefined}
+      emptyContent={
+        <EmptyState title="No lab orders found" description="Try adjusting the search filters." />
+      }
+      errorContent={
+        error ? (
+          <ErrorState title="Lab orders unavailable" message={error} onRetry={onRetry} />
+        ) : undefined
+      }
       rowActions={(labOrder) => (
         <LabOrderActions
           labOrder={labOrder}

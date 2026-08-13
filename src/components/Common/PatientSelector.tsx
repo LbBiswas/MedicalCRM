@@ -52,7 +52,12 @@ export default function PatientSelector({
   const selectedLabel = value ? patientDisplayName(value) : '';
   const inputValue = value ? selectedLabel : searchText;
   const showNoResults =
-    isOpen && hasSearched && !isLoading && !error && debouncedSearchText.trim().length >= MIN_SEARCH_LENGTH && results.length === 0;
+    isOpen &&
+    hasSearched &&
+    !isLoading &&
+    !error &&
+    debouncedSearchText.trim().length >= MIN_SEARCH_LENGTH &&
+    results.length === 0;
 
   const activeDescendant = useMemo(() => {
     if (activeIndex < 0 || activeIndex >= results.length) return undefined;
@@ -186,7 +191,12 @@ export default function PatientSelector({
               disabled ? 'cursor-not-allowed bg-gray-100' : ''
             }`}
           />
-          {isLoading && <Loader2 className="h-4 w-4 animate-spin text-blue-500" aria-label="Searching patients" />}
+          {isLoading && (
+            <Loader2
+              className="h-4 w-4 animate-spin text-blue-500"
+              aria-label="Searching patients"
+            />
+          )}
           {value && !disabled && (
             <button
               type="button"
@@ -230,7 +240,9 @@ export default function PatientSelector({
                 </button>
               );
             })}
-            {showNoResults && <div className="px-4 py-3 text-sm text-gray-500">No patients found.</div>}
+            {showNoResults && (
+              <div className="px-4 py-3 text-sm text-gray-500">No patients found.</div>
+            )}
             {error && <div className="px-4 py-3 text-sm text-red-600">{error}</div>}
           </div>
         )}
