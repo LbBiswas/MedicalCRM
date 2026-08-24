@@ -9,6 +9,7 @@ import type { BillingCatalogManagementServiceContext } from "./catalog-managemen
 import type {
   CreateBillingServiceInput,
   CreateBillingServiceVersionInput,
+  BillingPendingApprovalSummaryQueryInput,
   RejectBillingServiceVersionInput,
   SearchBillingServicesInput,
   UpdateBillingServiceInput
@@ -45,6 +46,12 @@ export class BillingCatalogManagementController {
       param(request, "serviceCode")
     );
     sendSuccess(response, HTTP_STATUS.OK, "Billing service loaded", result);
+  }
+
+  public async pendingApprovalSummary(request: Request, response: Response): Promise<void> {
+    const query = request.query as unknown as BillingPendingApprovalSummaryQueryInput;
+    const result = await this.service.getPendingApprovalSummary(serviceContext(request), query.categories);
+    sendSuccess(response, HTTP_STATUS.OK, "Billing service pending approvals loaded", result);
   }
 
   public async create(request: Request, response: Response): Promise<void> {

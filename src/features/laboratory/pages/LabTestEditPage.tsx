@@ -2,21 +2,21 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ErrorState, Skeleton, Toast } from '../../../components/shared';
 import { LABORATORY_ROUTES } from '../constants';
-import { LabTestForm } from '../components';
-import { useLabTest, useUpdateLabTest } from '../hooks';
+import { LabTestBillingMappingPanel, LabTestForm } from '../components';
+import { useLabTestByCode, useUpdateLabTest } from '../hooks';
 import type { CreateLabTestDto, UpdateLabTestDto } from '../types';
 import { getErrorMessage } from '../utils';
 
 export default function LabTestEditPage() {
-  const { id = '' } = useParams();
+  const { testCode = '' } = useParams();
   const navigate = useNavigate();
-  const labTestQuery = useLabTest(id);
+  const labTestQuery = useLabTestByCode(testCode);
   const updateMutation = useUpdateLabTest();
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
 
   const handleSubmit = (payload: CreateLabTestDto | UpdateLabTestDto) => {
     updateMutation.mutate(
-      { id, payload: payload as UpdateLabTestDto },
+      { id: labTestQuery.data?.id ?? '', payload: payload as UpdateLabTestDto },
       {
         onSuccess: () => navigate(LABORATORY_ROUTES.LAB_TESTS),
         onError: (error) => setErrorMessage(getErrorMessage(error, 'Unable to update lab test')),
@@ -60,6 +60,7 @@ export default function LabTestEditPage() {
         onSubmit={handleSubmit}
         onCancel={() => navigate(LABORATORY_ROUTES.LAB_TESTS)}
       />
+      <LabTestBillingMappingPanel testCode={labTestQuery.data.testCode} />
     </div>
   );
 }

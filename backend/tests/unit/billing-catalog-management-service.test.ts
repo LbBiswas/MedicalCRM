@@ -63,6 +63,7 @@ function repositoryMock(
     updateVersion: jest
       .fn()
       .mockResolvedValue(versionRecord({ approvalStatus: BillingApprovalStatus.PENDING })),
+    countPendingVersionsByCategory: jest.fn().mockResolvedValue([]),
     ...overrides
   } satisfies Record<keyof BillingCatalogManagementRepository, jest.Mock>;
 }
@@ -244,5 +245,25 @@ describe("billing catalog management service", () => {
     expect(auditCreateSpy.mock.calls[0]?.[0]?.action).toBe(
       "billing.catalog.service_version.activated"
     );
+  });
+
+  it("returns pending approval counts by department category with zero defaults", async () => {
+    const repository = repositoryMock({
+      countPendingVersionsByCategory: jest
+        .fn()
+        .mockResolvedValue([{ category: "RADIOLOGY", count: 2 }])
+    });
+    const service = new BillingCatalogManagementService(() => repository, transactionRunner);
+
+    const result = await service.getPendingApprovalSummary(context, ["radiology", "LABORATORY"]);
+
+    expect(repository.countPendingVersionsByCategory).toHaveBeenCalledWith({
+      hospitalId,
+      categories: ["RADIOLOGY", "LABORATORY"]
+    });
+    expect(result.items).toEqual([
+      { category: "RADIOLOGY", pendingApprovalCount: 2 },
+      { category: "LABORATORY", pendingApprovalCount: 0 }
+    ]);
   });
 });

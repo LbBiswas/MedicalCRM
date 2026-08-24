@@ -121,9 +121,10 @@ export class PatientsService {
     await this.ensureNoDuplicate(payload, hospitalId);
     await this.ensureNoDocumentConflict(hospitalId, input.patientDocumentPayload);
 
+    const currentPatientIdPrefix = `${PATIENT_ID_PREFIX}${patientYear()}`;
     const lastPatient = payload.patientId
       ? undefined
-      : await this.patientsRepository.findLastPatientId(hospitalId);
+      : await this.patientsRepository.findLastPatientId(hospitalId, currentPatientIdPrefix);
     const patientId = payload.patientId ?? nextPatientId(lastPatient?.patientId);
 
     let attemptedPatientUuid: string | undefined;

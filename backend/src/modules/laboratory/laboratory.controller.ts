@@ -5,6 +5,10 @@ import {
   laboratoryResponseMapper,
   type LaboratoryResponseMapper
 } from "./laboratory.response-mapper";
+import {
+  laboratoryBillingMappingService,
+  type LaboratoryBillingMappingService
+} from "./laboratory-billing-mapping.service";
 import { laboratoryService, type LaboratoryService } from "./laboratory.service";
 import type {
   CancelLabOrderDto,
@@ -19,6 +23,10 @@ import type {
   UpdateLabTestDto,
   VerifyLabResultDto
 } from "./laboratory.dto";
+import type {
+  LaboratoryBillingMappingPreviewDto,
+  UpsertLaboratoryBillingMappingDto
+} from "./laboratory-billing-mapping.dto";
 import type { LaboratoryServiceContext } from "./laboratory.types";
 
 const param = (request: Request, key: string): string => {
@@ -36,7 +44,8 @@ function serviceContext(request: Request): LaboratoryServiceContext {
 export class LaboratoryController {
   public constructor(
     private readonly service: LaboratoryService = laboratoryService,
-    private readonly mapper: LaboratoryResponseMapper = laboratoryResponseMapper
+    private readonly mapper: LaboratoryResponseMapper = laboratoryResponseMapper,
+    private readonly billingMapping: LaboratoryBillingMappingService = laboratoryBillingMappingService
   ) {}
 
   public async searchLabTests(request: Request, response: Response): Promise<void> {
@@ -55,6 +64,51 @@ export class LaboratoryController {
   public async getLabTest(request: Request, response: Response): Promise<void> {
     const result = await this.service.getLabTest(serviceContext(request), param(request, "id"));
     sendSuccess(response, HTTP_STATUS.OK, "Lab test loaded", this.mapper.toLabTestResponse(result));
+  }
+
+  public async getLabTestByCode(request: Request, response: Response): Promise<void> {
+    const result = await this.service.getLabTestByCode(
+      serviceContext(request),
+      param(request, "testCode")
+    );
+    sendSuccess(response, HTTP_STATUS.OK, "Lab test loaded", this.mapper.toLabTestResponse(result));
+  }
+
+  public async getLabTestBillingMapping(request: Request, response: Response): Promise<void> {
+    const result = await this.billingMapping.getMapping(
+      serviceContext(request),
+      param(request, "testCode"),
+      request.query
+    );
+    sendSuccess(response, HTTP_STATUS.OK, "Laboratory billing mapping loaded", result);
+  }
+
+  public async previewLabTestBillingMapping(request: Request, response: Response): Promise<void> {
+    const result = await this.billingMapping.previewMapping(
+      serviceContext(request),
+      param(request, "testCode"),
+      request.body as LaboratoryBillingMappingPreviewDto
+    );
+    sendSuccess(response, HTTP_STATUS.OK, "Laboratory billing mapping preview loaded", result);
+  }
+
+  public async upsertLabTestBillingMapping(request: Request, response: Response): Promise<void> {
+    const result = await this.billingMapping.upsertMapping(
+      serviceContext(request),
+      param(request, "testCode"),
+      request.body as UpsertLaboratoryBillingMappingDto
+    );
+    sendSuccess(response, HTTP_STATUS.OK, "Laboratory billing mapping saved", result);
+  }
+
+  public async deactivateLabTestBillingMapping(request: Request, response: Response): Promise<void> {
+    const body = request.body as { readonly expectedVersion: number };
+    const result = await this.billingMapping.deactivateMapping(
+      serviceContext(request),
+      param(request, "testCode"),
+      body.expectedVersion
+    );
+    sendSuccess(response, HTTP_STATUS.OK, "Laboratory billing mapping deactivated", result);
   }
 
   public async createLabTest(request: Request, response: Response): Promise<void> {

@@ -80,8 +80,8 @@ export function PatientLabHistoryFilters({
           onChange={(event) => setCategoryCode(event.target.value as LabTestCategory | '')}
         />
         <Input
-          label="Doctor ID"
-          placeholder="Optional doctor UUID"
+          label="Doctor"
+          placeholder="Optional doctor reference"
           value={doctorId}
           onChange={(event) => setDoctorId(event.target.value)}
         />

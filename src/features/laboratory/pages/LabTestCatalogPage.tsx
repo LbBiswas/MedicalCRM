@@ -118,7 +118,7 @@ export default function LabTestCatalogPage() {
           mutationLoading={mutationLoading}
           onRetry={() => void labTestsQuery.refetch()}
           onViewDetails={setSelectedLabTest}
-          onEdit={(labTest) => navigate(LABORATORY_ROUTES.LAB_TEST_EDIT(labTest.id))}
+          onEdit={(labTest) => navigate(LABORATORY_ROUTES.LAB_TEST_EDIT(labTest.testCode))}
           onActivate={(labTest) => setPendingStatusChange({ action: 'activate', labTest })}
           onDeactivate={(labTest) => setPendingStatusChange({ action: 'deactivate', labTest })}
         />

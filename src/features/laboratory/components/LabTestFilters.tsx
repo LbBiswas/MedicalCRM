@@ -63,8 +63,8 @@ export function LabTestFilters({
           onChange={(event) => setCategoryCode(event.target.value as LabTestCategory | '')}
         />
         <Input
-          label="Department ID"
-          placeholder="Optional department UUID"
+          label="Department"
+          placeholder="Optional department reference"
           value={departmentId}
           onChange={(event) => setDepartmentId(event.target.value)}
         />

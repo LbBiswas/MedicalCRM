@@ -56,6 +56,8 @@ export const BILLING_FEATURE_KEYS = {
   PATIENT_ACCOUNTS: 'patientAccounts',
   CHARGE_SHEETS: 'chargeSheets',
   SERVICES: 'services',
+  SERVICES_RADIOLOGY: 'servicesRadiology',
+  SERVICES_LABORATORY: 'servicesLaboratory',
   INVOICES: 'invoices',
   PAYMENTS: 'payments',
   ALLOCATIONS: 'allocations',

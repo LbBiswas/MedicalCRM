@@ -15,6 +15,10 @@ import {
   type LaboratoryChargeAutomationService
 } from "./laboratory-charge.service";
 import {
+  laboratoryBillingMappingService,
+  type LaboratoryBillingMappingService
+} from "./laboratory-billing-mapping.service";
+import {
   LAB_ORDER_CANCELLABLE_STATUSES,
   LAB_ORDER_ITEM_STATUS,
   LAB_ORDER_ITEM_STATUS_TRANSITIONS,
@@ -88,6 +92,10 @@ export class LaboratoryService {
       LaboratoryChargeAutomationService,
       "provisionForSampleReceivedItem"
     > = laboratoryChargeAutomationService,
+    private readonly laboratoryBillingMapping: Pick<
+      LaboratoryBillingMappingService,
+      "getMapping"
+    > = laboratoryBillingMappingService,
     private readonly identifierResolver: Pick<
       BusinessIdentifierResolver,
       "resolvePatientId"
@@ -110,6 +118,15 @@ export class LaboratoryService {
     id: string
   ): Promise<LabTestResponseDto> {
     const labTest = await this.repositoryFactory().findLabTestById(context.hospitalId, id);
+    if (!labTest) throw new NotFoundError("Lab test not found");
+    return mapLabTest(labTest);
+  }
+
+  public async getLabTestByCode(
+    context: LaboratoryServiceContext,
+    testCode: string
+  ): Promise<LabTestResponseDto> {
+    const labTest = await this.repositoryFactory().findLabTestByCode(context.hospitalId, testCode);
     if (!labTest) throw new NotFoundError("Lab test not found");
     return mapLabTest(labTest);
   }
@@ -265,6 +282,7 @@ export class LaboratoryService {
     );
     this.ensureAllTestsActive(input.items, tests);
     const testsById = new Map(tests.map((test) => [test.id, test]));
+    const priceSnapshotsByTestId = await this.resolveLabOrderPriceSnapshots(context, tests);
 
     try {
       const labOrder = await this.transactionRunner(async (client) => {
@@ -295,7 +313,7 @@ export class LaboratoryService {
               return {
                 labTest: { connect: { id: item.labTestId } },
                 lineNumber: item.lineNumber,
-                priceSnapshot: labTest.price,
+                priceSnapshot: priceSnapshotsByTestId.get(item.labTestId) ?? labTest.price,
                 testCodeSnapshot: labTest.testCode,
                 testNameSnapshot: labTest.name,
                 categorySnapshot: labTest.categoryCode
@@ -639,6 +657,26 @@ export class LaboratoryService {
     if (inactive) throw new BusinessRuleError("Inactive lab tests cannot be ordered");
   }
 
+  private async resolveLabOrderPriceSnapshots(
+    context: LaboratoryServiceContext,
+    tests: readonly { readonly id: string; readonly testCode: string; readonly price: unknown }[]
+  ): Promise<Map<string, number>> {
+    const snapshots = new Map<string, number>();
+    await Promise.all(
+      tests.map(async (test) => {
+        const mapping = await this.laboratoryBillingMapping.getMapping(context, test.testCode, {});
+        const mappedAmount = Number(mapping.amount);
+        snapshots.set(
+          test.id,
+          mapping.mappingState === "CONFIGURED" && Number.isFinite(mappedAmount)
+            ? mappedAmount
+            : Number(test.price)
+        );
+      })
+    );
+    return snapshots;
+  }
+
   private assertLabOrderStatusTransition(currentStatus: string, nextStatus: string): void {
     const allowed =
       LAB_ORDER_STATUS_TRANSITIONS[currentStatus as keyof typeof LAB_ORDER_STATUS_TRANSITIONS];
@@ -659,6 +697,13 @@ export class LaboratoryService {
       input.expectedVersion,
       "Lab order item version conflict"
     );
+    if (
+      input.status === LAB_ORDER_ITEM_STATUS.SAMPLE_RECEIVED &&
+      existing.status === LAB_ORDER_ITEM_STATUS.SAMPLE_RECEIVED
+    ) {
+      await this.laboratoryChargeAutomation.provisionForSampleReceivedItem(context, existing);
+      return mapLabOrderItem(existing);
+    }
     this.assertLabOrderItemCanTransition(existing, input.status);
     const shouldProvisionLaboratoryCharge =
       input.status === LAB_ORDER_ITEM_STATUS.SAMPLE_RECEIVED &&

@@ -5,6 +5,7 @@ import { BusinessRuleError, ConflictError, NotFoundError } from "../../shared/er
 import { createPaginatedDto } from "../../shared/utils/pagination";
 import type {
   BillingServiceDetailDto,
+  BillingServicePendingApprovalSummaryDto,
   BillingServiceVersionManagementDto,
   CreateBillingServiceDto,
   CreateBillingServiceVersionDto,
@@ -68,6 +69,25 @@ export class BillingCatalogManagementService {
     return {
       ...mapBillingServiceManagement(service),
       versions: service.versions.map(mapBillingServiceVersionManagement)
+    };
+  }
+
+  public async getPendingApprovalSummary(
+    context: BillingCatalogManagementServiceContext,
+    categories: readonly string[]
+  ): Promise<BillingServicePendingApprovalSummaryDto> {
+    this.ensureContext(context);
+    const normalizedCategories = [...new Set(categories.map((category) => category.trim().toUpperCase()).filter(Boolean))];
+    const counts = await this.repositoryFactory().countPendingVersionsByCategory({
+      hospitalId: context.hospitalId,
+      categories: normalizedCategories
+    });
+    const countByCategory = new Map(counts.map((item) => [item.category, item.count]));
+    return {
+      items: normalizedCategories.map((category) => ({
+        category,
+        pendingApprovalCount: countByCategory.get(category) ?? 0
+      }))
     };
   }
 

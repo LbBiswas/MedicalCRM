@@ -18,6 +18,7 @@ import { PublicRoute } from '../routes/PublicRoute';
 import { LABORATORY_ROUTES } from '../features/laboratory/constants';
 import { RADIOLOGY_PERMISSIONS, RADIOLOGY_ROUTES } from '../features/radiology/constants';
 import { BILLING_PERMISSIONS, BILLING_ROUTES } from '../features/billing/constants';
+import { DoctorWorkspaceRoute } from '../features/doctor-workspace';
 
 const Dashboard = lazy(() => import('../components/Dashboard/Dashboard'));
 const PatientList = lazy(() => import('../components/Patients/PatientList'));
@@ -117,6 +118,24 @@ const LedgersPage = lazy(() => import('../features/billing/pages/LedgersPage'));
 const LedgerDetailPage = lazy(() => import('../features/billing/pages/LedgerDetailPage'));
 const FinancialAdjustmentsPlaceholderPage = lazy(
   () => import('../features/billing/pages/FinancialAdjustmentsPlaceholderPage')
+);
+const DoctorDashboardPage = lazy(
+  () => import('../features/doctor-workspace/pages/DoctorDashboardPage')
+);
+const DoctorAppointmentsPage = lazy(
+  () => import('../features/doctor-workspace/pages/DoctorAppointmentsPage')
+);
+const DoctorAppointmentDetailPage = lazy(
+  () => import('../features/doctor-workspace/pages/DoctorAppointmentDetailPage')
+);
+const ConsultationEntryPage = lazy(
+  () => import('../features/doctor-workspace/pages/ConsultationEntryPage')
+);
+const DoctorPatientsPage = lazy(
+  () => import('../features/doctor-workspace/pages/DoctorPatientsPage')
+);
+const DoctorPatientDetailPage = lazy(
+  () => import('../features/doctor-workspace/pages/DoctorPatientDetailPage')
 );
 
 const toRoutePath = (path: string) => path.replace(/^\//, '');
@@ -244,6 +263,56 @@ export function AppRouter() {
                 </Suspense>
               }
             />
+            <Route path="doctor" element={<DoctorWorkspaceRoute />}>
+              <Route
+                index
+                element={
+                  <Suspense fallback={<RouteLoader />}>
+                    <DoctorDashboardPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="appointments"
+                element={
+                  <Suspense fallback={<RouteLoader />}>
+                    <DoctorAppointmentsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="appointments/:appointmentNumber"
+                element={
+                  <Suspense fallback={<RouteLoader />}>
+                    <DoctorAppointmentDetailPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="appointments/:appointmentNumber/consultation"
+                element={
+                  <Suspense fallback={<RouteLoader />}>
+                    <ConsultationEntryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="patients"
+                element={
+                  <Suspense fallback={<RouteLoader />}>
+                    <DoctorPatientsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="patients/:patientNumber"
+                element={
+                  <Suspense fallback={<RouteLoader />}>
+                    <DoctorPatientDetailPage />
+                  </Suspense>
+                }
+              />
+            </Route>
             <Route
               path="appointments"
               element={
@@ -365,7 +434,7 @@ export function AppRouter() {
               }
             />
             <Route
-              path={toRoutePath(LABORATORY_ROUTES.LAB_TEST_EDIT(':id'))}
+              path={toRoutePath(LABORATORY_ROUTES.LAB_TEST_EDIT(':testCode'))}
               element={
                 <Suspense fallback={<RouteLoader />}>
                   <LabTestEditPage />
@@ -673,6 +742,62 @@ export function AppRouter() {
                     element={
                       <Suspense fallback={<RouteLoader />}>
                         <BillingServicesPage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="services/radiology"
+                    element={
+                      <Suspense fallback={<RouteLoader />}>
+                        <BillingServicesPage categoryKey="radiology" />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="services/laboratory"
+                    element={
+                      <Suspense fallback={<RouteLoader />}>
+                        <BillingServicesPage categoryKey="laboratory" />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="services/consultation"
+                    element={
+                      <Suspense fallback={<RouteLoader />}>
+                        <BillingServicesPage categoryKey="consultation" />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="services/pharmacy"
+                    element={
+                      <Suspense fallback={<RouteLoader />}>
+                        <BillingServicesPage categoryKey="pharmacy" />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="services/room"
+                    element={
+                      <Suspense fallback={<RouteLoader />}>
+                        <BillingServicesPage categoryKey="room" />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="services/procedure"
+                    element={
+                      <Suspense fallback={<RouteLoader />}>
+                        <BillingServicesPage categoryKey="procedure" />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="services/nursing"
+                    element={
+                      <Suspense fallback={<RouteLoader />}>
+                        <BillingServicesPage categoryKey="nursing" />
                       </Suspense>
                     }
                   />

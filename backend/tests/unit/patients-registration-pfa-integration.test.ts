@@ -176,11 +176,16 @@ describe("patient registration PFA integration", () => {
   });
 
   it("registers a patient and provisions a new PFA inside the same transaction", async () => {
-    const { service, transactionRepository, pfaService, pfaAuditService } = serviceFixture();
+    const { service, rootRepository, transactionRepository, pfaService, pfaAuditService } =
+      serviceFixture();
 
     const result = await service.register(requestContext(), registerInput());
 
     expect(result.patientDTO.id).toBe(patientUuid);
+    expect(rootRepository.findLastPatientId).toHaveBeenCalledWith(
+      hospitalId,
+      expect.stringMatching(/^PAT\d{4}$/)
+    );
     expect(transactionRepository.createWithDocuments).toHaveBeenCalledTimes(1);
     expect(pfaService.provisionForPatientInTransaction).toHaveBeenCalledWith(
       { actorUserId: userId, hospitalId, requestId: "req-1", correlationId: "corr-1" },

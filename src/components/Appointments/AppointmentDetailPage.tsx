@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Calendar, Clock, Stethoscope, User } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Calendar, CheckCircle2, Clock, Loader2, Stethoscope, User } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { getAppointmentByNumber } from '../../services/api';
+import { toast } from 'react-toastify';
+import { getAppointmentByNumber, updateAppointment } from '../../services/api';
+import type { AppointmentStatus } from '../../types/api';
 
 const formatDate = (value?: string) => {
   if (!value) return 'Not recorded';
@@ -16,11 +18,33 @@ const formatStatus = (value?: string) => (value ? value.replace(/_/g, ' ') : 'No
 
 export default function AppointmentDetailPage() {
   const { appointmentNumber } = useParams<{ appointmentNumber: string }>();
+  const queryClient = useQueryClient();
 
   const appointmentQuery = useQuery({
     queryKey: ['appointments', 'detailByNumber', appointmentNumber],
     queryFn: () => getAppointmentByNumber(appointmentNumber ?? ''),
     enabled: Boolean(appointmentNumber),
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: AppointmentStatus }) =>
+      updateAppointment(id, { status }),
+    onSuccess: async (updatedAppointment) => {
+      toast.success(
+        updatedAppointment.status === 'checked_in'
+          ? 'Patient checked in successfully'
+          : 'Appointment confirmed successfully'
+      );
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['appointments', 'detailByNumber', appointmentNumber],
+        }),
+        queryClient.invalidateQueries({ queryKey: ['appointments'] }),
+      ]);
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Unable to update appointment status');
+    },
   });
 
   if (appointmentQuery.isLoading) {
@@ -51,6 +75,12 @@ export default function AppointmentDetailPage() {
   const appointment = appointmentQuery.data;
   const patientName = appointment.patientDTO?.fullName || 'Patient not recorded';
   const doctorName = appointment.doctorDTO?.fullName || 'Doctor not recorded';
+  const canConfirmAppointment = appointment.status === 'scheduled';
+  const canCheckInPatient = appointment.status === 'confirmed';
+  const isStatusUpdating = statusMutation.isPending;
+  const statusActionLabel = canCheckInPatient ? 'Check In Patient' : 'Confirm Appointment';
+  const nextStatus: AppointmentStatus = canCheckInPatient ? 'checked_in' : 'confirmed';
+  const showStatusAction = canConfirmAppointment || canCheckInPatient;
 
   return (
     <div className="space-y-6 p-6">
@@ -68,9 +98,26 @@ export default function AppointmentDetailPage() {
           </h1>
           <p className="text-sm text-gray-600">Consultation source details</p>
         </div>
-        <span className="inline-flex w-fit rounded-full bg-blue-50 px-3 py-1 text-sm font-medium capitalize text-blue-700">
-          {formatStatus(appointment.status)}
-        </span>
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <span className="inline-flex w-fit rounded-full bg-blue-50 px-3 py-1 text-sm font-medium capitalize text-blue-700">
+            {formatStatus(appointment.status)}
+          </span>
+          {showStatusAction && (
+            <button
+              type="button"
+              disabled={isStatusUpdating}
+              onClick={() => statusMutation.mutate({ id: appointment.id, status: nextStatus })}
+              className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+            >
+              {isStatusUpdating ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4" />
+              )}
+              {statusActionLabel}
+            </button>
+          )}
+        </div>
       </div>
 
       <section className="rounded-md border border-gray-200 bg-white">

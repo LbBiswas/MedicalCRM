@@ -8,9 +8,10 @@ import {
   Home,
   User,
   WalletCards,
+  Stethoscope,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAnyPermission } from '../../hooks/usePermission';
+import { useAnyPermission, useRole } from '../../hooks/usePermission';
 import { BILLING_PERMISSIONS, BILLING_ROUTES } from '../../features/billing';
 
 const menuItems = [
@@ -18,6 +19,13 @@ const menuItems = [
   { id: 'patients', label: 'Patients', icon: Users, path: '/patients' },
   { id: 'doctors', label: 'Doctors', icon: User, path: '/doctors' },
   { id: 'appointments', label: 'Appointments', icon: Calendar, path: '/appointments' },
+  {
+    id: 'doctor-workspace',
+    label: 'Doctor Workspace',
+    icon: Stethoscope,
+    path: '/doctor',
+    doctorOnly: true,
+  },
   { id: 'medical-records', label: 'Medical Records', icon: FileText, path: '/medical-records' },
   { id: 'prescriptions', label: 'Prescriptions', icon: ClipboardList, path: '/prescriptions' },
   {
@@ -42,6 +50,7 @@ export default function Sidebar() {
     BILLING_PERMISSIONS.CHARGE_SHEETS_READ,
     BILLING_PERMISSIONS.INVOICES_SEARCH,
   ]);
+  const canAccessDoctorWorkspace = useRole('DOCTOR');
 
   return (
     <div className="w-64 bg-white shadow-lg h-full">
@@ -60,6 +69,9 @@ export default function Sidebar() {
       <nav className="mt-6">
         {menuItems.map((item) => {
           if ('permissions' in item && !canAccessBilling) {
+            return null;
+          }
+          if ('doctorOnly' in item && !canAccessDoctorWorkspace) {
             return null;
           }
 

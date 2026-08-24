@@ -89,6 +89,13 @@ export class PrismaMedicalRecordsRepository implements MedicalRecordsRepository 
     return this.client.medicalRecord.findFirst({ where: { id, hospitalId } });
   }
 
+  public findPrimaryByEncounter(hospitalId: string, encounterId: string) {
+    return this.client.medicalRecord.findFirst({
+      where: { hospitalId, encounterId, parentRecordId: null },
+      orderBy: { createdAt: "asc" }
+    });
+  }
+
   public findAmendments(hospitalId: string, parentRecordId: string) {
     return this.client.medicalRecord.findMany({
       where: { hospitalId, parentRecordId },

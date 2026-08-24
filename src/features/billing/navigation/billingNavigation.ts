@@ -65,6 +65,22 @@ export const billingNavigationItems = [
     enabled: true,
   },
   {
+    id: BILLING_FEATURE_KEYS.SERVICES_RADIOLOGY,
+    label: 'Radiology Services',
+    path: BILLING_ROUTES.SERVICES_RADIOLOGY,
+    permission: BILLING_PERMISSIONS.SERVICES_READ,
+    icon: ListChecks,
+    enabled: true,
+  },
+  {
+    id: BILLING_FEATURE_KEYS.SERVICES_LABORATORY,
+    label: 'Laboratory Services',
+    path: BILLING_ROUTES.SERVICES_LABORATORY,
+    permission: BILLING_PERMISSIONS.SERVICES_READ,
+    icon: ListChecks,
+    enabled: true,
+  },
+  {
     id: BILLING_FEATURE_KEYS.INVOICES,
     label: 'Invoices',
     path: BILLING_ROUTES.INVOICES,

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../database/prisma";
+import { ROLE_CODES } from "../rbac/rbac.constants";
 
 const includeDoctor = {
   department: true,
@@ -58,6 +59,30 @@ export class DoctorsRepository {
     });
   }
 
+  public findActiveProfilesByUserAndHospital(input: {
+    readonly userId: string;
+    readonly hospitalId: string;
+  }) {
+    return prisma.doctorProfile.findMany({
+      where: {
+        userId: input.userId,
+        hospitalId: input.hospitalId,
+        active: true,
+        deletedAt: null,
+        user: {
+          status: "active",
+          deletedAt: null
+        },
+        hospital: {
+          status: "active",
+          deletedAt: null
+        }
+      },
+      include: includeDoctor,
+      take: 2
+    });
+  }
+
   public async create(input: {
     readonly data: Prisma.DoctorProfileCreateInput;
     readonly degrees: readonly Prisma.DoctorDegreeCreateManyDoctorInput[];
@@ -79,6 +104,106 @@ export class DoctorsRepository {
         include: includeDoctor
       })
     );
+  }
+
+  public async provisionWithAccount(input: {
+    readonly doctorData: Omit<Prisma.DoctorProfileCreateInput, "user">;
+    readonly account:
+      | {
+          readonly mode: "create";
+          readonly username: string;
+          readonly email: string;
+          readonly phone?: string;
+          readonly fullName: string;
+          readonly passwordHash: string;
+          readonly employeeId?: string;
+        }
+      | {
+          readonly mode: "link";
+          readonly userId: string;
+          readonly employeeId?: string;
+        };
+    readonly hospitalId: string;
+    readonly degrees: readonly Prisma.DoctorDegreeCreateManyDoctorInput[];
+    readonly specializationIds: readonly string[];
+    readonly availability: readonly Prisma.DoctorAvailabilityCreateManyDoctorInput[];
+    readonly leaves: readonly Prisma.DoctorLeaveCreateManyDoctorInput[];
+  }) {
+    return prisma.$transaction(async (transaction) => {
+      const doctorRole = await transaction.role.findUnique({
+        where: { code: ROLE_CODES.DOCTOR }
+      });
+      if (!doctorRole) throw new Error("Doctor role is not configured");
+
+      const user =
+        input.account.mode === "create"
+          ? await transaction.user.create({
+              data: {
+                username: input.account.username,
+                email: input.account.email,
+                phone: input.account.phone,
+                fullName: input.account.fullName,
+                passwordHash: input.account.passwordHash
+              }
+            })
+          : await transaction.user.findFirst({
+              where: { id: input.account.userId, deletedAt: null }
+            });
+
+      if (!user) throw new Error("Linked user was not found");
+      if (user.status !== "active") throw new Error("Linked user is not active");
+
+      const activeDoctorProfiles = await transaction.doctorProfile.count({
+        where: {
+          hospitalId: input.hospitalId,
+          userId: user.id,
+          active: true,
+          deletedAt: null
+        }
+      });
+      if (activeDoctorProfiles > 0) throw new Error("User already has an active doctor profile");
+
+      const membership = await transaction.userHospital.upsert({
+        where: { userId_hospitalId: { userId: user.id, hospitalId: input.hospitalId } },
+        create: {
+          userId: user.id,
+          hospitalId: input.hospitalId,
+          employeeId: input.account.employeeId
+        },
+        update: {
+          employeeId: input.account.employeeId,
+          status: "active"
+        }
+      });
+
+      await transaction.userHospitalRole.upsert({
+        where: {
+          userHospitalId_roleId: {
+            userHospitalId: membership.id,
+            roleId: doctorRole.id
+          }
+        },
+        create: {
+          userHospitalId: membership.id,
+          roleId: doctorRole.id
+        },
+        update: {}
+      });
+
+      return transaction.doctorProfile.create({
+        data: {
+          ...input.doctorData,
+          user: { connect: { id: user.id } },
+          degrees: { createMany: { data: [...input.degrees] } },
+          specializations: {
+            create: input.specializationIds.map((id) => ({ specialization: { connect: { id } } }))
+          },
+          availability: { createMany: { data: [...input.availability] } },
+          leaves: { createMany: { data: [...input.leaves] } }
+        },
+        include: includeDoctor
+      });
+    });
   }
 
   public async update(

@@ -147,6 +147,21 @@ export class AppointmentsRepository {
     });
   }
 
+  public async hasUnfinishedClinicalWork(input: {
+    readonly hospitalId: string;
+    readonly appointmentId: string;
+  }): Promise<boolean> {
+    const count = await prisma.medicalRecord.count({
+      where: {
+        hospitalId: input.hospitalId,
+        appointmentId: input.appointmentId,
+        parentRecordId: null,
+        status: { in: ["draft", "in_progress"] }
+      }
+    });
+    return count > 0;
+  }
+
   public findApprovedBillingServiceVersion(hospitalId: string, serviceVersionId: string) {
     const today = new Date();
     return prisma.billingServiceVersion.findFirst({

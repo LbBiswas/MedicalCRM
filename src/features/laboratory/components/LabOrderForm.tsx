@@ -152,8 +152,8 @@ export function LabOrderForm({
 
         <div className="grid gap-4 md:grid-cols-2">
           <Input
-            label="Encounter ID"
-            placeholder="Optional encounter UUID"
+            label="Encounter"
+            placeholder="Optional encounter reference"
             disabled={loading}
             {...register('encounterId')}
           />

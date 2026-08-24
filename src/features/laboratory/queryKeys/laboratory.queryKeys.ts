@@ -9,6 +9,10 @@ export const laboratoryQueryKeys = {
       [...laboratoryQueryKeys.catalog.lists(), filters] as const,
     details: () => [...laboratoryQueryKeys.catalog.all(), 'detail'] as const,
     detail: (id: string) => [...laboratoryQueryKeys.catalog.details(), id] as const,
+    detailByCode: (testCode: string) =>
+      [...laboratoryQueryKeys.catalog.details(), 'code', testCode] as const,
+    billingMapping: (testCode: string) =>
+      [...laboratoryQueryKeys.catalog.all(), 'billingMapping', testCode] as const,
   },
   orders: {
     all: () => [...laboratoryQueryKeys.all, 'orders'] as const,

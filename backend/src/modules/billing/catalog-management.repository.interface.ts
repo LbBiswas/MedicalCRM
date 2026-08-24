@@ -30,6 +30,10 @@ export interface BillingCatalogManagementRepository {
     readonly content: readonly BillingServiceManagementRecord[];
     readonly totalElements: number;
   }>;
+  countPendingVersionsByCategory(input: {
+    readonly hospitalId: string;
+    readonly categories: readonly string[];
+  }): Promise<readonly { readonly category: string; readonly count: number }[]>;
   findServiceByCode(
     hospitalId: string,
     serviceCode: string

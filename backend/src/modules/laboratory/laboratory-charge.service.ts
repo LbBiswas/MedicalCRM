@@ -1,6 +1,7 @@
 import { BillingSourceModule } from "@prisma/client";
 import { logger } from "../../config/logger";
 import { BusinessRuleError } from "../../shared/errors/app-error";
+import { AuditRepository } from "../audit/audit.repository";
 import {
   financialChargeIntakeService,
   type FinancialChargeIntakeService
@@ -47,7 +48,8 @@ export class LaboratoryChargeAutomationService {
 
   public constructor(
     private readonly repository: RepositoryPort = new PrismaLaboratoryRepository(),
-    private readonly chargeIntake: ChargeIntakePort = financialChargeIntakeService
+    private readonly chargeIntake: ChargeIntakePort = financialChargeIntakeService,
+    private readonly auditRepository: Pick<AuditRepository, "create"> = new AuditRepository()
   ) {}
 
   public async provisionForSampleReceivedItem(
@@ -81,38 +83,43 @@ export class LaboratoryChargeAutomationService {
       return { status: "existing", sourceReference, chargeNumber: existing.chargeNumber };
     }
 
-    const serviceVersionId = await this.resolveServiceVersionId(context.hospitalId, item);
-    const event = {
-      patientId: item.labOrder.patientId,
-      sourceModule: BillingSourceModule.LABORATORY,
-      sourceDepartmentId: item.labTest.departmentId ?? undefined,
-      sourceReference,
-      items: [{ serviceVersionId, quantity: 1, sourceReference }]
-    };
-
-    await this.adapter.validate(context, event);
-    const normalized = await this.adapter.normalize(context, event);
-    const chargeSheet = await this.chargeIntake.submitToBillingCore(context, normalized);
-
-    logger.info(
-      {
-        event: "LABORATORY_CHARGE_CREATED",
-        hospitalId: context.hospitalId,
-        labOrderNumber: item.labOrder.orderNumber,
-        labOrderItemId: item.id,
+    try {
+      const serviceVersionId = await this.resolveServiceVersionId(context.hospitalId, item);
+      const event = {
+        patientId: item.labOrder.patientId,
+        sourceModule: BillingSourceModule.LABORATORY,
+        sourceDepartmentId: item.labTest.departmentId ?? undefined,
         sourceReference,
-        chargeSheetNumber: chargeSheet.chargeSheetNumber,
-        requestId: context.requestId,
-        correlationId: context.correlationId
-      },
-      "Laboratory charge created for sample received item"
-    );
+        items: [{ serviceVersionId, quantity: 1, sourceReference }]
+      };
 
-    return {
-      status: "created",
-      sourceReference,
-      chargeSheetNumber: chargeSheet.chargeSheetNumber
-    };
+      await this.adapter.validate(context, event);
+      const normalized = await this.adapter.normalize(context, event);
+      const chargeSheet = await this.chargeIntake.submitToBillingCore(context, normalized);
+
+      logger.info(
+        {
+          event: "LABORATORY_CHARGE_CREATED",
+          hospitalId: context.hospitalId,
+          labOrderNumber: item.labOrder.orderNumber,
+          labOrderItemId: item.id,
+          sourceReference,
+          chargeSheetNumber: chargeSheet.chargeSheetNumber,
+          requestId: context.requestId,
+          correlationId: context.correlationId
+        },
+        "Laboratory charge created for sample received item"
+      );
+
+      return {
+        status: "created",
+        sourceReference,
+        chargeSheetNumber: chargeSheet.chargeSheetNumber
+      };
+    } catch (error) {
+      await this.recordChargeBlocked(context, item, sourceReference, error);
+      throw error;
+    }
   }
 
   private async resolveServiceVersionId(
@@ -141,6 +148,57 @@ export class LaboratoryChargeAutomationService {
       throw new BusinessRuleError("Mapped laboratory service version is not active and approved");
     }
     return mapping.serviceVersionId;
+  }
+
+  private async recordChargeBlocked(
+    context: LaboratoryChargeAutomationContext,
+    item: LabOrderItemWithOrder,
+    sourceReference: string,
+    error: unknown
+  ): Promise<void> {
+    const errorMessage = error instanceof Error ? error.message : "Unknown laboratory charge failure";
+    logger.warn(
+      {
+        event: "LABORATORY_CHARGE_BLOCKED_INVALID_BILLING_CONFIGURATION",
+        hospitalId: context.hospitalId,
+        labOrderNumber: item.labOrder.orderNumber,
+        labOrderItemId: item.id,
+        labTestCode: item.testCodeSnapshot,
+        sourceReference,
+        errorMessage,
+        requestId: context.requestId,
+        correlationId: context.correlationId
+      },
+      "Laboratory charge blocked by invalid billing configuration"
+    );
+    try {
+      await this.auditRepository.create({
+        actorUserId: context.actorUserId,
+        hospitalId: context.hospitalId,
+        action: errorMessage.toLowerCase().includes("mapping")
+          ? "laboratory.billing_mapping.resolution_failed"
+          : "laboratory.charge.blocked.invalid_billing_configuration",
+        resourceType: "lab_order_item",
+        resourceId: item.id,
+        metadata: {
+          labOrderNumber: item.labOrder.orderNumber,
+          labTestCode: item.testCodeSnapshot,
+          sourceReference,
+          errorMessage
+        }
+      });
+    } catch (auditError) {
+      logger.warn(
+        {
+          event: "LABORATORY_CHARGE_BLOCKED_AUDIT_FAILED",
+          hospitalId: context.hospitalId,
+          labOrderItemId: item.id,
+          sourceReference,
+          errorMessage: auditError instanceof Error ? auditError.message : "Unknown audit failure"
+        },
+        "Unable to audit blocked laboratory charge"
+      );
+    }
   }
 
   private validateContext(context: LaboratoryChargeAutomationContext): void {

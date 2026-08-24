@@ -44,6 +44,18 @@ export const billingModuleConfig = {
       enabled: true,
     },
     {
+      key: BILLING_FEATURE_KEYS.SERVICES_RADIOLOGY,
+      label: 'Radiology Services',
+      requiredPermission: BILLING_PERMISSIONS.SERVICES_READ,
+      enabled: true,
+    },
+    {
+      key: BILLING_FEATURE_KEYS.SERVICES_LABORATORY,
+      label: 'Laboratory Services',
+      requiredPermission: BILLING_PERMISSIONS.SERVICES_READ,
+      enabled: true,
+    },
+    {
       key: BILLING_FEATURE_KEYS.INVOICES,
       label: 'Invoices',
       requiredPermission: BILLING_PERMISSIONS.INVOICES_SEARCH,

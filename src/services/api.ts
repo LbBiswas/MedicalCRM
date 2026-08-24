@@ -75,6 +75,23 @@ export const getDoctor = (id: string) =>
   axiosInstance.get<ApiEnvelope<DoctorDto>>(`/doctor/${id}`).then(unwrap);
 export const createDoctor = (doctor: ApiPayload) =>
   axiosInstance.post<ApiEnvelope<DoctorDto>>('/doctor/register', doctor).then(unwrap);
+export interface DoctorAccountCreatePayload {
+  mode: 'create';
+  username: string;
+  email: string;
+  phone?: string;
+  fullName: string;
+  password: string;
+  employeeId?: string;
+}
+
+export interface DoctorProvisionWithAccountPayload {
+  doctor: ApiPayload;
+  account: DoctorAccountCreatePayload;
+}
+
+export const createDoctorWithAccount = (payload: DoctorProvisionWithAccountPayload) =>
+  axiosInstance.post<ApiEnvelope<DoctorDto>>('/doctor/register-with-account', payload).then(unwrap);
 export const updateDoctor = (id: string, doctor: ApiPayload) =>
   axiosInstance.put<ApiEnvelope<DoctorDto>>(`/doctor/update/${id}`, doctor).then(unwrap);
 export const deleteDoctor = (id: string) =>

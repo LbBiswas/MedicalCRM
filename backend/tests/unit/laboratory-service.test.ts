@@ -323,6 +323,12 @@ function serviceFixture(
   const laboratoryChargeAutomation = {
     provisionForSampleReceivedItem: jest.fn().mockResolvedValue({ status: "created" })
   };
+  const laboratoryBillingMapping = {
+    getMapping: jest.fn().mockResolvedValue({
+      mappingState: "CONFIGURED",
+      amount: 543.21
+    })
+  };
   const identifierResolver = {
     resolvePatientId: jest.fn().mockResolvedValue({ id: patientId })
   };
@@ -332,6 +338,7 @@ function serviceFixture(
     references,
     transactionRunner,
     laboratoryChargeAutomation,
+    laboratoryBillingMapping,
     identifierResolver
   );
   return {
@@ -343,6 +350,7 @@ function serviceFixture(
     transactionSpy,
     transactionClient,
     laboratoryChargeAutomation,
+    laboratoryBillingMapping,
     identifierResolver
   };
 }
@@ -409,6 +417,13 @@ describe("laboratory lab test catalog service", () => {
       status: LAB_ORDER_STATUS.ORDERED,
       priority: LAB_PRIORITY.URGENT
     });
+    expect(createCall.items?.create).toEqual([
+      expect.objectContaining({
+        priceSnapshot: 543.21,
+        testCodeSnapshot: "CBC",
+        testNameSnapshot: "Complete Blood Count"
+      })
+    ]);
   });
 
   it("resolves a lab order by business number inside the current hospital scope", async () => {
@@ -1426,6 +1441,7 @@ describe("laboratory lab test catalog service", () => {
       async <TResult>(operation: (client: TransactionClient) => Promise<TResult>) =>
         operation({} as TransactionClient),
       { provisionForSampleReceivedItem: jest.fn() },
+      { getMapping: jest.fn() },
       { resolvePatientId: jest.fn().mockRejectedValue(new NotFoundError("Patient not found")) }
     );
 

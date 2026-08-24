@@ -3,6 +3,7 @@ import { BILLING_CATALOG_API_ENDPOINTS } from '../constants';
 import type {
   BillingApiResponse,
   BillingServiceDetailDto,
+  BillingServicePendingApprovalSummaryDto,
   BillingServiceVersionManagementDto,
   CreateBillingServiceDto,
   CreateBillingServiceVersionDto,
@@ -17,6 +18,16 @@ export async function searchBillingServices(
   const response = await axiosInstance.post<BillingApiResponse<PaginatedBillingServicesDto>>(
     BILLING_CATALOG_API_ENDPOINTS.SEARCH,
     params
+  );
+  return response.data.data;
+}
+
+export async function getBillingServicePendingApprovalSummary(
+  categories: readonly string[]
+): Promise<BillingServicePendingApprovalSummaryDto> {
+  const response = await axiosInstance.get<BillingApiResponse<BillingServicePendingApprovalSummaryDto>>(
+    BILLING_CATALOG_API_ENDPOINTS.PENDING_APPROVAL_SUMMARY,
+    { params: { categories: categories.join(',') } }
   );
   return response.data.data;
 }

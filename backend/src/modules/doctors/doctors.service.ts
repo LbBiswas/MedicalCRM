@@ -1,9 +1,21 @@
 import type { Request } from "express";
-import { NotFoundError } from "../../shared/errors/app-error";
+import {
+  AuthorizationError,
+  BusinessRuleError,
+  ConflictError,
+  NotFoundError
+} from "../../shared/errors/app-error";
 import { auditService } from "../audit/audit.service";
+import { passwordService } from "../auth/password.service";
+import { PERMISSIONS } from "../rbac/rbac.constants";
 import { mapDoctor } from "./doctors.mapper";
 import { DoctorsRepository } from "./doctors.repository";
-import type { DoctorSearchInput, DoctorUpdateInput, DoctorWriteInput } from "./doctors.validators";
+import type {
+  DoctorProvisionWithAccountInput,
+  DoctorSearchInput,
+  DoctorUpdateInput,
+  DoctorWriteInput
+} from "./doctors.validators";
 
 export class DoctorsService {
   public constructor(private readonly doctorsRepository = new DoctorsRepository()) {}
@@ -68,6 +80,66 @@ export class DoctorsService {
     return mapDoctor(doctor);
   }
 
+  public async provisionWithAccount(request: Request, input: DoctorProvisionWithAccountInput) {
+    this.ensureProvisioningPermissions(request);
+    if (request.context.hospital?.id !== input.doctor.hospitalId) {
+      throw new AuthorizationError("Hospital context mismatch");
+    }
+
+    try {
+      const doctor = await this.doctorsRepository.provisionWithAccount({
+        hospitalId: input.doctor.hospitalId,
+        doctorData: {
+          hospital: { connect: { id: input.doctor.hospitalId } },
+          department: { connect: { id: input.doctor.departmentId } },
+          doctorCode: input.doctor.doctorCode,
+          firstName: input.doctor.firstName,
+          lastName: input.doctor.lastName,
+          email: input.doctor.email,
+          phone: input.doctor.phone,
+          experienceYears: input.doctor.experienceYears,
+          consultationCharge: input.doctor.consultationCharge,
+          active: input.doctor.active
+        },
+        account:
+          input.account.mode === "create"
+            ? {
+                mode: "create",
+                username: input.account.username,
+                email: input.account.email,
+                phone: input.account.phone,
+                fullName: input.account.fullName,
+                passwordHash: await passwordService.hash(input.account.password),
+                employeeId: input.account.employeeId
+              }
+            : {
+                mode: "link",
+                userId: input.account.userId,
+                employeeId: input.account.employeeId
+              },
+        degrees: input.doctor.degrees,
+        specializationIds: input.doctor.specializationIds,
+        availability: input.doctor.availability,
+        leaves: input.doctor.leaves.map((leave) => ({
+          leaveStart: new Date(leave.leaveStart),
+          leaveEnd: new Date(leave.leaveEnd),
+          reason: leave.reason,
+          status: leave.status
+        }))
+      });
+      await auditService.record(request, "doctors.account.provision", "doctor_profile", doctor.id);
+      return mapDoctor(doctor);
+    } catch (error) {
+      if (this.isKnownProvisioningConflict(error)) {
+        throw new ConflictError(error.message);
+      }
+      if (error instanceof Error && error.message === "Doctor role is not configured") {
+        throw new BusinessRuleError("Doctor role is not configured");
+      }
+      throw error;
+    }
+  }
+
   public async update(request: Request, id: string, input: DoctorUpdateInput) {
     const doctor = await this.doctorsRepository.update(id, {
       data: {
@@ -103,6 +175,27 @@ export class DoctorsService {
 
   public stats(hospitalId: string) {
     return this.doctorsRepository.stats(hospitalId);
+  }
+
+  private ensureProvisioningPermissions(request: Request): void {
+    const permissions = request.context.user?.permissions ?? [];
+    const required = [
+      PERMISSIONS.DOCTORS_CREATE,
+      PERMISSIONS.USERS_CREATE,
+      PERMISSIONS.USERS_MANAGE_ROLES
+    ];
+    if (!required.every((permission) => permissions.includes(permission))) {
+      throw new AuthorizationError("Doctor account provisioning requires doctor, user, and role permissions");
+    }
+  }
+
+  private isKnownProvisioningConflict(error: unknown): error is Error {
+    if (!(error instanceof Error)) return false;
+    return [
+      "Linked user was not found",
+      "Linked user is not active",
+      "User already has an active doctor profile"
+    ].includes(error.message);
   }
 }
 

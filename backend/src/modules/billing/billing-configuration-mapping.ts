@@ -166,9 +166,9 @@ function isActiveMapping(
     return false;
   if (mapping.visitType && !context.visitType) return false;
 
-  const asOf = context.asOf ?? new Date();
-  const effectiveFrom = parseDate(mapping.effectiveFrom);
-  const effectiveTo = parseDate(mapping.effectiveTo);
+  const asOf = toBusinessDateKey(context.asOf ?? new Date()) ?? "";
+  const effectiveFrom = toBusinessDateKey(mapping.effectiveFrom);
+  const effectiveTo = toBusinessDateKey(mapping.effectiveTo);
   if (effectiveFrom && effectiveFrom > asOf) return false;
   if (effectiveTo && effectiveTo < asOf) return false;
   return true;
@@ -183,10 +183,17 @@ function preferExactConfigurationKey(
   return exact.length > 0 ? exact : mappings.filter((mapping) => !mapping.configurationKey);
 }
 
-function parseDate(value: string | Date | null | undefined): Date | undefined {
+function toBusinessDateKey(value: string | Date | null | undefined): string | undefined {
   if (!value) return undefined;
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) {
+    return value.slice(0, 10);
+  }
   const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+  if (Number.isNaN(date.getTime())) return undefined;
+  const year = date.getFullYear().toString().padStart(4, "0");
+  const month = (date.getMonth() + 1).toString().padStart(2, "0");
+  const day = date.getDate().toString().padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function resolveSingleWinner(

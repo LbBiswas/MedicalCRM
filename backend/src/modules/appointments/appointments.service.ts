@@ -186,6 +186,9 @@ export class AppointmentsService {
     if (nextStatus) {
       assertAppointmentStatusTransition(existing.status as AppointmentStatus, nextStatus);
     }
+    if (nextStatus === "completed") {
+      await this.ensureClinicalWorkComplete(hospitalId, id);
+    }
 
     const merged = {
       patientId: input.patientId ?? existing.patientId,
@@ -315,6 +318,17 @@ export class AppointmentsService {
     const conflict = await this.appointmentsRepository.findSlotConflict(input);
     if (conflict)
       throw new ConflictError(`Appointment slot already booked by ${conflict.appointmentNumber}`);
+  }
+
+  private async ensureClinicalWorkComplete(hospitalId: string, appointmentId: string): Promise<void> {
+    const hasUnfinishedClinicalWork =
+      await this.appointmentsRepository.hasUnfinishedClinicalWork({
+        hospitalId,
+        appointmentId
+      });
+    if (hasUnfinishedClinicalWork) {
+      throw new BusinessRuleError("Appointment completion blocked by unfinished clinical work");
+    }
   }
 }
 

@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Eye, Plus, Search, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Badge,
   Button,
@@ -39,10 +39,62 @@ const sortOptions = [
   { label: 'Last Updated', value: 'updatedAt' },
 ];
 
+const categoryPages: Record<
+  string,
+  { readonly category: string; readonly title: string; readonly description: string }
+> = {
+  radiology: {
+    category: 'RADIOLOGY',
+    title: 'Radiology Billing Services',
+    description: 'Manage Radiology service catalog records and governed price versions.',
+  },
+  laboratory: {
+    category: 'LABORATORY',
+    title: 'Laboratory Billing Services',
+    description: 'Manage Laboratory service catalog records and governed price versions.',
+  },
+  consultation: {
+    category: 'CONSULTATION',
+    title: 'Consultation Billing Services',
+    description: 'Manage Consultation service catalog records and governed price versions.',
+  },
+  pharmacy: {
+    category: 'PHARMACY',
+    title: 'Pharmacy Billing Services',
+    description: 'Manage Pharmacy service catalog records and governed price versions.',
+  },
+  room: {
+    category: 'ROOM',
+    title: 'Room Billing Services',
+    description: 'Manage Room and bed service catalog records and governed price versions.',
+  },
+  procedure: {
+    category: 'PROCEDURE',
+    title: 'Procedure Billing Services',
+    description: 'Manage Procedure service catalog records and governed price versions.',
+  },
+  nursing: {
+    category: 'NURSING',
+    title: 'Nursing Billing Services',
+    description: 'Manage Nursing service catalog records and governed price versions.',
+  },
+};
+
+const categoryPagesByCategory = Object.values(categoryPages).reduce<
+  Record<string, { readonly category: string; readonly title: string; readonly description: string }>
+>((accumulator, page) => {
+  accumulator[page.category] = page;
+  return accumulator;
+}, {});
+
 function CreateBillingServiceDialog({
+  defaultCategory,
+  lockedCategory,
   onClose,
   open,
 }: {
+  readonly defaultCategory?: string;
+  readonly lockedCategory?: boolean;
   readonly onClose: () => void;
   readonly open: boolean;
 }) {
@@ -50,7 +102,7 @@ function CreateBillingServiceDialog({
   const createMutation = useCreateBillingService();
   const [serviceCode, setServiceCode] = useState('');
   const [serviceName, setServiceName] = useState('');
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(defaultCategory ?? '');
   const [formError, setFormError] = useState<string | undefined>();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -96,7 +148,8 @@ function CreateBillingServiceDialog({
           label="Category"
           value={category}
           onChange={(event) => setCategory(event.target.value)}
-          placeholder="RADIOLOGY"
+          placeholder={defaultCategory ?? 'RADIOLOGY'}
+          disabled={lockedCategory}
           required
         />
         <div className="flex justify-end gap-2">
@@ -112,15 +165,24 @@ function CreateBillingServiceDialog({
   );
 }
 
-export default function BillingServicesPage() {
+export default function BillingServicesPage({ categoryKey }: { readonly categoryKey?: string } = {}) {
   const navigate = useNavigate();
+  const { categorySlug } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryPageKey = categoryKey ?? categorySlug;
+  const queryCategory = searchParams.get('category')?.trim().toUpperCase() ?? '';
+  const categoryPage = categoryPageKey
+    ? categoryPages[categoryPageKey]
+    : categoryPagesByCategory[queryCategory];
+  const lockedCategory = categoryPage?.category;
+  const initialCategory = lockedCategory ?? queryCategory;
   const canCreate = usePermission(BILLING_PERMISSIONS.SERVICES_CREATE);
   const canRead = usePermission(BILLING_PERMISSIONS.SERVICES_READ);
   const [createOpen, setCreateOpen] = useState(false);
   const [draftSearch, setDraftSearch] = useState('');
-  const [draftCategory, setDraftCategory] = useState('');
+  const [draftCategory, setDraftCategory] = useState(initialCategory);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(initialCategory);
   const [status, setStatus] = useState<BillingCatalogStatus | undefined>();
   const [sortBy, setSortBy] = useState(BILLING_CATALOG_DEFAULT_SEARCH.sortBy);
   const [sortDirection, setSortDirection] = useState(BILLING_CATALOG_DEFAULT_SEARCH.sortDirection);
@@ -128,22 +190,27 @@ export default function BillingServicesPage() {
   const [size] = useState(BILLING_CATALOG_DEFAULT_SEARCH.size);
 
   const query = useBillingServices({ category, page, search, size, sortBy, sortDirection, status });
-  const rows = query.data?.content ?? [];
+  const rows = (query.data?.content ?? []).filter((row) =>
+    lockedCategory ? row.category === lockedCategory : true
+  );
   const currentPage = (query.data?.page ?? page) + 1;
   const totalPages = query.data?.totalPages ?? 0;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const nextCategory = draftCategory.trim().toUpperCase();
     setPage(0);
     setSearch(draftSearch);
-    setCategory(draftCategory.trim().toUpperCase());
+    setCategory(lockedCategory ?? nextCategory);
+    if (!lockedCategory) setSearchParams(nextCategory ? { category: nextCategory } : {});
   };
 
   const reset = () => {
     setDraftSearch('');
-    setDraftCategory('');
+    setDraftCategory(lockedCategory ?? '');
     setSearch('');
-    setCategory('');
+    setCategory(lockedCategory ?? '');
+    if (!lockedCategory) setSearchParams({});
     setStatus(undefined);
     setSortBy(BILLING_CATALOG_DEFAULT_SEARCH.sortBy);
     setSortDirection(BILLING_CATALOG_DEFAULT_SEARCH.sortDirection);
@@ -156,11 +223,11 @@ export default function BillingServicesPage() {
         <div>
           <p className="text-sm font-medium text-blue-700">Billing / Catalog</p>
           <h2 id="billing-services-title" className="mt-1 text-2xl font-bold text-gray-900">
-            Billing Services
+            {categoryPage?.title ?? 'Billing Services'}
           </h2>
           <p className="mt-2 max-w-3xl text-sm text-gray-600">
-            Manage Billing-owned service catalog records and create draft pricing versions for
-            governed approval.
+            {categoryPage?.description ??
+              'Manage Billing-owned service catalog records and create draft pricing versions for governed approval.'}
           </p>
         </div>
         {canCreate && (
@@ -188,7 +255,8 @@ export default function BillingServicesPage() {
           label="Category"
           value={draftCategory}
           onChange={(event) => setDraftCategory(event.target.value)}
-          placeholder="RADIOLOGY"
+          placeholder={lockedCategory ?? 'RADIOLOGY'}
+          disabled={Boolean(lockedCategory)}
         />
         <Select
           label="Status"
@@ -296,7 +364,12 @@ export default function BillingServicesPage() {
         disabled={query.isFetching}
         onPageChange={(nextPage) => setPage(Math.max(0, nextPage - 1))}
       />
-      <CreateBillingServiceDialog open={createOpen} onClose={() => setCreateOpen(false)} />
+      <CreateBillingServiceDialog
+        defaultCategory={lockedCategory}
+        lockedCategory={Boolean(lockedCategory)}
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+      />
     </section>
   );
 }

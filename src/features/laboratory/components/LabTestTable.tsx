@@ -5,6 +5,7 @@ import type { LabTestResponseDto } from '../types';
 import { LabTestActions } from './LabTestActions';
 import { LabTestCategoryChip } from './LabTestCategoryChip';
 import { LabDepartmentDisplay } from './LabDepartmentDisplay';
+import { LabTestBillingPriceDisplay } from './LabTestBillingPriceDisplay';
 import { LabTestStatusBadge } from './LabTestStatusBadge';
 
 interface LabTestTableProps {
@@ -46,7 +47,11 @@ export function LabTestTable({
         header: 'Department',
         cell: (labTest) => <LabDepartmentDisplay departmentId={labTest.departmentId} />,
       },
-      { id: 'price', header: 'Price', cell: (labTest) => labTest.price },
+      {
+        id: 'billingPrice',
+        header: 'Billing Price',
+        cell: (labTest) => <LabTestBillingPriceDisplay testCode={labTest.testCode} />,
+      },
       {
         id: 'status',
         header: 'Status',

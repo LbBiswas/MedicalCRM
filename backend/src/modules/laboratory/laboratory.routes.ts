@@ -25,6 +25,13 @@ import {
   updateLabTestSchema,
   verifyLabResultSchema
 } from "./laboratory.validators";
+import {
+  deactivateLaboratoryBillingMappingSchema,
+  laboratoryBillingMappingParamsSchema,
+  laboratoryBillingMappingResolutionQuerySchema,
+  previewLaboratoryBillingMappingSchema,
+  upsertLaboratoryBillingMappingSchema
+} from "./laboratory-billing-mapping.validators";
 
 const expectedVersionSchema = updateLabOrderStatusSchema.pick({ expectedVersion: true }).strict();
 
@@ -38,6 +45,68 @@ laboratoryRouter.post(
   auditMiddleware("laboratory.lab_tests.search.request", "lab_test"),
   (request, response, next) => {
     laboratoryController.searchLabTests(request, response).catch(next);
+  }
+);
+
+laboratoryRouter.get(
+  "/lab-tests/code/:testCode/billing-mapping",
+  requirePermission(PERMISSIONS.LAB_TESTS_BILLING_MAPPING_READ),
+  validateRequest({
+    params: laboratoryBillingMappingParamsSchema,
+    query: laboratoryBillingMappingResolutionQuerySchema
+  }),
+  auditMiddleware("laboratory.billing_mapping.detail.request", "laboratory_billing_mapping"),
+  (request, response, next) => {
+    laboratoryController.getLabTestBillingMapping(request, response).catch(next);
+  }
+);
+
+laboratoryRouter.post(
+  "/lab-tests/code/:testCode/billing-mapping/preview",
+  requirePermission(PERMISSIONS.LAB_TESTS_BILLING_MAPPING_READ),
+  validateRequest({
+    params: laboratoryBillingMappingParamsSchema,
+    body: previewLaboratoryBillingMappingSchema
+  }),
+  auditMiddleware("laboratory.billing_mapping.preview.request", "laboratory_billing_mapping"),
+  (request, response, next) => {
+    laboratoryController.previewLabTestBillingMapping(request, response).catch(next);
+  }
+);
+
+laboratoryRouter.put(
+  "/lab-tests/code/:testCode/billing-mapping",
+  requirePermission(PERMISSIONS.LAB_TESTS_BILLING_MAPPING_UPDATE),
+  validateRequest({
+    params: laboratoryBillingMappingParamsSchema,
+    body: upsertLaboratoryBillingMappingSchema
+  }),
+  auditMiddleware("laboratory.billing_mapping.upsert.request", "laboratory_billing_mapping"),
+  (request, response, next) => {
+    laboratoryController.upsertLabTestBillingMapping(request, response).catch(next);
+  }
+);
+
+laboratoryRouter.patch(
+  "/lab-tests/code/:testCode/billing-mapping/deactivate",
+  requirePermission(PERMISSIONS.LAB_TESTS_BILLING_MAPPING_DEACTIVATE),
+  validateRequest({
+    params: laboratoryBillingMappingParamsSchema,
+    body: deactivateLaboratoryBillingMappingSchema
+  }),
+  auditMiddleware("laboratory.billing_mapping.deactivate.request", "laboratory_billing_mapping"),
+  (request, response, next) => {
+    laboratoryController.deactivateLabTestBillingMapping(request, response).catch(next);
+  }
+);
+
+laboratoryRouter.get(
+  "/lab-tests/code/:testCode",
+  requirePermission(PERMISSIONS.LAB_TESTS_READ),
+  validateRequest({ params: laboratoryBillingMappingParamsSchema }),
+  auditMiddleware("laboratory.lab_tests.detail_by_code.request", "lab_test"),
+  (request, response, next) => {
+    laboratoryController.getLabTestByCode(request, response).catch(next);
   }
 );
 

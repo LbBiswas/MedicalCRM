@@ -4,7 +4,8 @@ import { Button, Card, EmptyState, ErrorState, Input, Skeleton } from '../../../
 import { LABORATORY_LIMITS } from '../constants';
 import { useLabTests } from '../hooks';
 import type { LabTestResponseDto } from '../types';
-import { formatCurrency, getErrorMessage } from '../utils';
+import { getErrorMessage } from '../utils';
+import { LabTestBillingPriceDisplay } from './LabTestBillingPriceDisplay';
 import { LabTestCategoryChip } from './LabTestCategoryChip';
 
 interface LabTestSelectionListProps {
@@ -99,7 +100,7 @@ export function LabTestSelectionList({
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
                     <span>{labTest.testCode}</span>
                     <LabTestCategoryChip category={labTest.categoryCode} />
-                    <span>{formatCurrency(labTest.price)}</span>
+                    <LabTestBillingPriceDisplay testCode={labTest.testCode} />
                   </div>
                 </div>
                 <Button
@@ -140,9 +141,11 @@ export function LabTestSelectionList({
                   <p className="font-medium text-gray-900">
                     {index + 1}. {labTest.name}
                   </p>
-                  <p className="text-sm text-gray-500">
-                    {labTest.testCode} · {formatCurrency(labTest.price)}
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+                    <span>{labTest.testCode}</span>
+                    <span aria-hidden="true">-</span>
+                    <LabTestBillingPriceDisplay testCode={labTest.testCode} />
+                  </div>
                 </div>
                 <Button
                   type="button"

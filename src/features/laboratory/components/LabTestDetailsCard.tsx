@@ -3,6 +3,7 @@ import { formatLabDateTime } from '../utils';
 import type { LabTestResponseDto } from '../types';
 import { LabTestCategoryChip } from './LabTestCategoryChip';
 import { LabDepartmentDisplay } from './LabDepartmentDisplay';
+import { LabTestBillingPriceDisplay } from './LabTestBillingPriceDisplay';
 import { LabTestStatusBadge } from './LabTestStatusBadge';
 
 export function LabTestDetailsCard({ labTest }: { readonly labTest: LabTestResponseDto }) {
@@ -22,8 +23,8 @@ export function LabTestDetailsCard({ labTest }: { readonly labTest: LabTestRespo
       </CardHeader>
       <CardBody className="grid gap-4 text-sm text-gray-700 sm:grid-cols-2">
         <div>
-          <span className="block font-medium text-gray-900">Price</span>
-          <span>{labTest.price}</span>
+          <span className="block font-medium text-gray-900">Billing Price</span>
+          <LabTestBillingPriceDisplay testCode={labTest.testCode} />
         </div>
         <div>
           <span className="block font-medium text-gray-900">Duration</span>

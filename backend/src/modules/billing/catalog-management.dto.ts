@@ -62,3 +62,12 @@ export interface PaginatedBillingServicesDto {
   readonly totalElements: number;
   readonly totalPages: number;
 }
+
+export interface BillingServicePendingApprovalSummaryItemDto {
+  readonly category: string;
+  readonly pendingApprovalCount: number;
+}
+
+export interface BillingServicePendingApprovalSummaryDto {
+  readonly items: readonly BillingServicePendingApprovalSummaryItemDto[];
+}

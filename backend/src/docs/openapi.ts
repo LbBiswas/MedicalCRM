@@ -125,6 +125,423 @@ export const openApiDocument = {
         }
       }
     },
+    "/doctor-workspace/me": {
+      get: {
+        summary: "Resolve authenticated Doctor identity for the active hospital",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Active hospital id or code used by existing tenant middleware"
+          }
+        ],
+        responses: {
+          "200": { description: "Doctor identity resolved" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "409": { description: "Ambiguous active doctor profile detected" }
+        }
+      }
+    },
+    "/doctor-workspace/appointments/search": {
+      post: {
+        summary: "Search appointments for the authenticated Doctor in the active hospital",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Active hospital id or code used by existing tenant middleware"
+          }
+        ],
+        responses: {
+          "200": { description: "Doctor-scoped appointments loaded" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "409": { description: "Ambiguous active doctor profile detected" }
+        }
+      }
+    },
+    "/doctor-workspace/appointments/{appointmentNumber}": {
+      get: {
+        summary: "Get one authenticated Doctor-owned appointment by business identifier",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "appointmentNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "VIS202600001" }
+          }
+        ],
+        responses: {
+          "200": { description: "Doctor appointment loaded" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "404": { description: "Appointment not found for authenticated Doctor" },
+          "409": { description: "Ambiguous active doctor profile detected" }
+        }
+      }
+    },
+    "/doctor-workspace/patients/search": {
+      post: {
+        summary: "Search patients authorized for the authenticated Doctor",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Active hospital id or code used by existing tenant middleware"
+          }
+        ],
+        responses: {
+          "200": { description: "Relationship-authorized patients loaded" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "409": { description: "Ambiguous active doctor profile detected" }
+        }
+      }
+    },
+    "/doctor-workspace/patients/{patientNumber}": {
+      get: {
+        summary: "Get one relationship-authorized patient by business identifier",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "patientNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "PAT202600001" }
+          }
+        ],
+        responses: {
+          "200": { description: "Doctor-authorized patient loaded" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "No approved Doctor-to-Patient relationship" },
+          "404": { description: "Patient not found in active hospital" },
+          "409": { description: "Ambiguous active doctor profile detected" }
+        }
+      }
+    },
+    "/doctor-workspace/appointments/{appointmentNumber}/consultation/start": {
+      post: {
+        summary: "Start or resume the clinical consultation for a checked-in appointment",
+        description:
+          "Doctor Portal clinical foundation endpoint. The authenticated Doctor is derived from IAM context; client-supplied doctor scope is not accepted. Requires a Doctor-owned checked-in appointment and creates or reuses the Encounter plus primary draft MedicalRecord.",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "appointmentNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "APT202600001" }
+          }
+        ],
+        requestBody: {
+          required: false,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  chiefComplaint: { type: "string", maxLength: 2000 },
+                  recordDate: { type: "string", format: "date" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Consultation started or resumed" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "404": { description: "Appointment not found for authenticated Doctor" },
+          "409": { description: "Ownership or doctor profile conflict" },
+          "422": { description: "Appointment is not checked in" }
+        }
+      }
+    },
+    "/doctor-workspace/consultations/{medicalRecordId}": {
+      get: {
+        summary: "Get an authenticated Doctor-owned consultation record",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "medicalRecordId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          }
+        ],
+        responses: {
+          "200": { description: "Consultation loaded" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "404": { description: "Consultation not found for authenticated Doctor" },
+          "409": { description: "Ambiguous active doctor profile detected" }
+        }
+      },
+      patch: {
+        summary: "Save an authenticated Doctor-owned consultation draft",
+        description:
+          "Updates draft/in-progress MedicalRecord content with optimistic version validation. Finalized consultations cannot be modified through this endpoint.",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "medicalRecordId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                required: ["expectedVersion"],
+                properties: {
+                  diagnosis: { type: "string", maxLength: 8000 },
+                  treatment: { type: "string", maxLength: 8000 },
+                  notes: { type: "string", maxLength: 8000 },
+                  expectedVersion: { type: "integer", minimum: 1 }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Consultation saved" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "404": { description: "Consultation not found for authenticated Doctor" },
+          "409": { description: "Consultation version conflict" },
+          "422": { description: "Finalized consultation cannot be modified" }
+        }
+      }
+    },
+    "/doctor-workspace/consultations/{medicalRecordId}/finalize": {
+      post: {
+        summary: "Finalize an authenticated Doctor-owned consultation",
+        description:
+          "Transitions the consultation MedicalRecord to completed after expectedVersion, diagnosis, and treatment validation. Lock/amendment workflow remains in the MedicalRecord module.",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "medicalRecordId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                required: ["expectedVersion"],
+                properties: {
+                  diagnosis: { type: "string", maxLength: 8000 },
+                  treatment: { type: "string", maxLength: 8000 },
+                  notes: { type: "string", maxLength: 8000 },
+                  expectedVersion: { type: "integer", minimum: 1 }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Consultation finalized" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "404": { description: "Consultation not found for authenticated Doctor" },
+          "409": { description: "Consultation version conflict" },
+          "422": { description: "Diagnosis, treatment, or lifecycle rule failed" }
+        }
+      }
+    },
+    "/doctor-workspace/consultations/{medicalRecordId}/prescriptions": {
+      post: {
+        summary: "Create a prescription for an authenticated Doctor-owned consultation",
+        description:
+          "Creates a Prescription using the existing Prescription module and server-derived patient, doctor, encounter, and medical record context. No frontend-supplied ownership identifiers are accepted.",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "medicalRecordId",
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                required: ["items"],
+                properties: {
+                  status: {
+                    type: "string",
+                    enum: ["DRAFT", "ACTIVE"],
+                    default: "ACTIVE"
+                  },
+                  notes: { type: "string", maxLength: 4000 },
+                  prescribedAt: { type: "string", format: "date-time" },
+                  items: {
+                    type: "array",
+                    minItems: 1,
+                    items: {
+                      type: "object",
+                      additionalProperties: false,
+                      required: ["lineNumber", "medicineName"],
+                      properties: {
+                        lineNumber: { type: "integer", minimum: 1 },
+                        medicineName: { type: "string", maxLength: 200 },
+                        dosage: { type: "string", maxLength: 120 },
+                        frequency: { type: "string", maxLength: 120 },
+                        duration: { type: "string", maxLength: 120 },
+                        route: { type: "string", maxLength: 120 },
+                        instructions: { type: "string", maxLength: 1000 },
+                        quantity: { type: "number", exclusiveMinimum: 0 },
+                        startDate: { type: "string", format: "date-time" },
+                        endDate: { type: "string", format: "date-time" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Consultation prescription created" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "Doctor role, hospital membership, or active profile required" },
+          "404": { description: "Consultation not found for authenticated Doctor" },
+          "409": { description: "Consultation ownership or encounter linkage conflict" },
+          "422": { description: "Prescription validation or lifecycle rule failed" }
+        }
+      }
+    },
+    "/doctor-workspace/patients/{patientNumber}/clinical-history": {
+      get: {
+        summary: "Get authorized clinical history for a patient",
+        description:
+          "Returns bounded MedicalRecord and Prescription history only after the existing Doctor-patient authorization service confirms a current or historical clinical relationship. Laboratory and Radiology history remain explicitly deferred until a Doctor Portal-safe read path is certified.",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Hospital-Id",
+            in: "header",
+            required: true,
+            schema: { type: "string" }
+          },
+          {
+            name: "patientNumber",
+            in: "path",
+            required: true,
+            schema: { type: "string", example: "PAT202600001" }
+          },
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 }
+          },
+          {
+            name: "size",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 50, default: 20 }
+          }
+        ],
+        responses: {
+          "200": { description: "Authorized clinical history loaded" },
+          "400": { description: "Validation error" },
+          "401": { description: "Authentication required" },
+          "403": { description: "No active or historical doctor-patient relationship" },
+          "404": { description: "Patient not found" },
+          "409": { description: "Ambiguous active doctor profile detected" }
+        }
+      }
+    },
     "/users": {
       get: {
         summary: "List hospital-scoped users",
@@ -412,6 +829,20 @@ export const openApiDocument = {
         tags: ["Doctors"],
         security: [{ bearerAuth: [] }],
         responses: { "201": { description: "Doctor created" } }
+      }
+    },
+    "/doctor/register-with-account": {
+      post: {
+        summary: "Atomically provision a doctor profile with an IAM account",
+        tags: ["Doctors"],
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "201": { description: "Doctor account provisioned" },
+          "400": { description: "Validation error" },
+          "403": { description: "Doctor, user, or role permission denied" },
+          "409": { description: "Duplicate or conflicting doctor account request" },
+          "422": { description: "Doctor role configuration missing" }
+        }
       }
     },
     "/doctor/update/{id}": {

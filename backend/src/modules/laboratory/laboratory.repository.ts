@@ -45,7 +45,9 @@ export class PrismaLaboratoryRepository implements LaboratoryRepository {
   }
 
   public findLabTestByCode(hospitalId: string, testCode: string) {
-    return this.client.labTest.findFirst({ where: { hospitalId, testCode, deletedAt: null } });
+    return this.client.labTest.findFirst({
+      where: { hospitalId, testCode: { equals: testCode, mode: "insensitive" }, deletedAt: null }
+    });
   }
 
   public findLabTestsByIds(hospitalId: string, ids: readonly string[]) {

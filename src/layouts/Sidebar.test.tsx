@@ -52,3 +52,20 @@ describe('Sidebar billing navigation', () => {
     expect(screen.queryByRole('link', { name: /billing/i })).not.toBeInTheDocument();
   });
 });
+
+describe('Sidebar doctor workspace navigation', () => {
+  it('shows Doctor Workspace for DOCTOR role users', () => {
+    renderSidebar(createUser({ roles: ['DOCTOR'] }));
+
+    const doctorWorkspaceLink = screen.getByRole('link', { name: /doctor workspace/i });
+
+    expect(doctorWorkspaceLink).toBeInTheDocument();
+    expect(doctorWorkspaceLink).toHaveAttribute('href', '/doctor');
+  });
+
+  it('hides Doctor Workspace for non-doctor users', () => {
+    renderSidebar(createUser({ permissions: ['patients.read'] }));
+
+    expect(screen.queryByRole('link', { name: /doctor workspace/i })).not.toBeInTheDocument();
+  });
+});

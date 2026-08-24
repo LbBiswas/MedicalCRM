@@ -32,6 +32,34 @@ const leaveSchema = z
     "leaveEnd must be after leaveStart"
   );
 
+const passwordSchema = z
+  .string()
+  .min(10)
+  .max(128)
+  .regex(/[A-Z]/, "Password must contain an uppercase letter")
+  .regex(/[a-z]/, "Password must contain a lowercase letter")
+  .regex(/[0-9]/, "Password must contain a number");
+
+const doctorAccountCreateSchema = z
+  .object({
+    mode: z.literal("create"),
+    username: z.string().min(3).max(80),
+    email: z.string().email().max(255),
+    phone: z.string().max(20).optional(),
+    fullName: z.string().min(1).max(200),
+    password: passwordSchema,
+    employeeId: z.string().max(80).optional()
+  })
+  .strict();
+
+const doctorAccountLinkSchema = z
+  .object({
+    mode: z.literal("link"),
+    userId: z.string().uuid(),
+    employeeId: z.string().max(80).optional()
+  })
+  .strict();
+
 export const doctorSearchSchema = z
   .object({
     hospitalId: z.string().uuid(),
@@ -66,6 +94,14 @@ export const doctorWriteSchema = z
 
 export const doctorUpdateSchema = doctorWriteSchema.partial().omit({ hospitalId: true });
 
+export const doctorProvisionWithAccountSchema = z
+  .object({
+    doctor: doctorWriteSchema.omit({ userId: true }),
+    account: z.discriminatedUnion("mode", [doctorAccountCreateSchema, doctorAccountLinkSchema])
+  })
+  .strict();
+
 export type DoctorSearchInput = z.infer<typeof doctorSearchSchema>;
 export type DoctorWriteInput = z.infer<typeof doctorWriteSchema>;
 export type DoctorUpdateInput = z.infer<typeof doctorUpdateSchema>;
+export type DoctorProvisionWithAccountInput = z.infer<typeof doctorProvisionWithAccountSchema>;

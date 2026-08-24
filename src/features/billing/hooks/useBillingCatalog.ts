@@ -5,6 +5,7 @@ import {
   createBillingService,
   createBillingServiceVersion,
   deactivateBillingServiceVersion,
+  getBillingServicePendingApprovalSummary,
   getBillingService,
   rejectBillingServiceVersion,
   searchBillingServices,
@@ -25,6 +26,8 @@ export const billingCatalogQueryKeys = {
   list: (params: SearchBillingServicesDto) => [...billingCatalogQueryKeys.lists(), params] as const,
   details: () => [...billingCatalogQueryKeys.all, 'detail'] as const,
   detail: (serviceCode: string) => [...billingCatalogQueryKeys.details(), serviceCode] as const,
+  pendingApprovalSummary: (categories: readonly string[]) =>
+    [...billingCatalogQueryKeys.all, 'pendingApprovalSummary', [...categories].sort()] as const,
 };
 
 export function normalizeBillingServiceSearchParams(
@@ -53,6 +56,16 @@ export function useBillingService(serviceCode: string | undefined) {
     enabled: Boolean(serviceCode),
     queryFn: () => getBillingService(serviceCode ?? ''),
     queryKey: billingCatalogQueryKeys.detail(serviceCode ?? ''),
+    retry: 1,
+  });
+}
+
+export function useBillingServicePendingApprovalSummary(categories: readonly string[]) {
+  const normalizedCategories = categories.map((category) => category.trim().toUpperCase()).filter(Boolean);
+  return useQuery({
+    enabled: normalizedCategories.length > 0,
+    queryFn: () => getBillingServicePendingApprovalSummary(normalizedCategories),
+    queryKey: billingCatalogQueryKeys.pendingApprovalSummary(normalizedCategories),
     retry: 1,
   });
 }

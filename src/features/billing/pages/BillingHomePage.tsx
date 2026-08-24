@@ -13,12 +13,15 @@ import {
   Receipt,
   ReceiptText,
   RotateCcw,
+  Stethoscope,
+  TestTube,
   Search,
   WalletCards,
 } from 'lucide-react';
 import { Badge, Button, Card, CardBody, Input } from '../../../components/shared';
 import { useAnyPermission, usePermission } from '../../../hooks/usePermission';
 import { BILLING_MODULE_NAME, BILLING_PERMISSIONS, BILLING_ROUTES } from '../constants';
+import { useBillingServicePendingApprovalSummary } from '../hooks';
 
 interface WorkspaceAction {
   readonly title: string;
@@ -35,6 +38,7 @@ interface WorkspaceShortcut {
   readonly to: string;
   readonly icon: LucideIcon;
   readonly permission: string;
+  readonly pendingApprovalCount?: number;
 }
 
 interface DisabledWorkspaceItem {
@@ -111,6 +115,20 @@ const todayWork: readonly WorkspaceShortcut[] = [
     to: BILLING_ROUTES.SERVICES,
     icon: ListChecks,
     permission: BILLING_PERMISSIONS.SERVICES_READ,
+  },
+  {
+    title: 'Radiology Billing',
+    description: 'Review Radiology service prices and approval-ready versions.',
+    to: BILLING_ROUTES.SERVICES_RADIOLOGY,
+    icon: Stethoscope,
+    permission: BILLING_PERMISSIONS.SERVICE_VERSIONS_READ,
+  },
+  {
+    title: 'Laboratory Billing',
+    description: 'Review Laboratory service prices and approval-ready versions.',
+    to: BILLING_ROUTES.SERVICES_LABORATORY,
+    icon: TestTube,
+    permission: BILLING_PERMISSIONS.SERVICE_VERSIONS_READ,
   },
   {
     title: 'Pending Invoices',
@@ -192,6 +210,30 @@ export default function BillingHomePage() {
     BILLING_PERMISSIONS.LEDGER_READ,
     BILLING_PERMISSIONS.ADJUSTMENTS_READ,
   ]);
+  const pendingApprovalSummary = useBillingServicePendingApprovalSummary(['RADIOLOGY', 'LABORATORY']);
+  const pendingCountByCategory = useMemo(
+    () =>
+      new Map(
+        (pendingApprovalSummary.data?.items ?? []).map((item) => [
+          item.category,
+          item.pendingApprovalCount,
+        ])
+      ),
+    [pendingApprovalSummary.data?.items]
+  );
+  const todayWorkItems = useMemo(
+    () =>
+      todayWork.map((item) => {
+        if (item.title === 'Radiology Billing') {
+          return { ...item, pendingApprovalCount: pendingCountByCategory.get('RADIOLOGY') ?? 0 };
+        }
+        if (item.title === 'Laboratory Billing') {
+          return { ...item, pendingApprovalCount: pendingCountByCategory.get('LABORATORY') ?? 0 };
+        }
+        return item;
+      }),
+    [pendingCountByCategory]
+  );
 
   const encodedSearch = useMemo(() => encodeURIComponent(searchText.trim()), [searchText]);
 
@@ -276,7 +318,7 @@ export default function BillingHomePage() {
           description="Operational work areas for the current billing queue."
         />
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {todayWork.map((item) => (
+          {todayWorkItems.map((item) => (
             <ShortcutCard key={item.title} item={item} />
           ))}
         </div>
@@ -411,7 +453,12 @@ function ShortcutCard({
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h4 className="text-sm font-semibold text-gray-900">{item.title}</h4>
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-sm font-semibold text-gray-900">{item.title}</h4>
+              {item.pendingApprovalCount !== undefined && item.pendingApprovalCount > 0 && (
+                <Badge variant="warning">{item.pendingApprovalCount}</Badge>
+              )}
+            </div>
             <p className="mt-1 text-sm text-gray-600">{item.description}</p>
           </div>
         </div>

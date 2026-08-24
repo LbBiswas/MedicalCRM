@@ -1,6 +1,7 @@
 export { LabTestActions } from './LabTestActions';
 export { LabTestCategoryChip } from './LabTestCategoryChip';
 export { LabTestDetailsCard } from './LabTestDetailsCard';
+export { LabTestBillingMappingPanel } from './LabTestBillingMappingPanel';
 export { LabTestFilters } from './LabTestFilters';
 export { LabTestForm } from './LabTestForm';
 export { LabTestStatusBadge } from './LabTestStatusBadge';

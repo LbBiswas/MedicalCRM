@@ -1,5 +1,6 @@
 export const BILLING_CATALOG_API_ENDPOINTS = {
   SEARCH: '/billing/services/search',
+  PENDING_APPROVAL_SUMMARY: '/billing/services/pending-approval-summary',
   CREATE: '/billing/services',
   DETAIL: (serviceCode: string) => `/billing/services/${serviceCode}`,
   VERSIONS: (serviceCode: string) => `/billing/services/${serviceCode}/versions`,

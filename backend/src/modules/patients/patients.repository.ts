@@ -6,6 +6,12 @@ const patientInclude = { documents: true } as const;
 
 type TransactionCapableClient = PrismaClient | TransactionClient;
 
+function patientSequence(patientId: string | null | undefined, patientIdPrefix: string): number {
+  if (!patientId?.toUpperCase().startsWith(patientIdPrefix.toUpperCase())) return 0;
+  const sequence = Number.parseInt(patientId.slice(patientIdPrefix.length), 10);
+  return Number.isFinite(sequence) ? sequence : 0;
+}
+
 export class PatientsRepository {
   public constructor(private readonly client: TransactionCapableClient = prisma) {}
 
@@ -110,10 +116,26 @@ export class PatientsRepository {
     });
   }
 
-  public findLastPatientId(hospitalId: string) {
+  public async findLastPatientId(hospitalId: string, patientIdPrefix?: string) {
+    if (patientIdPrefix) {
+      const patients = await this.client.patient.findMany({
+        where: {
+          hospitalId,
+          patientId: { startsWith: patientIdPrefix, mode: "insensitive" }
+        },
+        select: { patientId: true }
+      });
+
+      return patients.reduce<{ patientId: string } | null>((highest, patient) => {
+        const currentSequence = patientSequence(patient.patientId, patientIdPrefix);
+        const highestSequence = patientSequence(highest?.patientId, patientIdPrefix);
+        return currentSequence > highestSequence ? patient : highest;
+      }, null);
+    }
+
     return this.client.patient.findFirst({
       where: { hospitalId },
-      orderBy: { createdAt: "desc" },
+      orderBy: { patientId: "desc" },
       select: { patientId: true }
     });
   }

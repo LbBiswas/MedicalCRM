@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import { hasAnyPermission } from '../utils/permissions';
+import { hasAnyPermission, hasRole } from '../utils/permissions';
 import { LABORATORY_ROUTES } from '../features/laboratory/constants';
 import { LABORATORY_PERMISSIONS } from '../features/laboratory/permissions';
 import { RADIOLOGY_PERMISSIONS, RADIOLOGY_ROUTES } from '../features/radiology/constants';
@@ -27,6 +27,7 @@ interface NavigationItem {
   path: string;
   icon: ComponentType<{ className?: string }>;
   permissions?: readonly string[];
+  role?: string;
 }
 
 const navigationItems: readonly NavigationItem[] = [
@@ -45,6 +46,13 @@ const navigationItems: readonly NavigationItem[] = [
     icon: Calendar,
     path: '/appointments',
     permissions: ['appointments.read'],
+  },
+  {
+    id: 'doctor-workspace',
+    label: 'Doctor Workspace',
+    icon: Stethoscope,
+    path: '/doctor',
+    role: 'DOCTOR',
   },
   {
     id: 'medical-records',
@@ -113,7 +121,9 @@ export function Sidebar() {
   const location = useLocation();
   const { user } = useAuth();
   const visibleItems = navigationItems.filter(
-    (item) => !item.permissions || hasAnyPermission(user, item.permissions)
+    (item) =>
+      (!item.permissions || hasAnyPermission(user, item.permissions)) &&
+      (!item.role || hasRole(user, item.role))
   );
 
   return (

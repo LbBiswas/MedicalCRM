@@ -12,8 +12,11 @@ import {
   Edit,
   Trash2,
   Eye,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
-import { searchAppointments, getAppointmentByYearMonth } from '../../services/api';
+import { toast } from 'react-toastify';
+import { searchAppointments, getAppointmentByYearMonth, updateAppointment } from '../../services/api';
 import { getCurrentHospitalId } from '../../utils/hospitalManager';
 import { Appointment } from '../../types';
 import AppointmentForm from './AppointmentForm';
@@ -63,6 +66,7 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
   const [showAppointmentForm, setShowAppointmentForm] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [viewingAppointment, setViewingAppointment] = useState<Appointment | null>(null);
+  const [statusActionAppointmentId, setStatusActionAppointmentId] = useState<string | null>(null);
 
   useEffect(() => {
     const storedHospitalId = getCurrentHospitalId() || '';
@@ -369,6 +373,28 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
       } catch (error) {
         setError('Failed to delete appointment.');
       }
+    }
+  };
+
+  const handleAppointmentStatusAction = async (appointment: Appointment) => {
+    const nextStatus = appointment.status === 'confirmed' ? 'checked_in' : 'confirmed';
+    const successMessage =
+      nextStatus === 'checked_in'
+        ? 'Patient checked in successfully'
+        : 'Appointment confirmed successfully';
+
+    try {
+      setStatusActionAppointmentId(appointment.id);
+      await updateAppointment(appointment.id, { status: nextStatus });
+      toast.success(successMessage);
+      void loadAppointments(currentPage, pageSize);
+      if (viewMode === 'calendar') {
+        void loadAppointmentCounts(currentMonth, false);
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Unable to update appointment status');
+    } finally {
+      setStatusActionAppointmentId(null);
     }
   };
 
@@ -708,6 +734,25 @@ export default function AppointmentPage({ onAddAppointment }: AppointmentPagePro
                             >
                               <Eye className="w-4 h-4" />
                             </button>
+                            {(appointment.status === 'scheduled' ||
+                              appointment.status === 'confirmed') && (
+                              <button
+                                onClick={() => handleAppointmentStatusAction(appointment)}
+                                disabled={statusActionAppointmentId === appointment.id}
+                                className="text-blue-600 hover:text-blue-900 disabled:cursor-not-allowed disabled:text-blue-300 p-1"
+                                title={
+                                  appointment.status === 'confirmed'
+                                    ? 'Check In Patient'
+                                    : 'Confirm Appointment'
+                                }
+                              >
+                                {statusActionAppointmentId === appointment.id ? (
+                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="w-4 h-4" />
+                                )}
+                              </button>
+                            )}
                             <button
                               onClick={() => handleEditAppointment(appointment)}
                               className="text-green-600 hover:text-green-900 p-1"

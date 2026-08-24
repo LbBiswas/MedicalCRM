@@ -21,6 +21,9 @@ describe('billing module phase b shell', () => {
     );
     expect(BILLING_ROUTES.CHARGE_SHEETS).toBe('/billing/charge-sheets');
     expect(BILLING_ROUTES.CHARGE_SHEET_DETAIL('sheet-id')).toBe('/billing/charge-sheets/sheet-id');
+    expect(BILLING_ROUTES.SERVICES).toBe('/billing/services');
+    expect(BILLING_ROUTES.SERVICES_RADIOLOGY).toBe('/billing/services/radiology');
+    expect(BILLING_ROUTES.SERVICES_LABORATORY).toBe('/billing/services/laboratory');
     expect(BILLING_ROUTES.INVOICES).toBe('/billing/invoices');
     expect(BILLING_ROUTES.INVOICE_DETAIL('invoice-id')).toBe('/billing/invoices/invoice-id');
     expect(BILLING_ROUTES.PAYMENTS).toBe('/billing/payments');
@@ -46,19 +49,25 @@ describe('billing module phase b shell', () => {
     expect(billingNavigationItems[2].enabled).toBe(true);
     expect(billingNavigationItems[3].permission).toBe('billing.charge-sheet.read');
     expect(billingNavigationItems[3].enabled).toBe(true);
-    expect(billingNavigationItems[4].permission).toBe(BILLING_PERMISSIONS.INVOICES_SEARCH);
+    expect(billingNavigationItems[4].permission).toBe(BILLING_PERMISSIONS.SERVICES_READ);
     expect(billingNavigationItems[4].enabled).toBe(true);
-    expect(billingNavigationItems[5].permission).toBe(BILLING_PERMISSIONS.PAYMENTS_SEARCH);
+    expect(billingNavigationItems[5].permission).toBe(BILLING_PERMISSIONS.SERVICES_READ);
     expect(billingNavigationItems[5].enabled).toBe(true);
-    expect(billingNavigationItems[6].permission).toBe(BILLING_PERMISSIONS.ALLOCATIONS_SEARCH);
+    expect(billingNavigationItems[6].permission).toBe(BILLING_PERMISSIONS.SERVICES_READ);
     expect(billingNavigationItems[6].enabled).toBe(true);
-    expect(billingNavigationItems[7].permission).toBe(BILLING_PERMISSIONS.RECEIPTS_SEARCH);
+    expect(billingNavigationItems[7].permission).toBe(BILLING_PERMISSIONS.INVOICES_SEARCH);
     expect(billingNavigationItems[7].enabled).toBe(true);
-    expect(billingNavigationItems[8].permission).toBe(BILLING_PERMISSIONS.REFUNDS_SEARCH);
+    expect(billingNavigationItems[8].permission).toBe(BILLING_PERMISSIONS.PAYMENTS_SEARCH);
     expect(billingNavigationItems[8].enabled).toBe(true);
-    expect(billingNavigationItems[9].permission).toBe(BILLING_PERMISSIONS.LEDGER_READ);
+    expect(billingNavigationItems[9].permission).toBe(BILLING_PERMISSIONS.ALLOCATIONS_SEARCH);
     expect(billingNavigationItems[9].enabled).toBe(true);
-    expect(billingNavigationItems.slice(10).every((item) => item.enabled === false)).toBe(true);
+    expect(billingNavigationItems[10].permission).toBe(BILLING_PERMISSIONS.RECEIPTS_SEARCH);
+    expect(billingNavigationItems[10].enabled).toBe(true);
+    expect(billingNavigationItems[11].permission).toBe(BILLING_PERMISSIONS.REFUNDS_SEARCH);
+    expect(billingNavigationItems[11].enabled).toBe(true);
+    expect(billingNavigationItems[12].permission).toBe(BILLING_PERMISSIONS.LEDGER_READ);
+    expect(billingNavigationItems[12].enabled).toBe(true);
+    expect(billingNavigationItems.slice(13).every((item) => item.enabled === false)).toBe(true);
     expect(billingNavigationItems.every((item) => item.permission.startsWith('billing.'))).toBe(
       true
     );

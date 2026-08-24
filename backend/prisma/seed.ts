@@ -114,6 +114,22 @@ async function main(): Promise<void> {
     });
   }
 
+  const baselineAuthenticatedPermissions = await prisma.permission.findMany({
+    where: { code: { in: [PERMISSIONS.AUTH_ME, PERMISSIONS.AUTH_LOGOUT] } }
+  });
+  const authenticatedRoles = await prisma.role.findMany({
+    where: { code: { in: Object.values(ROLE_CODES) } }
+  });
+  await prisma.rolePermission.createMany({
+    data: authenticatedRoles.flatMap((role) =>
+      baselineAuthenticatedPermissions.map((permission) => ({
+        roleId: role.id,
+        permissionId: permission.id
+      }))
+    ),
+    skipDuplicates: true
+  });
+
   const hospital = await prisma.hospital.upsert({
     where: { hospitalCode: "HOSP1" },
     update: { name: "City General Hospital", status: "active" },

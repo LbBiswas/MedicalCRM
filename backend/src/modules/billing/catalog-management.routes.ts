@@ -11,6 +11,7 @@ import { billingCatalogManagementController } from "./catalog-management.control
 import {
   billingServiceCodeParamsSchema,
   billingServiceVersionParamsSchema,
+  billingPendingApprovalSummaryQuerySchema,
   createBillingServiceSchema,
   createBillingServiceVersionSchema,
   rejectBillingServiceVersionSchema,
@@ -28,6 +29,16 @@ billingCatalogManagementRouter.post(
   auditMiddleware("billing.catalog.service.search.request", "billing_service"),
   (request, response, next) => {
     billingCatalogManagementController.search(request, response).catch(next);
+  }
+);
+
+billingCatalogManagementRouter.get(
+  "/billing/services/pending-approval-summary",
+  requirePermission(PERMISSIONS.BILLING_SERVICE_VERSION_READ),
+  validateRequest({ query: billingPendingApprovalSummaryQuerySchema }),
+  auditMiddleware("billing.catalog.service_version.pending_summary.request", "billing_service_version"),
+  (request, response, next) => {
+    billingCatalogManagementController.pendingApprovalSummary(request, response).catch(next);
   }
 );
 

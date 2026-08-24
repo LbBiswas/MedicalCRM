@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { labTestsApi } from '../api';
 import { laboratoryQueryKeys } from '../queryKeys';
-import type { CreateLabTestDto, SearchLabTestsDto, UpdateLabTestDto } from '../types';
+import type {
+  LaboratoryBillingMappingPreviewDto,
+  SearchLabTestsDto,
+  UpsertLaboratoryBillingMappingDto,
+  CreateLabTestDto,
+  UpdateLabTestDto,
+} from '../types';
 
 export const useLabTests = (filters: SearchLabTestsDto) =>
   useQuery({
@@ -14,6 +20,31 @@ export const useLabTest = (id: string, enabled = true) =>
     queryKey: laboratoryQueryKeys.catalog.detail(id),
     queryFn: () => labTestsApi.getById(id),
     enabled: enabled && Boolean(id),
+  });
+
+export const useLabTestByCode = (testCode: string, enabled = true) =>
+  useQuery({
+    queryKey: laboratoryQueryKeys.catalog.detailByCode(testCode),
+    queryFn: () => labTestsApi.getByCode(testCode),
+    enabled: enabled && Boolean(testCode),
+  });
+
+export const useLabTestBillingMapping = (testCode: string, enabled = true) =>
+  useQuery({
+    queryKey: laboratoryQueryKeys.catalog.billingMapping(testCode),
+    queryFn: () => labTestsApi.getBillingMapping(testCode),
+    enabled: enabled && Boolean(testCode),
+  });
+
+export const usePreviewLabTestBillingMapping = () =>
+  useMutation({
+    mutationFn: ({
+      testCode,
+      payload,
+    }: {
+      readonly testCode: string;
+      readonly payload: LaboratoryBillingMappingPreviewDto;
+    }) => labTestsApi.previewBillingMapping(testCode, payload),
   });
 
 export const useCreateLabTest = () => {
@@ -67,6 +98,44 @@ export const useDeactivateLabTest = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.lists() });
       queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.detail(data.id) });
+    },
+  });
+};
+
+export const useUpsertLabTestBillingMapping = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      testCode,
+      payload,
+    }: {
+      readonly testCode: string;
+      readonly payload: UpsertLaboratoryBillingMappingDto;
+    }) => labTestsApi.upsertBillingMapping(testCode, payload),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: laboratoryQueryKeys.catalog.billingMapping(data.labTestCode),
+      });
+      queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.lists() });
+    },
+  });
+};
+
+export const useDeactivateLabTestBillingMapping = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      testCode,
+      expectedVersion,
+    }: {
+      readonly testCode: string;
+      readonly expectedVersion: number;
+    }) => labTestsApi.deactivateBillingMapping(testCode, expectedVersion),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: laboratoryQueryKeys.catalog.billingMapping(data.labTestCode),
+      });
+      queryClient.invalidateQueries({ queryKey: laboratoryQueryKeys.catalog.lists() });
     },
   });
 };

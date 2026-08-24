@@ -66,6 +66,28 @@ export class PrismaBillingCatalogManagementRepository implements BillingCatalogM
     return { content, totalElements };
   }
 
+  public async countPendingVersionsByCategory(input: {
+    readonly hospitalId: string;
+    readonly categories: readonly string[];
+  }): Promise<readonly { readonly category: string; readonly count: number }[]> {
+    if (input.categories.length === 0) return [];
+    return Promise.all(
+      input.categories.map(async (category) => ({
+        category,
+        count: await this.client.billingServiceVersion.count({
+          where: {
+            approvalStatus: "PENDING",
+            service: {
+              hospitalId: input.hospitalId,
+              deletedAt: null,
+              category
+            }
+          }
+        })
+      }))
+    );
+  }
+
   public findServiceByCode(
     hospitalId: string,
     serviceCode: string

@@ -58,6 +58,22 @@ export const searchBillingServicesSchema = z
   })
   .strict();
 
+export const billingPendingApprovalSummaryQuerySchema = z
+  .object({
+    categories: z
+      .string()
+      .trim()
+      .min(1)
+      .transform((value) => value.split(",").map((category) => category.trim().toUpperCase()))
+      .refine(
+        (categories) =>
+          categories.length > 0 &&
+          categories.every((category) => category === "RADIOLOGY" || category === "LABORATORY"),
+        { message: "Only RADIOLOGY and LABORATORY pending approval summaries are supported" }
+      )
+  })
+  .strict();
+
 export const createBillingServiceSchema = z
   .object({
     serviceCode: serviceCodePatternSchema,
@@ -109,6 +125,9 @@ export const rejectBillingServiceVersionSchema = z
   .strict();
 
 export type SearchBillingServicesInput = z.infer<typeof searchBillingServicesSchema>;
+export type BillingPendingApprovalSummaryQueryInput = z.infer<
+  typeof billingPendingApprovalSummaryQuerySchema
+>;
 export type CreateBillingServiceInput = z.infer<typeof createBillingServiceSchema>;
 export type UpdateBillingServiceInput = z.infer<typeof updateBillingServiceSchema>;
 export type CreateBillingServiceVersionInput = z.infer<typeof createBillingServiceVersionSchema>;

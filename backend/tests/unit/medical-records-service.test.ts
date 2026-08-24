@@ -91,6 +91,7 @@ function medicalRecordRepositoryMock(
   return {
     search: jest.fn(),
     findById: jest.fn(),
+    findPrimaryByEncounter: jest.fn(),
     findAmendments: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),

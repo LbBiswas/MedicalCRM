@@ -10,6 +10,21 @@ vi.mock('../../../hooks/usePermission', () => ({
   usePermission: () => true,
 }));
 
+vi.mock('../hooks', async () => {
+  const actual = await vi.importActual<typeof import('../hooks')>('../hooks');
+  return {
+    ...actual,
+    useBillingServicePendingApprovalSummary: () => ({
+      data: {
+        items: [
+          { category: 'RADIOLOGY', pendingApprovalCount: 2 },
+          { category: 'LABORATORY', pendingApprovalCount: 0 },
+        ],
+      },
+    }),
+  };
+});
+
 describe('BillingHomePage', () => {
   it('shows a workflow-first billing workspace without dashboard-first KPI panels', () => {
     const queryClient = new QueryClient({
@@ -53,6 +68,14 @@ describe('BillingHomePage', () => {
 
     expect(screen.getByRole('heading', { name: 'Patient Financial Accounts' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Charge Sheets' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Radiology Billing' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Laboratory Billing' })).toBeInTheDocument();
+    const workAreaHrefs = screen
+      .getAllByRole('link', { name: /Open work area/i })
+      .map((link) => link.getAttribute('href'));
+    expect(workAreaHrefs).toContain(BILLING_ROUTES.SERVICES_RADIOLOGY);
+    expect(workAreaHrefs).toContain(BILLING_ROUTES.SERVICES_LABORATORY);
+    expect(screen.getByText('2')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pending Invoices' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Financial Ledger' })).toBeInTheDocument();
 

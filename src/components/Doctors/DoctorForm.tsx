@@ -6,10 +6,11 @@ import { toast } from 'react-toastify';
 import type { Doctor } from '../../types';
 import type { DepartmentDto, DoctorDto, SpecializationDto } from '../../types/api';
 import {
-  createDoctor,
+  createDoctorWithAccount,
   updateDoctor,
   searchDepartments,
   searchSpecializations,
+  type DoctorProvisionWithAccountPayload,
 } from '../../services/api';
 import { getCurrentHospitalId } from '../../utils/hospitalManager';
 
@@ -23,6 +24,9 @@ interface DoctorFormData {
   department: string;
   experience: number;
   consultationCharge: number;
+  accountUsername: string;
+  temporaryPassword: string;
+  employeeId: string;
   hospitalId: string;
   degrees: {
     degreeName: string;
@@ -214,7 +218,10 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
       licenseNumber: doctor?.degrees?.[0]?.licenseCode || '',
       department: doctorDepartmentId,
       experience: doctorExperience,
-      consultationCharge: doctor?.consultationCharge || 0,
+  consultationCharge: doctor?.consultationCharge || 0,
+      accountUsername: '',
+      temporaryPassword: '',
+      employeeId: '',
       hospitalId: hospitalCode,
       degrees: doctor?.degrees?.length
         ? doctor.degrees.map((degree) => ({
@@ -335,6 +342,9 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
         department: doctorDepartmentId,
         experience: doctorExperience,
         consultationCharge: doctor.consultationCharge || 0,
+        accountUsername: '',
+        temporaryPassword: '',
+        employeeId: '',
         hospitalId: hospitalCode,
         degrees: doctor.degrees?.length
           ? doctor.degrees.map((degree) => ({
@@ -358,9 +368,9 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
   }, [doctor, reset, hospitalCode, doctorDepartmentId, doctorExperience]);
 
   const createDoctorMutation = useMutation({
-    mutationFn: (data: DoctorPayload) => createDoctor(data),
+    mutationFn: (data: DoctorProvisionWithAccountPayload) => createDoctorWithAccount(data),
     onSuccess: () => {
-      toast.success('Doctor registered successfully!');
+      toast.success('Doctor profile and login account provisioned successfully!');
 
       queryClient.invalidateQueries({ queryKey: ['doctors'] });
 
@@ -428,7 +438,18 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
     if (doctor?.id) {
       updateDoctorMutation.mutate({ id: doctor.id, data: payload });
     } else {
-      createDoctorMutation.mutate({ ...payload, hospitalId: hospitalCode });
+      createDoctorMutation.mutate({
+        doctor: { ...payload, hospitalId: hospitalCode },
+        account: {
+          mode: 'create',
+          username: data.accountUsername.trim(),
+          email: data.email.trim(),
+          phone: data.phone.trim(),
+          fullName: `${data.firstName.trim()} ${data.lastName.trim()}`.trim(),
+          password: data.temporaryPassword,
+          employeeId: data.employeeId.trim() || undefined,
+        },
+      });
     }
   };
 
@@ -959,6 +980,96 @@ export default function DoctorForm({ doctor, onSave, onCancel }: DoctorFormProps
               ))}
             </div>
           </div>
+
+          {!doctor && (
+            <div>
+              <h3 className="text-lg font-medium text-gray-900 mb-4">Doctor Login Account</h3>
+              <div className="rounded-lg border border-blue-100 bg-blue-50 p-4 mb-4">
+                <p className="text-sm text-blue-800">
+                  A doctor profile and login account will be provisioned together. The temporary
+                  password is submitted only to the backend and is not stored in the browser.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Login Username *
+                  </label>
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    {...register('accountUsername', {
+                      required: 'Login username is required',
+                      minLength: {
+                        value: 3,
+                        message: 'Login username must be at least 3 characters',
+                      },
+                      maxLength: {
+                        value: 80,
+                        message: 'Login username cannot exceed 80 characters',
+                      },
+                    })}
+                    placeholder="e.g., dr.raj.kumar"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  {errors.accountUsername && (
+                    <p className="text-red-500 text-xs mt-1">{errors.accountUsername.message}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Employee ID
+                  </label>
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    {...register('employeeId', {
+                      maxLength: {
+                        value: 80,
+                        message: 'Employee ID cannot exceed 80 characters',
+                      },
+                    })}
+                    placeholder="Optional employee identifier"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  {errors.employeeId && (
+                    <p className="text-red-500 text-xs mt-1">{errors.employeeId.message}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Temporary Password *
+                  </label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    {...register('temporaryPassword', {
+                      required: 'Temporary password is required',
+                      minLength: {
+                        value: 10,
+                        message: 'Password must be at least 10 characters',
+                      },
+                      maxLength: {
+                        value: 128,
+                        message: 'Password cannot exceed 128 characters',
+                      },
+                      validate: (value) =>
+                        /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value)
+                          ? true
+                          : 'Password must include uppercase, lowercase and number',
+                    })}
+                    placeholder="Temporary password"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  {errors.temporaryPassword && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.temporaryPassword.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Form Actions */}
           <div className="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200">

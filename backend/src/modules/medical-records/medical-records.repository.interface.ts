@@ -18,6 +18,7 @@ export interface MedicalRecordsRepository {
     readonly totalElements: number;
   }>;
   findById(hospitalId: string, id: string): Promise<MedicalRecord | null>;
+  findPrimaryByEncounter(hospitalId: string, encounterId: string): Promise<MedicalRecord | null>;
   findAmendments(hospitalId: string, parentRecordId: string): Promise<readonly MedicalRecord[]>;
   create(data: Prisma.MedicalRecordCreateInput): Promise<MedicalRecord>;
   update(id: string, data: Prisma.MedicalRecordUpdateInput): Promise<MedicalRecord>;

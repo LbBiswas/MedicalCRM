@@ -12,7 +12,6 @@ interface LabTestFormValues {
   readonly name: string;
   readonly categoryCode: string;
   readonly description: string;
-  readonly price: number | undefined;
   readonly durationMinutes: number | undefined;
   readonly preparation: string;
   readonly departmentId: string;
@@ -53,7 +52,6 @@ export function LabTestForm({
       name: initialValue?.name ?? '',
       categoryCode: initialValue?.categoryCode ?? LAB_TEST_CATEGORY.BLOOD,
       description: initialValue?.description ?? '',
-      price: initialValue?.price,
       durationMinutes: initialValue?.durationMinutes ?? undefined,
       preparation: initialValue?.preparation ?? '',
       departmentId: initialValue?.departmentId ?? '',
@@ -83,7 +81,7 @@ export function LabTestForm({
       name: values.name.trim(),
       categoryCode: values.categoryCode,
       description: toOptionalString(values.description),
-      price: values.price,
+      price: initialValue?.price ?? 0,
       durationMinutes: values.durationMinutes,
       preparation: toOptionalString(values.preparation),
       departmentId: toOptionalString(values.departmentId),
@@ -135,18 +133,6 @@ export function LabTestForm({
             {...register('categoryCode', { required: 'Category is required' })}
           />
           <Input
-            label="Price"
-            type="number"
-            min="0"
-            step="0.01"
-            required
-            error={errors.price?.message}
-            {...register('price', {
-              required: 'Price is required',
-              setValueAs: (value) => (value === '' ? undefined : Number(value)),
-            })}
-          />
-          <Input
             label="Duration Minutes"
             type="number"
             min="1"
@@ -156,12 +142,16 @@ export function LabTestForm({
             })}
           />
           <Input
-            label="Department ID"
-            placeholder="Optional department UUID"
+            label="Department"
+            placeholder="Optional department reference"
             {...register('departmentId')}
           />
         </div>
         <Textarea label="Description" rows={3} resize="vertical" {...register('description')} />
+        <div className="rounded-md border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+          Lab Test definitions do not control billing price. Configure charge pricing from the
+          Billing Service mapping and approved Billing Service Version.
+        </div>
         <Textarea label="Preparation" rows={3} resize="vertical" {...register('preparation')} />
         <Checkbox
           label="Active"
